@@ -43,7 +43,7 @@ export const HUD_HTML = `
   <div id="tl"><div class="hb" id="hPause">${I.pause}</div><div class="hb" id="hScore">${I.score}</div><div class="hb" id="hNvg">NV</div><div class="hb" id="hDrone">🛸<i id="hDroneCd"></i></div></div><div id="perf"><div id="fps"></div><div id="net"></div></div>
   <div id="feed"></div>
   <div id="qTrack"></div>
-  <div id="lobbyBar" title="ثروتك"><i>💰</i><b id="lobbyMoney"></b></div><div id="bodyBars"><span title="الشبع"><i>🍽</i><em><u id="bbHunger"></u></em></span><span title="التحمّل"><i>🏃</i><em><u id="bbStam"></u></em></span><span id="bbAir" title="النَّفَس"><i>🫧</i><em><u id="bbAirU"></u></em></span></div>
+  <div id="vehHud" style="display:none"></div><div id="lobbyBar" title="ثروتك"><i>💰</i><b id="lobbyMoney"></b></div><div id="bodyBars"><span title="الشبع"><i>🍽</i><em><u id="bbHunger"></u></em></span><span title="التحمّل"><i>🏃</i><em><u id="bbStam"></u></em></span><span id="bbAir" title="النَّفَس"><i>🫧</i><em><u id="bbAirU"></u></em></span></div>
   <div id="mg"><div class="vf"><i></i><i></i><i></i><i></i><b>●REC</b></div><div class="mgbox"><b class="mgt"></b><p class="mgi"></p><div class="mgp"><i></i></div><div class="mgw"><span>0</span><em></em><i></i><b>0 غم</b></div><div class="mgb"></div></div><div class="mgm"></div><div class="fl"></div></div>
   <div id="droneHud"><div class="dvf"><i></i><i></i><i></i><i></i></div><b class="rec">● REC · درون استطلاع</b><div class="dinfo"><span id="dT">30</span><span id="dAlt">0م</span><span id="dDist">0م</span></div><small>العصا للحركة · اسحب للالتفات · القفز يصعد · الانحناء ينزل</small><button class="btn" id="dBack">↩ أعِد الدرون</button><button class="btn" id="dBomb">💣 أسقِط الرمّانة</button></div>
   <div id="useHint"><kbd>F</kbd><span id="useHintL"></span></div>

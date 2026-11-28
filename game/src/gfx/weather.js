@@ -209,7 +209,7 @@ export class Weather {
     if (Math.abs((this.wetApplied ?? -1) - w) < 0.008) return;
     this.wetApplied = w; this.wet = w;
     for (const [m, r0, c0, k] of this.matBase) {
-      const floorish = /stone|marble|paving|brick|tile|wood|metal|iron|mud|graveDirt|roof|plaster/.test(k);
+      const floorish = /stone|marble|paving|brick|tile|wood|metal|iron|mud|graveDirt|roof|plaster|asphalt|concrete/.test(k);
       m.roughness = Math.max(0.06, r0 * (1 - (floorish ? 0.62 : 0.35) * w)); m.color.copy(c0).multiplyScalar(1 - (floorish ? 0.3 : 0.15) * w);
       m.envMapIntensity = (ENV0[k] ?? (m.metalness > 0.3 ? 0.9 : 0.04)) + w * (floorish ? 0.55 : 0.22);
     }

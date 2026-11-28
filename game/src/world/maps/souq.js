@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { archWallGeo } from '../../gfx/geo.js';
 import { MAT, F } from '../collide.js';
 import { buildDistricts } from './districts.js';
+import { buildEastRoad } from './eastroad.js';
 
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), EU = new THREE.Euler();
 const T = (x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, rx = 0, rz = 0) => { EU.set(rx, ry, rz, 'YXZ'); Q.setFromEuler(EU); return new THREE.Matrix4().compose(V.set(x, y, z), Q, SC.set(sx, sy, sz)); };
@@ -15,11 +16,11 @@ export const SOUQ_INFO = {
   id: 'mujahideen', name: 'سوق المجاهدين', sub: 'سوق السلاح · بغداد القديمة',
   sun: { dir: [-0.62, 0.42, 0.38], color: 0xffc58a, intensity: 3.1 },
   sky: { top: 0x3a5a9a, mid: 0xe7a06a, bottom: 0xf3c99a, fog: 0xd9a77c, fogDensity: 0.0085 },
-  bounds: [-96, -40, 96, 36],
-  mapRect: [-94, -38, 94, 36],
+  bounds: [-96, -40, 252, 36],
+  mapRect: [-94, -40, 250, 36],
   water: [[-110, 33.6, 110, 70]],
   areas: [
-    { name: 'سوق المجاهدين', x: 0, z: -2, big: true }, { name: 'صحن الجامع', x: 0, z: -29 }, { name: 'خان المرجان', x: -25, z: -6 },
+    { name: 'سوق المجاهدين', x: 0, z: -2, big: true }, { name: 'شارع أبي نؤاس', x: 175, z: 21, big: true }, { name: 'كراج أبو جاسم', x: 129, z: 1 }, { name: 'الموقف', x: 218, z: -12 }, { name: 'صحن الجامع', x: 0, z: -29 }, { name: 'خان المرجان', x: -25, z: -6 },
     { name: 'ساحة البئر', x: 30, z: -3 }, { name: 'الشريعة', x: 0, z: 27 }, { name: 'الحارة المهجورة', x: -58, z: 3, col: '#ffb3a8' }, { name: 'مضيف الشيخ فاتح', x: -59, z: -12, col: '#bff5c8' },
     { name: 'المقبرة القديمة', x: -77, z: -6, col: '#ff8f8f', big: true }, { name: 'ساحة الساعة', x: 66, z: -9, big: true }, { name: 'مشتل ريحانة', x: -6.5, z: -8.8, col: '#a6ff9a' },
   ],
@@ -427,12 +428,12 @@ export function buildSouq(B) {
   floor(22, 6, 26, 18, 'paving');               // زقاق الشناشيل 2
   floor(-32, -11, -18, 7, 'stone');             // الخان
   // جدران حدودية غير مرئية عالية
-  B.col(-110, 0, -50, -92, 40, 40); B.col(92, 0, -50, 110, 40, 40); B.col(-110, 0, -50, 110, 40, -36);
+  B.col(-110, 0, -50, -92, 40, 40); B.col(-110, 0, -50, 92, 40, -36); // الحد الشرقي صار عند الحي الجديد (eastroad.js)
   // النهر (القسم 3): شريط سباحة عرضه 16 م بقاع على -3.2، وبعده حد غير مرئي
-  B.col(-110, -3.6, 33.6, 110, -3.2, 50, MAT.sand);
-  B.col(-110, -3.6, 33.4, 110, -1, 34, MAT.stone); // جدار الضفّة تحت الماي
-  B.col(-110, -3.6, 49.6, 110, 40, 56, MAT.water, F.NOBULLET);
-  B.col(-110, -3.6, 33.6, -92, 40, 50, MAT.water, F.NOBULLET); B.col(92, -3.6, 33.6, 110, 40, 50, MAT.water, F.NOBULLET);
+  B.col(-110, -3.6, 33.6, 270, -3.2, 50, MAT.sand);
+  B.col(-110, -3.6, 33.4, 270, -1, 34, MAT.stone); // جدار الضفّة تحت الماي
+  B.col(-110, -3.6, 49.6, 270, 40, 56, MAT.water, F.NOBULLET);
+  B.col(-110, -3.6, 33.6, -92, 40, 50, MAT.water, F.NOBULLET); B.col(250, -3.6, 33.6, 270, 40, 50, MAT.water, F.NOBULLET);
   // ================= كتل البيوت =================
   block(-46, -36, -14, -24, ['s', 'e']);           // شمال غرب
   block(-46, -24, -40, -6, ['e', 'w']);            // غرب الشارع الغربي (ممرّان نحو الحارة المهجورة)
@@ -704,10 +705,10 @@ export function buildSouq(B) {
           B.geo(() => new THREE.CylinderGeometry(0.13, 0.16, 7, 8), T(wx + 2, -2.85, wz + 2.6, 0.4, 1, 1, 1, Math.PI / 2 - 0.15, 0), 'deadwood');
           B.box(wx - 1, -2.75, wz - 0.6, wx + 0.3, -2.25, wz + 0.5, 'rust', { col: false }); B.box(wx + 3.2, -2.75, wz - 0.9, wx + 4.2, -2.3, wz, 'ammo', { col: false }); }
       }
-      B.water.push({ x: 0, y: -0.9, z: 58, w: 340, d: 50 });
+      B.water.push({ x: 50, y: -0.9, z: 58, w: 440, d: 50 });
       // الضفة البعيدة: نخيل وبيوت واطئة كخلفية
-      for (let x = -140; x <= 140; x += 7 + R() * 6) { const h = 4 + R() * 5; B.box(x, -1, 84, x + 5 + R() * 4, h, 90, pick(['brickPale', 'plaster', 'plasterOchre']), { col: false, ao: null }); }
-      for (let x = -145; x <= 145; x += 5 + R() * 5) palmFar(x, 82 - R() * 4, 7 + R() * 5);
+      for (let x = -140; x <= 262; x += 7 + R() * 6) { const h = 4 + R() * 5; B.box(x, -1, 84, x + 5 + R() * 4, h, 90, pick(['brickPale', 'plaster', 'plasterOchre']), { col: false, ao: null }); }
+      for (let x = -145; x <= 265; x += 5 + R() * 5) palmFar(x, 82 - R() * 4, 7 + R() * 5);
     }
     // مقهى الشريعة: مبنى بطابقين وسطح يصعد إليه بدرج خارجي (موقع قنّاص)
     const cx0 = -14, cx1 = -6, cz0 = 19, cz1 = 24;
@@ -768,6 +769,7 @@ export function buildSouq(B) {
   // ممرّات الحارة المهجورة وباب الساعة
   n(-43, -4); n(-43, 10); n(-49, -4); n(-49, 10); n(40, 0); n(45, 0);
   // المناطق الجديدة: الحارة المهجورة والمقبرة غرباً، ساحة الساعة شرقاً، امتداد الشريعة
+  buildEastRoad(B, { T, R, pick, vis, palm, streetLamp, signs, MAT, F });
   buildDistricts(B, { estikan, qouri, teaStove, T, R, pick, vis, block, frame, facade, lantern, lanternWall, crate, sack, pot, vase, barrel, palm, column, archWall, wallX, wallZ, floor, signs, gunProp, boat, n, MAT, F, bench, table, fbox, palmFar, door, shanasheel, streetLamp });
   return SOUQ_INFO;
 

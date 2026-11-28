@@ -361,6 +361,7 @@ export class Sim {
     }
     const healing = p.healT > 0;
     const speedMul = wd.speed * (scoped ? 0.55 : p.ads ? 0.75 : 1) * (1 - Math.abs(p.lean) * 0.3) * (healing ? 0.5 : 1) * (p.landT > 0 ? 0.45 : 1) * (p.bodyMul || 1);
+    if (p.inVeh) { p.onGround = true; p.landed = 0; p.swim = false; } else // راكب مركبة (طور القصة): موقعه يحدّده المركبة
     stepMove(p, frozen ? { ...c, mx: 0, mz: 0, jump: false } : c, dt, this.w, speedMul);
     if (p.landed > 11) this.damage(p, null, Math.round((p.landed - 11) * 9 * (p.fallMul || 1)), 'fall', false);
     if (p.landed > 9) p.landT = Math.min(0.8, (p.landed - 9) * 0.12); // سقطة قوية: ينحني ويتعثّر شوية

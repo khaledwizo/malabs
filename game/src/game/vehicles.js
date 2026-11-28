@@ -1,0 +1,317 @@
+// المركبات (القسم 4) — بطور القصة: 13 نوع سيارة + 3 زوارق تنساق، سرقة بكسر القفل، ضرر (دخان ← نار ← انفجار)،
+// كراج أبو جاسم (تصليح، صبغ، تعديل، حفظ)، عدّاد سرعة، صوت محرّك، كاميرا مطاردة مثل GTA
+// الفيزياء محلية على الهاتف (طور القصة ما بيه سيرفر)، والتصادم من نفس عالم التصادم
+import * as THREE from 'three';
+import { roundBox } from './chars.js';
+import { carPaint } from '../gfx/mats.js';
+import { waterAt } from '../sim/move.js';
+import { Audio } from '../core/audio.js';
+import { Economy, fmtIQD } from './economy.js';
+import { EAST } from '../world/maps/eastroad.js';
+
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+// kind: car | bike | tuk | boat · L,W,H أبعاد · max سرعة م/ث · acc تسارع · grip تماسك · hp صحة · seat ارتفاع المقعد
+export const VT = {
+  sedan: { name: 'كيا سيراتو', kind: 'car', L: 4.4, W: 1.8, H: 1.45, max: 38, acc: 7.5, grip: 0.9, hp: 100, cols: [0xe8e6e0, 0x1b1d22, 0x8a1f1f, 0x7c8590, 0x1f3a6a, 0xb8b0a0] },
+  classic: { name: 'برازيلي (باسات قديمة)', kind: 'car', L: 4.3, W: 1.72, H: 1.4, max: 31, acc: 5.8, grip: 0.8, hp: 90, cols: [0xd8c8a0, 0x9a3a2a, 0x3a5a3a, 0xe0dcd0] },
+  taxi: { name: 'تكسي', kind: 'car', L: 4.4, W: 1.8, H: 1.45, max: 36, acc: 7, grip: 0.9, hp: 100, cols: [0xff8a1e], taxi: true },
+  suv: { name: 'لاندكروزر', kind: 'car', L: 4.9, W: 1.96, H: 1.85, max: 40, acc: 8, grip: 0.95, hp: 140, cols: [0xf2f2f0, 0x111214, 0x6b6e70, 0x3a2a1c] },
+  pickup: { name: 'هايلوكس بيك أب', kind: 'car', L: 5.2, W: 1.86, H: 1.75, max: 37, acc: 7.5, grip: 0.9, hp: 130, cols: [0xf0f0ee, 0x8a8a80, 0x5a1a14, 0x253a28], bed: true },
+  sport: { name: 'رياضية GT', kind: 'car', L: 4.5, W: 1.92, H: 1.18, max: 58, acc: 13, grip: 1.1, hp: 85, cols: [0xd01818, 0xffd21e, 0x1a1a1a, 0x1e6fd0, 0xf2f2f2] },
+  minibus: { name: 'كيا باص (كوستر)', kind: 'car', L: 5.8, W: 2.0, H: 2.35, max: 27, acc: 4.8, grip: 0.8, hp: 160, cols: [0xf2f0e8, 0x3a6a9a] },
+  van: { name: 'فان توصيل الصمّون', kind: 'car', L: 4.9, W: 1.9, H: 2.1, max: 30, acc: 5.5, grip: 0.85, hp: 130, cols: [0xf4f4f0], van: 'صمّون أبو رسول' },
+  truck: { name: 'لوري', kind: 'car', L: 7.6, W: 2.4, H: 3.1, max: 24, acc: 3.6, grip: 0.8, hp: 260, cols: [0x2a5a9a, 0xb02a1a, 0xe8c020], truck: true },
+  police: { name: 'سيارة شرطة', kind: 'car', L: 4.6, W: 1.85, H: 1.5, max: 46, acc: 9.5, grip: 1, hp: 150, cols: [0x1a3a8a], police: true },
+  ambulance: { name: 'إسعاف', kind: 'car', L: 5.4, W: 2.0, H: 2.4, max: 38, acc: 6.5, grip: 0.9, hp: 160, cols: [0xf6f6f4], amb: true },
+  tuk: { name: 'تكتك', kind: 'tuk', L: 2.8, W: 1.3, H: 1.8, max: 17, acc: 5, grip: 0.75, hp: 60, cols: [0xd02020, 0x1e8a3a, 0xf0c020, 0x2060c0], show: true },
+  bike: { name: 'ماطور', kind: 'bike', L: 2.0, W: 0.7, H: 1.1, max: 33, acc: 10, grip: 0.95, hp: 50, cols: [0x111111, 0xc01a1a, 0x1a4ac0], show: true },
+  balam: { name: 'بلم خشبي', kind: 'boat', L: 5.5, W: 1.45, H: 0.9, max: 7, acc: 2.2, grip: 0.6, hp: 80, cols: [0x6a4a2c], show: true },
+  fishboat: { name: 'زورق صيد', kind: 'boat', L: 6.6, W: 2.3, H: 1.6, max: 11, acc: 3, grip: 0.6, hp: 130, cols: [0x2a6a9a, 0xe8e0d0] },
+  speedboat: { name: 'زورق سريع', kind: 'boat', L: 6.2, W: 2.15, H: 1.3, max: 24, acc: 7, grip: 0.7, hp: 110, cols: [0xf4f4f2, 0xd01818, 0x111111] },
+};
+export const PAINTS = [['أبيض', 0xf2f2f0], ['أسود', 0x111214], ['فضّي', 0x9aa0a6], ['أحمر', 0xc01818], ['أزرق', 0x1e4fb0], ['أخضر', 0x1e6a3a], ['ذهبي', 0xc8a040], ['برتقالي', 0xff7a1a], ['بنفسجي', 0x6a2a9a], ['رملي', 0xc8b088]];
+export const MODS = {
+  engine: { label: 'المحرّك', max: 3, price: [150000, 300000, 600000], tip: '+10% سرعة وتسارع لكل مستوى' },
+  armor: { label: 'التدريع', max: 2, price: [200000, 450000], tip: '+30% تحمّل للضربات' },
+  tint: { label: 'تظليل الزجاج', max: 1, price: [75000] },
+  neon: { label: 'نيون تحت السيارة', max: 1, price: [100000] },
+};
+const KEY = 'rafidain.garage.v1';
+const mat = (k, Q) => { const m = { glass: new THREE.MeshStandardMaterial({ color: 0x1a232c, roughness: 0.08, metalness: 0.5, envMapIntensity: 1.6 }), tint: new THREE.MeshStandardMaterial({ color: 0x07090c, roughness: 0.06, metalness: 0.6, envMapIntensity: 1.8 }), rubber: new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.9 }), chrome: new THREE.MeshStandardMaterial({ color: 0xd0d4d8, roughness: 0.15, metalness: 1 }), dark: new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.7 }), head: new THREE.MeshStandardMaterial({ color: 0xfff6dc, emissive: 0xfff2c8, emissiveIntensity: 0.3 }), tail: new THREE.MeshStandardMaterial({ color: 0xa01010, emissive: 0xff1a10, emissiveIntensity: 0.25 }), wood: new THREE.MeshStandardMaterial({ color: 0x6a4a2c, roughness: 0.85 }), woodD: new THREE.MeshStandardMaterial({ color: 0x3e2a18, roughness: 0.9 }), canvas: new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 1, side: THREE.DoubleSide }), red: new THREE.MeshStandardMaterial({ color: 0xd01818, emissive: 0xff0000, emissiveIntensity: 0 }), blue: new THREE.MeshStandardMaterial({ color: 0x1840d0, emissive: 0x0030ff, emissiveIntensity: 0 }), white: new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.4 }), charred: new THREE.MeshStandardMaterial({ color: 0x1a1612, roughness: 1 }) }; return m[k]; };
+let M = null; const MM = k => (M || (M = {}))[k] || (M[k] = mat(k));
+
+// لافتة صغيرة (تكسي، إسعاف، شرطة)
+function label(text, bg, fg, w = 256, h = 64) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = fg; x.font = `800 ${h * 0.58}px "Cairo","Noto Naskh Arabic",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; x.fillText(text, w / 2, h / 2 + 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map: t, roughness: 0.5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.15 });
+}
+// ===== بناء الشكل =====
+export function buildVehicle(type, color, mods, Q) {
+  const D = VT[type], root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const paint = carPaint(color, Q), add = (g, m, x, y, z, p = body) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = Q.shadow > 0; o.receiveShadow = Q.shadow > 0; p.add(o); return o; };
+  const wheels = [], lights = { head: [], tail: [], siren: [] }, L = D.L, W = D.W, H = D.H;
+  const glassM = mods && mods.tint ? MM('tint') : MM('glass');
+  const wheel = (x, z, r, w, front) => { const g = new THREE.Group(); g.position.set(x, r, z); root.add(g); const s = new THREE.Group(); g.add(s);
+    const t = add(new THREE.CylinderGeometry(r, r, w, 16), MM('rubber'), 0, 0, 0, s); t.rotation.z = Math.PI / 2; const h = add(new THREE.CylinderGeometry(r * 0.62, r * 0.62, w + 0.01, 10), MM('chrome'), 0, 0, 0, s); h.rotation.z = Math.PI / 2; wheels.push({ g, s, front, r }); };
+  if (D.kind === 'car') {
+    const r = type === 'truck' ? 0.52 : type === 'sport' ? 0.36 : ['suv', 'pickup', 'minibus', 'ambulance', 'van'].includes(type) ? 0.42 : 0.34;
+    const bh = H * (type === 'sport' ? 0.5 : 0.42), by = r * 0.85;
+    if (D.truck) {
+      add(roundBox(W, 1.5, 2.2, 0.12), paint, 0, by + 0.95, -L / 2 + 1.1); add(roundBox(W - 0.1, 0.7, 1.4, 0.08), glassM, 0, by + 1.55, -L / 2 + 1.05); add(roundBox(W + 0.02, 0.12, 2.25, 0.04), paint, 0, by + 1.95, -L / 2 + 1.1);
+      add(roundBox(W + 0.1, 2.3, L - 2.5, 0.06), MM('white'), 0, by + 1.45, 1.15); add(new THREE.BoxGeometry(W - 0.3, 0.3, L - 0.2), MM('dark'), 0, by + 0.15, 0);
+    } else {
+      add(roundBox(W, bh, L, 0.16), paint, 0, by + bh / 2, 0);
+      const cabL = type === 'pickup' ? L * 0.38 : ['minibus', 'ambulance', 'van'].includes(type) ? L * 0.82 : type === 'sport' ? L * 0.42 : L * 0.52, cabZ = type === 'pickup' ? -L * 0.12 : ['minibus', 'ambulance', 'van'].includes(type) ? L * 0.05 : L * 0.04;
+      const ch = H - bh - 0.05;
+      add(roundBox(W * 0.9, ch, cabL, 0.14), glassM, 0, by + bh + ch / 2 - 0.02, cabZ);
+      add(roundBox(W * 0.92, 0.08, cabL * 0.92, 0.04), paint, 0, by + bh + ch, cabZ); // السقف
+      if (['minibus', 'ambulance', 'van'].includes(type)) { add(roundBox(W * 0.905, ch * 0.62, cabL * 0.8, 0.06), D.van || D.amb ? paint : glassM, 0, by + bh + ch * 0.45, cabZ + cabL * 0.09); }
+      for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.06, ch * 0.9, 0.08), paint, s * W * 0.45, by + bh + ch / 2, cabZ - cabL * 0.2); // عمود الباب
+      if (D.bed) { for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.08, 0.45, L * 0.42), paint, s * (W / 2 - 0.04), by + bh + 0.22, L * 0.28); add(new THREE.BoxGeometry(W, 0.45, 0.08), paint, 0, by + bh + 0.22, L / 2 - 0.04); }
+      if (type === 'sport') add(new THREE.BoxGeometry(W * 0.9, 0.05, 0.3), MM('dark'), 0, by + bh + 0.28, L / 2 - 0.15); // جنح خلفي
+      if (D.taxi) { add(new THREE.BoxGeometry(W * 0.98, 0.04, L * 0.5), MM('white'), 0, by + bh * 0.55, 0); const sg = add(new THREE.BoxGeometry(0.7, 0.2, 0.22), label('تكسي', '#ffffff', '#111'), 0, by + bh + ch + 0.14, cabZ); sg.material = [MM('white'), MM('white'), MM('white'), MM('white'), label('تكسي', '#ffd21e', '#111'), label('تكسي', '#ffd21e', '#111')]; }
+      if (D.police) { add(new THREE.BoxGeometry(W * 1.002, bh * 0.45, L * 0.7), MM('white'), 0, by + bh * 0.5, 0); const r1 = add(new THREE.BoxGeometry(0.45, 0.13, 0.25), MM('red').clone(), -0.25, by + bh + ch + 0.08, cabZ); const b1 = add(new THREE.BoxGeometry(0.45, 0.13, 0.25), MM('blue').clone(), 0.25, by + bh + ch + 0.08, cabZ); lights.siren.push(r1, b1);
+        for (const s of [-1, 1]) { const p = add(new THREE.PlaneGeometry(1.6, 0.32), label('شرطة', '#1a3a8a', '#ffffff'), s * (W / 2 + 0.005), by + bh * 0.55, 0.1); p.rotation.y = s * Math.PI / 2; } }
+      if (D.amb) { for (const s of [-1, 1]) { const p = add(new THREE.PlaneGeometry(1.9, 0.4), label('إسعاف', '#ffffff', '#c01818'), s * (W / 2 + 0.005), by + bh + 0.5, 0.3); p.rotation.y = s * Math.PI / 2; } add(new THREE.BoxGeometry(W * 1.003, 0.16, L * 0.9), MM('red'), 0, by + bh * 0.7, 0); const r1 = add(new THREE.BoxGeometry(0.35, 0.13, 0.22), MM('red').clone(), -0.3, by + bh + ch + 0.08, cabZ - cabL * 0.35); const b1 = add(new THREE.BoxGeometry(0.35, 0.13, 0.22), MM('blue').clone(), 0.3, by + bh + ch + 0.08, cabZ - cabL * 0.35); lights.siren.push(r1, b1); }
+      if (D.van) for (const s of [-1, 1]) { const p = add(new THREE.PlaneGeometry(2.6, 0.45), label(D.van, '#f4f4f0', '#8a3a10'), s * (W / 2 + 0.005), by + bh + 0.55, 0.4); p.rotation.y = s * Math.PI / 2; }
+    }
+    // أضوية
+    for (const s of [-1, 1]) { lights.head.push(add(new THREE.BoxGeometry(0.34, 0.12, 0.05), MM('head').clone(), s * (W / 2 - 0.3), by + bh * 0.7, -L / 2 - 0.01)); lights.tail.push(add(new THREE.BoxGeometry(0.3, 0.12, 0.05), MM('tail').clone(), s * (W / 2 - 0.25), by + bh * 0.72, L / 2 + 0.01)); }
+    add(new THREE.BoxGeometry(W * 0.55, 0.18, 0.04), MM('chrome'), 0, by + bh * 0.45, -L / 2 - 0.01); // الشبك
+    const wx = W / 2 - 0.12, wz = L / 2 - Math.max(0.75, L * 0.18), ww = type === 'truck' ? 0.4 : 0.24;
+    wheel(-wx, -wz, r, ww, true); wheel(wx, -wz, r, ww, true); wheel(-wx, wz, r, ww, false); wheel(wx, wz, r, ww, false);
+    if (type === 'truck' || type === 'minibus') { wheel(-wx, wz - 1.1 * (type === 'truck' ? 1 : 0), r, ww, false); wheel(wx, wz - 1.1 * (type === 'truck' ? 1 : 0), r, ww, false); }
+  } else if (D.kind === 'tuk') {
+    const r = 0.25; add(roundBox(1.25, 0.5, 2.5, 0.12), paint, 0, 0.55, 0.05); add(roundBox(1.15, 0.06, 2.1, 0.03), MM('canvas'), 0, 1.75, 0.2);
+    for (const [x, z] of [[-0.52, -0.25], [0.52, -0.25], [-0.52, 1.2], [0.52, 1.2]]) add(new THREE.CylinderGeometry(0.025, 0.025, 1.0, 6), MM('dark'), x, 1.25, z);
+    add(roundBox(0.9, 0.55, 0.3, 0.08), paint, 0, 1.0, -1.1); add(new THREE.BoxGeometry(0.85, 0.45, 0.04), glassM, 0, 1.25, -1.0);
+    add(roundBox(1.0, 0.25, 0.6, 0.05), MM('dark'), 0, 0.95, 0.85); // المقعد الخلفي
+    lights.head.push(add(new THREE.SphereGeometry(0.08, 8, 6), MM('head').clone(), 0, 0.85, -1.27)); lights.tail.push(add(new THREE.BoxGeometry(0.2, 0.08, 0.04), MM('tail').clone(), 0, 0.6, 1.31));
+    wheel(0, -1.0, r, 0.15, true); wheel(-0.55, 0.85, r, 0.15, false); wheel(0.55, 0.85, r, 0.15, false);
+  } else if (D.kind === 'bike') {
+    const r = 0.32; add(roundBox(0.3, 0.28, 0.9, 0.08), paint, 0, 0.62, -0.05); add(roundBox(0.26, 0.12, 0.7, 0.05), MM('dark'), 0, 0.82, 0.25);
+    add(new THREE.CylinderGeometry(0.03, 0.03, 0.75, 6), MM('chrome'), 0, 0.78, -0.62).rotation.x = -0.35; add(new THREE.CylinderGeometry(0.02, 0.02, 0.66, 6), MM('dark'), 0, 1.12, -0.72).rotation.z = Math.PI / 2;
+    add(roundBox(0.24, 0.22, 0.3, 0.06), MM('dark'), 0, 0.42, 0.05); lights.head.push(add(new THREE.SphereGeometry(0.07, 8, 6), MM('head').clone(), 0, 0.98, -0.86)); lights.tail.push(add(new THREE.BoxGeometry(0.14, 0.06, 0.04), MM('tail').clone(), 0, 0.72, 0.72));
+    wheel(0, -0.72, r, 0.12, true); wheel(0, 0.68, r, 0.14, false);
+  } else {
+    // زورق: بدن مدوّر مستدق للأمام
+    const pts = []; for (let i = 0; i <= 10; i++) { const t = i / 10; pts.push(new THREE.Vector2(Math.pow(Math.sin(t * Math.PI), 0.7) * W / 2 + 0.02, (t - 0.5) * L)); }
+    const g = new THREE.LatheGeometry(pts, 12, Math.PI, Math.PI); g.rotateZ(Math.PI / 2); g.rotateY(Math.PI / 2); g.scale(1, (H * 0.6) / (W / 2), 1);
+    const hull = add(g, type === 'balam' ? MM('wood') : paint, 0, H * 0.55, 0); hull.material.side = THREE.DoubleSide;
+    add(new THREE.BoxGeometry(W * 0.86, 0.05, L * 0.7), type === 'balam' ? MM('woodD') : MM('white'), 0, H * 0.25, 0.1);
+    if (type === 'balam') { for (const z of [-1.2, 0.3, 1.5]) add(new THREE.BoxGeometry(W * 0.8, 0.05, 0.25), MM('woodD'), 0, H * 0.48, z); }
+    if (type !== 'balam') { add(roundBox(1.0, 0.45, 0.4, 0.06), MM('dark'), 0, H * 0.45, L / 2 - 0.2); add(roundBox(0.7, 0.35, 0.55, 0.06), MM('dark'), 0, H * 0.48, -0.4); add(new THREE.BoxGeometry(W * 0.75, 0.45, 0.04), glassM, 0, H * 0.85, -0.9).rotation.x = -0.4; }
+    if (type === 'fishboat') { add(roundBox(1.5, 1.1, 1.6, 0.06), MM('white'), 0, H * 0.65 + 0.4, 0.6); add(new THREE.BoxGeometry(1.4, 0.5, 0.05), glassM, 0, H * 0.65 + 0.65, -0.21); }
+    add(roundBox(0.32, 0.6, 0.35, 0.05), MM('dark'), 0, H * 0.5, L / 2 + 0.05); // محرّك خارجي
+    lights.head.push(add(new THREE.SphereGeometry(0.06, 8, 6), MM('head').clone(), 0, H * 0.75, -L / 2 + 0.3));
+  }
+  // نيون
+  if (mods && mods.neon && D.kind !== 'boat') { const n = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.95, L * 0.85), new THREE.MeshBasicMaterial({ color: mods.neonC || 0x30e0ff, transparent: true, opacity: 0.55, depthWrite: false })); n.rotation.x = -Math.PI / 2; n.position.y = 0.03; root.add(n); }
+  return { root, body, wheels, lights, paint };
+}
+
+// ===== المدير =====
+export class Vehicles {
+  constructor(game) { this.g = game; this.list = []; this.drive = null; this.steal = null; this.S = this.load(); }
+  load() { try { return Object.assign({ cars: [], thefts: 0 }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { cars: [], thefts: 0 }; } }
+  save() { try { localStorage.setItem(KEY, JSON.stringify(this.S)); } catch (e) { } }
+  get Q() { return this.g.Q; }
+  spawn(type, x, z, yaw, o = {}) {
+    const D = VT[type], color = o.color ?? D.cols[Math.floor(Math.random() * D.cols.length)], mods = o.mods || {};
+    const V = { type, D, x, z, y: 0, yaw, speed: 0, side: 0, steer: 0, hp: D.hp * (1 + (mods.armor || 0) * 0.3), maxHp: D.hp * (1 + (mods.armor || 0) * 0.3), color, mods, owned: !!o.owned, locked: !o.owned && D.kind === 'car' && Math.random() < 0.75, slot: o.slot, rot: 0, pitch: 0, roll: 0, dead: false, siren: false, smokeT: 0, fireT: 0, alarm: 0 };
+    V.m = buildVehicle(type, color, mods, this.Q); this.g.scene.add(V.m.root);
+    V.y = this.ground(V, x, z); this.place(V); this.list.push(V); return V;
+  }
+  remove(V) { this.g.scene.remove(V.m.root); this.list = this.list.filter(o => o !== V); }
+  start() {
+    this.stop(); const E = EAST, r = () => Math.random();
+    // سيارات مركونة على رصيف الشارع الجديد وبالموقف، وتكتك وماطور بالشريعة، وزوارق عند المرسى والكورنيش
+    const street = ['sedan', 'taxi', 'classic', 'suv', 'pickup', 'minibus', 'van', 'sedan', 'taxi', 'sport', 'police', 'ambulance', 'truck', 'classic', 'suv'];
+    let i = 0; for (let x = 100; x < 245; x += 9.5 + r() * 3) { if (x > 117 && x < 141) continue; if (Math.abs(x - 160) < 9) continue; this.spawn(street[i++ % street.length], x, 14.6, Math.PI / 2 + (r() - 0.5) * 0.05); }
+    for (let k = 0; k < 9; k++) { const x = 201.6 + k * 3.2 * 2, z = k % 2 ? -25 : -7.5; this.spawn(['sedan', 'sport', 'suv', 'classic', 'pickup', 'taxi', 'sedan', 'bike', 'suv'][k], x, z, k % 2 ? 0 : Math.PI); }
+    this.spawn('tuk', 52, 27.8, -Math.PI / 2); this.spawn('bike', 46, 28.2, -Math.PI / 2); this.spawn('tuk', -48, 27.6, Math.PI / 2); this.spawn('bike', 100, 30, 0.2);
+    this.spawn('balam', -24, 37.5, 0.15 + Math.PI / 2); this.spawn('balam', -12, 36.8, -0.2 + Math.PI / 2); this.spawn('fishboat', 8, 38.5, Math.PI / 2); this.spawn('speedboat', 21, 37.2, -Math.PI / 2); this.spawn('speedboat', 140, 37.5, Math.PI / 2); this.spawn('fishboat', 205, 39, -Math.PI / 2);
+    // سياراتك المحفوظة بالكراج
+    this.S.cars.forEach((c, k) => this.spawn(c.type, 124.5 + k * 4.2, 1.5, 0, { color: c.color, mods: c.mods, owned: true, slot: k }));
+  }
+  stop() { if (this.drive) this.exit(true); for (const V of this.list) this.g.scene.remove(V.m.root); this.list = []; Audio.engineStop(); this.steal = null; }
+  // ارتفاع الأرض تحت نقطة (أو سطح الماي للزوارق)
+  ground(V, x, z) {
+    if (V.D.kind === 'boat') { const w = waterAt(this.g.world, x, z); return (w ?? -0.9) - 0.12; }
+    const h = this.g.world.ray(x, (V.y || 0) + 1.2, z, 0, -1, 0, 6, 6); return h ? (V.y || 0) + 1.2 - h.t : V.y || 0;
+  }
+  fwd(V) { return [-Math.sin(V.yaw), -Math.cos(V.yaw)]; }
+  // يتصادم؟ نفحص 3 دوائر على طول المركبة
+  blocked(V, x, z, yaw) {
+    const D = V.D, fx = -Math.sin(yaw), fz = -Math.cos(yaw), r = Math.min(D.W / 2, 1.05) * 0.95, n = D.L > 3 ? 3 : 2, w = this.g.world;
+    for (let i = 0; i < n; i++) {
+      const k = n === 3 ? (i - 1) * (D.L / 2 - r) : (i - 0.5) * (D.L / 2), px = x + fx * k, pz = z + fz * k;
+      if (D.kind === 'boat') { if (waterAt(w, px, pz) === null || pz < 34.3 || pz > 49.2) return true; if (w.overlap(px, -1.25, pz, r, 0.8, 4)) return true; }
+      else if (w.overlap(px, V.y + 0.3, pz, r, Math.min(1.6, D.H - 0.3), 4)) return true;
+      for (const O of this.list) if (O !== V && Math.hypot(O.x - px, O.z - pz) < r + Math.min(O.D.W / 2, 1) && Math.abs(O.y - V.y) < 1.5 && this.near(O, px, pz, r)) return O;
+    }
+    return false;
+  }
+  near(O, px, pz, r) { const fx = -Math.sin(O.yaw), fz = -Math.cos(O.yaw), dx = px - O.x, dz = pz - O.z, a = dx * fx + dz * fz, b = -dx * fz + dz * fx; return Math.abs(a) < O.D.L / 2 + r && Math.abs(b) < O.D.W / 2 + r; }
+  place(V) {
+    const R = V.m.root; R.position.set(V.x, V.y, V.z); R.rotation.set(V.pitch, V.yaw, V.roll, 'YXZ');
+  }
+  // ===== التحكّم =====
+  input(I) { if (!this.drive) return; this.inp = { thr: I.mz, steer: I.mx, brake: I.held('jump'), horn: I.held('crouch') }; }
+  update(dt) {
+    const g = this.g, me = g.mp; if (!me) return;
+    this.t = (this.t || 0) + dt; const night = g.weather && g.weather.cur ? Math.min(1, (g.weather.cur.night || 0) + (g.weather.cur.lamps > 1.5 ? 0.5 : 0)) : 0;
+    const vr = (this.Q.view || 120) * 0.6;
+    for (const V of this.list) {
+      const drv = V === this.drive, D = V.D;
+      // المركبات البعيدة ما تنرسم (توفير)
+      const vis = drv || Math.hypot(V.x - me.pos[0], V.z - me.pos[2]) < vr; if (V.m.root.visible !== vis) V.m.root.visible = vis;
+      if (V.dead) { V.speed *= Math.pow(0.2, dt); }
+      else if (drv) this.physics(V, dt, this.inp || {}); else if (Math.abs(V.speed) > 0.05) this.physics(V, dt, { thr: 0, steer: 0, brake: false });
+      else if (D.kind === 'boat') { V.y = this.ground(V, V.x, V.z) + Math.sin(this.t * 1.3 + V.x) * 0.04; V.roll = Math.sin(this.t * 1.1 + V.z) * 0.03; this.place(V); }
+      // الدواليب تدور وتتوجّه
+      for (const w of V.m.wheels) { w.s.rotation.x -= V.speed * dt / w.r; w.g.rotation.y = w.front ? V.steer * 0.55 : 0; }
+      // دخان ونار حسب الضرر
+      const k = V.hp / V.maxHp, fx = g.fx;
+      if (!V.dead && k < 0.45 && fx && (V.smokeT -= dt) <= 0) { V.smokeT = k < 0.2 ? 0.05 : 0.12; const [ex, ez] = this.fwd(V), p = [V.x + ex * V.D.L * 0.35, V.y + V.D.H * 0.6, V.z + ez * V.D.L * 0.35]; fx.alpha.add(p[0], p[1], p[2], (Math.random() - 0.5) * 0.4, 1 + Math.random(), (Math.random() - 0.5) * 0.4, 1.6, 0.4, 1.6, k < 0.2 ? 0.12 : 0.45, k < 0.2 ? 0.12 : 0.45, k < 0.2 ? 0.12 : 0.47, 0.5, -0.3, 0.6); if (k < 0.2) fx.add.add(p[0], p[1] - 0.2, p[2], (Math.random() - 0.5) * 0.6, 1.2, (Math.random() - 0.5) * 0.6, 0.45, 0.6, 0.15, 1, 0.45, 0.1, 1, -1, 1); }
+      if (!V.dead && k < 0.2 && D.kind !== 'boat') { V.hp -= dt * 2.2; if (V.hp <= 0) this.explode(V); }
+      // الأضوية بالليل، والسارينة
+      const li = drv || V.alarm > 0 ? 1 : 0; for (const h of V.m.lights.head) h.material.emissiveIntensity = 0.3 + night * li * 2.5; for (const t of V.m.lights.tail) t.material.emissiveIntensity = 0.25 + (li ? 0.6 + (drv && this.inp && (this.inp.brake || this.inp.thr < -0.1) && V.speed > 0.5 ? 1.5 : 0) : 0);
+      if (V.m.lights.siren.length) { const on = V.siren ? (Math.floor(this.t * 6) % 2) : -1; V.m.lights.siren[0].material.emissiveIntensity = on === 0 ? 3 : 0; V.m.lights.siren[1].material.emissiveIntensity = on === 1 ? 3 : 0; }
+      if (V.alarm > 0) { V.alarm -= dt; if (Math.floor(V.alarm * 3) % 2 === 0) for (const h of V.m.lights.head) h.material.emissiveIntensity = 3; }
+    }
+    // السرقة: كسر القفل يحتاج ثواني وأنت واگف جنب الباب
+    if (this.steal) { const S = this.steal, V = S.V; if (Math.hypot(V.x - me.pos[0], V.z - me.pos[2]) > V.D.L / 2 + 2 || !me.alive) { this.steal = null; g.ui.toast('توقّفت محاولة فتح السيارة'); } else if ((S.t += dt) >= S.dur) { this.steal = null; V.locked = false; this.S.thefts++; this.save(); this.enter(V); } }
+    if (this.drive) this.follow(me, dt);
+    // الكاميرا ترجع ورا المركبة إذا ما تحرّك النظر
+    if (this.drive) { const V = this.drive; if (g.lookIdle > 0.9) g.yaw += angTo(g.yaw, V.yaw + (V.speed < -1 ? Math.PI : 0)) * Math.min(1, dt * 2.5); }
+    // الهود
+    this.hud();
+  }
+  physics(V, dt, I) {
+    const D = V.D, md = 1 + (V.mods.engine || 0) * 0.1, max = D.max * md, boat = D.kind === 'boat', g = this.g;
+    const thr = V.hp <= 0 ? 0 : (I.thr || 0), sgn = Math.sign(V.speed);
+    // الدواسة والفرامل والرجوع
+    if (thr > 0.05) V.speed += (V.speed < -0.5 ? D.acc * 2.4 : D.acc * md * (1 - Math.max(0, V.speed) / max)) * thr * dt;
+    else if (thr < -0.05) V.speed += (V.speed > 0.5 ? -D.acc * 2.6 : -D.acc * 0.6 * (1 + V.speed / (max * 0.35))) * -thr * dt;
+    V.speed -= sgn * (boat ? 1.2 : 0.55 + Math.abs(V.speed) * 0.012) * dt; if (Math.sign(V.speed) !== sgn && Math.abs(thr) < 0.05) V.speed = 0;
+    if (I.brake) V.speed *= Math.pow(boat ? 0.5 : 0.25, dt);
+    V.speed = Math.max(-max * 0.35, Math.min(max, V.speed));
+    // التوجيه: يخف بالسرعة العالية، وبالفرامل اليدوية تنزلق (درفت)
+    const st = (I.steer || 0) * (1 - Math.min(0.6, Math.abs(V.speed) / max * 0.7)); V.steer += (st - V.steer) * Math.min(1, dt * 6);
+    const turn = V.steer * (D.kind === 'bike' ? 1.15 : 1) * Math.min(1, Math.abs(V.speed) / 3) * (V.speed >= 0 ? 1 : -1) * (boat ? 0.6 : 1.4) / Math.max(1.6, D.L * 0.45);
+    V.yaw -= turn * dt * (I.brake && !boat ? 1.6 : 1);
+    V.side += (turn * Math.abs(V.speed) * (I.brake ? 0.55 : 0.12 / D.grip) - V.side) * Math.min(1, dt * (I.brake ? 2 : 5));
+    const [fx, fz] = this.fwd(V), sx = -fz, sz = fx;
+    let nx = V.x + (fx * V.speed + sx * V.side * 0.3) * dt, nz = V.z + (fz * V.speed + sz * V.side * 0.3) * dt;
+    const hit = this.blocked(V, nx, nz, V.yaw);
+    if (hit) {
+      // نحاول ننزلق على الجدار (محور واحد) وإلا نرتد
+      const imp = Math.abs(V.speed);
+      if (!this.blocked(V, nx, V.z, V.yaw)) { V.x = nx; V.speed *= 0.85; } else if (!this.blocked(V, V.x, nz, V.yaw)) { V.z = nz; V.speed *= 0.85; }
+      else { V.speed *= -0.25; V.side = 0; }
+      if (imp > 5) { const d = (imp - 5) * (boat ? 1 : 1.5) / (1 + (V.mods.armor || 0) * 0.3); V.hp -= d; Audio.play('crash', [V.x, V.y + 0.5, V.z], { k: Math.min(1, imp / 25) }); if (V === this.drive) { g.shake = Math.min(3, g.shake + imp * 0.06); if (imp > 14) { const me = g.mp; if (me && D.kind === 'bike') { this.exit(false, true); g.sim.damage(me, null, (imp - 10) * 3, 'fall', false); return; } } }
+        if (typeof hit === 'object' && hit.speed !== undefined) { hit.speed += V.speed * 0.4 + imp * 0.2; hit.hp -= d * 0.6; if (hit.alarm <= 0 && !hit.owned && Math.random() < 0.6) this.alarm(hit); } }
+      if (V.hp <= 0 && !V.dead) this.explode(V);
+    } else { V.x = nx; V.z = nz; }
+    // الأرض والميلان
+    const gy = this.ground(V, V.x, V.z);
+    if (boat) { V.y = gy + Math.sin(this.t * 2.2 + V.x) * 0.03; V.pitch = -Math.min(0.12, Math.max(0, V.speed) / max * 0.14) + Math.sin(this.t * 1.7) * 0.015; V.roll = -V.steer * Math.min(1, Math.abs(V.speed) / 8) * 0.12;
+      if (Math.abs(V.speed) > 3 && g.fx && Math.random() < 0.6) { const p = [V.x - fx * D.L * 0.5, V.y + 0.1, V.z - fz * D.L * 0.5]; g.fx.alpha.add(p[0], p[1], p[2], (Math.random() - 0.5) * 1.2, 0.6, (Math.random() - 0.5) * 1.2, 0.9, 0.3, 1.2, 0.9, 0.95, 1, 0.55, 3, 1); } }
+    else {
+      if (gy > V.y + 0.45 && Math.abs(V.speed) > 0.1) { V.speed *= -0.2; } // درجة عالية: ما يصعد
+      V.vy = (V.vy || 0) - 16 * dt; V.y += V.vy * dt; if (V.y <= gy) { if (V.vy < -8 && V === this.drive) { V.hp -= (-V.vy - 8) * 3; Audio.play('crash', [V.x, V.y, V.z], { k: 0.4 }); } V.y = gy; V.vy = 0; }
+      const hf = this.ground(V, V.x + fx * D.L * 0.4, V.z + fz * D.L * 0.4), hb = this.ground(V, V.x - fx * D.L * 0.4, V.z - fz * D.L * 0.4);
+      V.pitch += (Math.atan2(hf - hb, D.L * 0.8) * (fx * fx + fz * fz) - (thr > 0 ? 0.012 : thr < 0 ? -0.02 : 0) - V.pitch) * Math.min(1, dt * 8);
+      V.roll += ((D.kind === 'bike' ? -V.steer * Math.min(1, Math.abs(V.speed) / 10) * 0.45 : V.steer * Math.min(1, Math.abs(V.speed) / 20) * 0.06) - V.roll) * Math.min(1, dt * 6);
+      // مركبة برّية دخلت الماي: تغرق وتنطفي
+      const w = waterAt(g.world, V.x, V.z); if (w !== null && V.y < w - 0.4) { V.speed *= Math.pow(0.15, dt); V.hp -= dt * 10; if (V === this.drive && V.y < w - 1.2) { g.ui.toast('غرقت السيارة!'); this.exit(true); } }
+    }
+    this.place(V);
+    // المارّة يقفزون من الطريق
+    if (Math.abs(V.speed) > 2.5) for (const c of g.civs || []) { if (!c.n || !c.alive) continue; const dx = c.n.x - V.x, dz = c.n.z - V.z; if (dx * dx + dz * dz < (D.L / 2 + 1.5) ** 2 && this.near(V, c.n.x, c.n.z, 0.6)) { const s = (dx * -fz + dz * fx) > 0 ? 1 : -1; c.n.x += -fz * s * 1.6; c.n.z += fx * s * 1.6; if (c.scare) c.scare(); } }
+    // الصوت
+    if (V === this.drive) { const r = Math.abs(V.speed) / max, gear = Math.min(4, Math.floor(r * 5)), rpm = boat ? r : (r * 5 - gear) * 0.8 + 0.15 + gear * 0.05; Audio.engineSet(rpm, Math.abs(thr)); if (this.inp && this.inp.horn && !this.hornOn) { this.hornOn = true; Audio.play('horn', [V.x, V.y, V.z], { f: D.kind === 'bike' || D.kind === 'tuk' ? 620 : D.truck ? 210 : 400, dur: 0.5 }); if (V.m.lights.siren.length) V.siren = !V.siren; } if (this.inp && !this.inp.horn) this.hornOn = false; }
+  }
+  alarm(V) { V.alarm = 6; Audio.play('alarm', [V.x, V.y + 1, V.z]); }
+  explode(V) {
+    if (V.dead) return; V.dead = true; V.hp = 0; const g = this.g, p = [V.x, V.y + 0.8, V.z];
+    if (g.fx) g.fx.explosion(p, 'frag'); Audio.play('boom', p); V.m.root.traverse(o => { if (o.isMesh && o.material !== MM('rubber')) o.material = MM('charred'); });
+    V.m.root.position.y -= 0.1; const me = g.mp;
+    if (V === this.drive) this.exit(true);
+    if (me && me.alive) { const d = Math.hypot(me.pos[0] - V.x, me.pos[2] - V.z); if (d < 6) g.sim.damage(me, null, (6 - d) * 30, 'frag', false); }
+    if (V.owned && V.slot !== undefined) { this.S.cars.splice(V.slot, 1); this.save(); g.ui.toast('احترقت سيارتك المحفوظة…'); }
+  }
+  // زر «استعمال»
+  use(me) {
+    if (this.drive) return { label: '🚪 انزل', fn: () => this.exit(false) };
+    let best = null, bd = 1e9; for (const V of this.list) { if (V.dead) continue; const d = Math.hypot(V.x - me.pos[0], V.z - me.pos[2]), lim = V.D.L / 2 + (V.D.kind === 'boat' ? 2.4 : 1.3); if (d < lim && d < bd && Math.abs(V.y - me.pos[1]) < 2.6) { bd = d; best = V; } }
+    if (!best) return null; const V = best;
+    if (this.steal && this.steal.V === V) return { label: `🔧 تفتح القفل… ${Math.round(this.steal.t / this.steal.dur * 100)}%`, fn: () => { } };
+    if (V.locked) return { label: '🔓 اكسر القفل وقُد', fn: () => { this.steal = { V, t: 0, dur: 2.2 }; Audio.play('lock', [V.x, V.y + 1, V.z]); if (Math.random() < 0.45) { this.alarm(V); this.g.ui.toast('🚨 انطلق إنذار السيارة!'); } } };
+    return { label: V.D.kind === 'boat' ? `⛵ اركب ${V.D.name}` : `🚗 اركب ${V.D.name}`, fn: () => this.enter(V) };
+  }
+  enter(V) {
+    const g = this.g, me = g.mp; if (!me || V.dead) return;
+    this.drive = V; g.drive = V; me.inVeh = true; me.vel[0] = me.vel[1] = me.vel[2] = 0; me.swim = false; me.climb = null; this.inp = { thr: 0, steer: 0 };
+    Audio.engineStart(V.D.kind === 'boat' ? 'boat' : V.D.kind === 'bike' ? 'bike' : V.D.kind === 'tuk' ? 'tuk' : V.D.truck ? 'truck' : V.type === 'sport' ? 'sport' : 'car');
+    document.body.classList.add('driving'); g.yaw = V.yaw; g.pitch = -0.12;
+    if (V.locked === false && !V.owned && V.D.kind === 'car') g.ui.toast(`سرقتَ ${V.D.name}`);
+  }
+  exit(force, thrown) {
+    const g = this.g, me = g.mp, V = this.drive; if (!V) return;
+    if (!force && Math.abs(V.speed) > 6 && V.D.kind !== 'boat') { g.ui.toast('خفّف السرعة لتنزل'); return; }
+    this.drive = null; g.drive = null; document.body.classList.remove('driving'); Audio.engineStop(); V.siren = V.siren && V.D.police;
+    if (!me) return; me.inVeh = false;
+    const [fx, fz] = this.fwd(V), sx = -fz, sz = fx, w = g.world;
+    // ننزل من الجهة اليسار، وإذا مسدودة من اليمين، وبالزورق للضفّة أو الماي
+    const cand = [[-1, 0], [1, 0], [0, 1], [0, -1]].map(([s, b]) => [V.x + sx * s * (V.D.W / 2 + 0.6) + fx * b * (V.D.L / 2 + 0.7), V.z + sz * s * (V.D.W / 2 + 0.6) + fz * b * (V.D.L / 2 + 0.7)]);
+    let P = cand.find(([x, z]) => !w.overlap(x, (V.D.kind === 'boat' ? -2.3 : V.y) + 0.05, z, 0.33, 1.7)) || cand[0];
+    me.pos[0] = P[0]; me.pos[2] = P[1]; me.pos[1] = V.D.kind === 'boat' ? -2.3 : V.y + 0.05;
+    if (thrown) { me.vel[0] = fx * V.speed * 0.5; me.vel[2] = fz * V.speed * 0.5; me.vel[1] = 3; }
+  }
+  // اللاعب يگعد بالمقعد ويمشي ويّا المركبة
+  follow(me, dt) {
+    const V = this.drive, [fx, fz] = this.fwd(V), sx = -fz, sz = fx, D = V.D;
+    const seat = D.kind === 'bike' ? [0, 0.62, 0.15] : D.kind === 'tuk' ? [0, 0.45, -0.45] : D.kind === 'boat' ? [0, D.H * 0.25, D.L / 2 - 0.9] : [-0.38, 0.25, -0.05];
+    me.pos[0] = V.x + sx * seat[0] + fx * -seat[2]; me.pos[2] = V.z + sz * seat[0] + fz * -seat[2]; me.pos[1] = V.y + seat[1]; me.yaw = V.yaw; me.onGround = true; me.vel[0] = fx * V.speed; me.vel[2] = fz * V.speed; me.vel[1] = 0;
+  }
+  // الكاميرا ورا المركبة (تُستدعى من game.js بعد كاميرا اللاعب)
+  camera(cam, yaw, pitch, dt) {
+    const V = this.drive, D = V.D, dist = D.L * 0.72 + 2.5 + Math.min(1.6, Math.abs(V.speed) * 0.04), h = D.H + 0.55;
+    const cy = Math.cos(pitch), fx = -Math.sin(yaw) * cy, fy = Math.sin(pitch), fz = -Math.cos(yaw) * cy;
+    const tx = V.x, ty = V.y + h * 0.75, tz = V.z;
+    let px = tx - fx * dist, py = ty - fy * dist + 0.6, pz = tz - fz * dist;
+    const hit = this.g.world.ray(tx, ty, tz, px - tx, py - ty, pz - tz, 1, 6); if (hit) { const k = Math.max(0.15, hit.t - 0.08); px = tx + (px - tx) * k; py = ty + (py - ty) * k; pz = tz + (pz - tz) * k; }
+    if (D.kind === 'boat') py = Math.max(py, -0.4);
+    const L = this.camP || (this.camP = new THREE.Vector3(px, py, pz)); L.lerp(V3(px, py, pz), Math.min(1, dt * 10)); cam.position.copy(L);
+    cam.lookAt(tx + fx * 4, ty + fy * 4, tz + fz * 4);
+    const fov = 70 + Math.min(14, Math.abs(V.speed) * 0.35); if (Math.abs(cam.fov - fov) > 0.3) { cam.fov += (fov - cam.fov) * Math.min(1, dt * 3); cam.updateProjectionMatrix(); }
+  }
+  hud() {
+    const el = document.getElementById('vehHud'), V = this.drive; if (!el) return;
+    if (!V) { if (el.style.display !== 'none') el.style.display = 'none'; return; }
+    el.style.display = 'flex'; const kmh = Math.round(Math.abs(V.speed) * 3.6), k = Math.max(0, V.hp / V.maxHp);
+    el.innerHTML = `<b>${kmh}</b><small>كم/س</small><div class="vh"><i style="width:${k * 100}%;background:${k > 0.5 ? '#6fd06a' : k > 0.2 ? '#ffb43a' : '#e0453a'}"></i></div><em>${V.D.name}</em>`;
+  }
+  // ===== الكراج =====
+  inGarage(V) { const G = EAST.garage; return V && V.x > G[0] && V.x < G[2] && V.z > G[1] && V.z < G[3] && V.D.kind !== 'boat'; }
+  garageUse() {
+    const V = this.drive; if (!V || !this.inGarage(V)) return null;
+    return { label: '🔧 كراج أبو جاسم', fn: () => this.g.ui.openGarage && this.g.ui.openGarage(this) };
+  }
+  repairCost(V) { return Math.ceil((V.maxHp - V.hp) / V.maxHp * 120000 / 250) * 250; }
+  repair(V) { const c = this.repairCost(V); if (!c) return 'سيارتك سليمة'; if (!Economy.spend(c)) return 'لا تملك ' + fmtIQD(c); V.hp = V.maxHp; return 'تمّ التصليح ✓ — ' + fmtIQD(c); }
+  rebuild(V) { const keep = { x: V.x, z: V.z, y: V.y, yaw: V.yaw }; this.g.scene.remove(V.m.root); V.m = buildVehicle(V.type, V.color, V.mods, this.Q); this.g.scene.add(V.m.root); Object.assign(V, keep); this.place(V); this.persist(V); }
+  paint(V, color) { if (!Economy.spend(50000)) return 'الصبغ يكلّف ' + fmtIQD(50000); V.color = color; this.rebuild(V); return 'تمّ الصبغ ✓'; }
+  mod(V, k) {
+    const M0 = MODS[k], lv = V.mods[k] || 0; if (lv >= M0.max) return 'بلغتَ أعلى مستوى'; const p = M0.price[lv]; if (!Economy.spend(p)) return 'تحتاج ' + fmtIQD(p);
+    V.mods[k] = lv + 1; if (k === 'armor') { const f = V.hp / V.maxHp; V.maxHp = V.D.hp * (1 + V.mods.armor * 0.3); V.hp = V.maxHp * f; } this.rebuild(V); return M0.label + ' ✓';
+  }
+  store(V) {
+    if (V.owned && V.slot !== undefined) { this.persist(V); return 'محفوظة مسبقاً ✓'; }
+    if (this.S.cars.length >= 3) return 'يتّسع الكراج لثلاث سيارات فقط'; V.owned = true; V.locked = false; V.slot = this.S.cars.length; this.S.cars.push({}); this.persist(V); return 'حُفِظت في الكراج ✓ — ستجدها هنا دائماً';
+  }
+  persist(V) { if (!V.owned || V.slot === undefined) return; this.S.cars[V.slot] = { type: V.type, color: V.color, mods: V.mods }; this.save(); }
+}
+const angTo = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };

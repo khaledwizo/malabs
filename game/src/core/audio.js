@@ -72,6 +72,18 @@ export const Audio = {
     this.droneN = { g, os, n, base: [185, 372, 557, 93] };
   },
   droneSet(k) { const D = this.droneN; if (!D) return; const t = this.ctx.currentTime, m = 1 + Math.min(1, k) * 0.35; D.os.forEach((o, i) => o.frequency.setTargetAtTime(D.base[i] * m, t, 0.15)); },
+  // صوت المحرّك (القسم 4): نبض أسطوانات + هدير + صفير، يتغيّر حسب السرعة والدواسة. kind: car | bike | tuk | truck | boat
+  engineStart(kind) {
+    if (!this.ctx) return; this.engineStop(); const c = this.ctx, t = c.currentTime, g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.setTargetAtTime(kind === 'boat' ? 0.14 : 0.18, t, 0.25); g.connect(this.out || c.destination);
+    const base = { car: 42, bike: 70, tuk: 58, truck: 28, boat: 48, sport: 55 }[kind] || 42;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; lp.connect(g);
+    const os = [[1, 'sawtooth', 0.5], [2, 'square', 0.12], [0.5, 'triangle', 0.45], [3.02, 'sawtooth', 0.06]].map(([m, ty, v]) => { const o = c.createOscillator(); o.type = ty; o.frequency.value = base * m; const og = c.createGain(); og.gain.value = v; o.connect(og); og.connect(lp); o.start(); return o; });
+    const n = c.createBufferSource(); n.buffer = this.noise; n.loop = true; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = kind === 'boat' ? 380 : 260; bp.Q.value = 0.7; const ng = c.createGain(); ng.gain.value = kind === 'boat' ? 0.5 : 0.22; n.connect(bp); bp.connect(ng); ng.connect(g); n.start();
+    this.engN = { g, os, n, lp, ng, base, mul: [1, 2, 0.5, 3.02] };
+  },
+  // rpm 0..1 (من السرعة والگير) و load 0..1 (الدواسة)
+  engineSet(rpm, load) { const E = this.engN; if (!E) return; const t = this.ctx.currentTime, f = E.base * (1 + rpm * 2.6); E.os.forEach((o, i) => o.frequency.setTargetAtTime(f * E.mul[i], t, 0.08)); E.lp.frequency.setTargetAtTime(500 + load * 1700 + rpm * 900, t, 0.1); E.ng.gain.setTargetAtTime(0.15 + load * 0.35, t, 0.1); },
+  engineStop() { const E = this.engN; if (!E) return; this.engN = null; const t = this.ctx.currentTime; E.g.gain.setTargetAtTime(0.0001, t, 0.15); setTimeout(() => { try { E.os.forEach(o => o.stop()); E.n.stop(); E.g.disconnect(); } catch (e) { } }, 700); },
   droneStop() { const D = this.droneN; if (!D) return; this.droneN = null; const t = this.ctx.currentTime; D.g.gain.setTargetAtTime(0.0001, t, 0.2); setTimeout(() => { try { D.os.forEach(o => o.stop()); D.n.stop(); D.g.disconnect(); } catch (e) { } }, 900); },
   setRainLevel(v) { if (this.rainNode) this.rainNode.g.gain.setTargetAtTime(v, this.ctx.currentTime, 1.5); },
   setListener(x, y, z, fx, fy, fz) {
@@ -269,6 +281,11 @@ const SOUNDS = {
   headshot: (A, pos, t) => { const o = A.out(null, 0.45); A.osc(o, t, 0.12, 2600, 2400, 'sine', 0.6); A.osc(o, t + 0.04, 0.1, 3900, 3800, 'sine', 0.3); },
   kill: (A, pos, t) => { const o = A.out(null, 0.5); A.osc(o, t, 0.18, 880, 870, 'triangle', 0.5); A.osc(o, t + 0.09, 0.22, 1320, 1310, 'triangle', 0.4); },
   hurt: (A, pos, t) => { const o = A.out(null, 0.6); A.nz(o, t, 0.15, 500, 120, 0.8, 'lowpass', 1); },
+  horn: (A, pos, t, o) => { const out = A.out(pos, 0.7, 4, 80), f = o.f || 400; A.osc(out, t, o.dur || 0.45, f, f, 'square', 0.32); A.osc(out, t, o.dur || 0.45, f * 1.26, f * 1.26, 'square', 0.22); },
+  crash: (A, pos, t, o) => { const out = A.out(pos, Math.min(1.4, 0.4 + (o.k || 0.5)), 4, 90); A.nz(out, t, 0.35, 1800, 200, 0.6, 'lowpass', 1); A.nz(out, t + 0.02, 0.5, 5000, 2500, 2, 'bandpass', 0.5); A.osc(out, t, 0.2, 90, 40, 'triangle', 0.8); },
+  alarm: (A, pos, t) => { const out = A.out(pos, 0.5, 4, 70); for (let i = 0; i < 6; i++) A.osc(out, t + i * 0.32, 0.16, i % 2 ? 760 : 980, i % 2 ? 760 : 980, 'square', 0.25); },
+  lock: (A, pos, t) => { const out = A.out(pos, 0.5, 2, 30); A.nz(out, t, 0.05, 3000, 1500, 1.2, 'bandpass', 0.6); A.osc(out, t + 0.06, 0.06, 1400, 1100, 'square', 0.2); },
+  splash: (A, pos, t) => { const out = A.out(pos, 0.7, 3, 60); A.nz(out, t, 0.6, 1500, 400, 0.6, 'lowpass', 1); },
   boom: (A, pos, t) => { const o = A.out(pos, 1.6, 10, 300); A.nz(o, t, 1.6, 900, 40, 0.6, 'lowpass', 1); A.osc(o, t, 0.9, 70, 25, 'sine', 1); A.nz(o, t, 0.15, 5000, 1000, 0.5, 'highpass', 0.7); },
   flashbang: (A, pos, t) => { const o = A.out(pos, 1.2, 8, 200); A.nz(o, t, 0.4, 4000, 800, 0.5, 'bandpass', 1); },
   smokeHiss: (A, pos, t) => { const o = A.out(pos, 0.5, 4, 60); A.nz(o, t, 3, 5000, 2500, 0.4, 'highpass', 0.4, 0.2); },

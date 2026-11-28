@@ -5,11 +5,12 @@ export const POI_KINDS = {
   blade: { icon: '🗡️', col: '#6e5a3a', label: 'خناجر' }, spice: { icon: '🧂', col: '#a8742a', label: 'عطارة' }, med: { icon: '💊', col: '#2e8b57', label: 'صيدلية' },
   tea: { icon: '☕', col: '#7a3a1a', label: 'مقهى' }, food: { icon: '🥣', col: '#c0662a', label: 'أكل' }, bread: { icon: '🍞', col: '#b8862e', label: 'مخبز' },
   phone: { icon: '📱', col: '#2a5d8a', label: 'هواتف' }, gas: { icon: '🔥', col: '#b02a2a', label: 'غاز' }, plant: { icon: '🌿', col: '#2f7d32', label: 'مشتل' },
+  garage: { icon: '🔧', col: '#b8601a', label: 'كراج' }, cars: { icon: '🚗', col: '#1a4a8a', label: 'معرض سيارات' }, park: { icon: '🅿️', col: '#1a4ac0', label: 'موقف' }, hotel: { icon: '🏨', col: '#4a3a7a', label: 'فندق' }, food2: { icon: '🍽️', col: '#a0402a', label: 'مطعم' },
   mudhif: { icon: '🕌', col: '#1d5a34', label: 'مضيف' }, shrine: { icon: '🟢', col: '#1e7a4a', label: 'مرقد' }, land: { icon: '🏛️', col: '#6a5a44', label: 'معلم' },
 };
 const CAT = [[/^بنادق|^رشاشات|^مسدسات/, 'gun'], [/^ذخيرة/, 'ammo'], [/^دروع/, 'armor'], [/^خناجر/, 'blade'], [/^عطارة/, 'spice'], [/^صيدلية/, 'med'],
   [/^مقهى|^شاي/, 'tea'], [/^لبلبي/, 'food'], [/^خبز/, 'bread'], [/^تصليح/, 'phone'], [/^وكيل غاز/, 'gas'], [/^مشتل/, 'plant'],
-  [/^مضيف الشيخ فاتح الرفاعي$/, 'mudhif'], [/^باب المرقد/, 'shrine'], [/^مسلّة|^القشلة/, 'land']];
+  [/^كراج/, 'garage'], [/^معرض سيارات/, 'cars'], [/^موقف/, 'park'], [/^فندق/, 'hotel'], [/^مطعم|^حلويات/, 'food2'], [/^أدوات/, 'gas'], [/^مضيف الشيخ فاتح الرفاعي$/, 'mudhif'], [/^باب المرقد/, 'shrine'], [/^مسلّة|^القشلة/, 'land'], [/^صيدلية الكورنيش/, 'med']];
 const NAME = { 'باب المرقد': 'مرقد الشيخ فاتح الرفاعي' };
 export function buildPois(signs, doors) {
   const out = [];

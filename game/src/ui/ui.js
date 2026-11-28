@@ -5,6 +5,7 @@ import { Save } from '../core/save.js';
 import { Progress, PARTS, MILESTONES } from '../game/progress.js';
 import { QUESTS } from '../game/questdata.js';
 import { SKILLS } from '../game/body.js';
+import { PAINTS, MODS } from '../game/vehicles.js';
 import { Settings, setSetting, RES_OPTIONS, FPS_OPTIONS, QUALITY, WEATHER_OPTIONS, QUALITY_ROWS, qualityId } from '../core/settings.js';
 import { WEAPONS, SCOPES, NADES, MODES, MODE_ORDER, SECONDARIES, ATTACH, CLASS_NAME, validLoadout, withAtt } from '../sim/weapons.js';
 import { CHARS, CHAR_ORDER } from '../game/chardefs.js';
@@ -81,7 +82,9 @@ const TEMPLATE = HUD_HTML + `
         <li><b>الرمي:</b> زر النار، و«التصويب» للمنظار. الرمّانة من زرّها، والعلاج بالضماد والإبرة.</li>
         <li><b>استعمال:</b> يظهر الزر الأصفر عندما تقترب من باب أو شخص أو طعام.</li>
         <li><b>التسلّق:</b> اركض نحو جدار أو صندوق أو حافة (حتى مترين وربع تقريباً) واضغط القفز، فتتسلّقه.</li>
-        <li><b>السباحة:</b> انزل إلى دجلة من الشريعة. الانحناء يغطس، والقفز قرب الضفّة أو المرسى يُخرجك. انتبه لشريط النَّفَس تحت الماء.</li>
+        <li><b>السباحة:</b> انزل إلى دجلة من الشريعة. القفز يصعدك والانحناء يغطسك، وتحت الماء تسبح باتجاه نظرك. القفز قرب الضفّة أو المرسى يُخرجك. انتبه لشريط النَّفَس، فإذا نفد احمرّت الشاشة وبدأ الغرق.</li>
+        <li><b>المركبات:</b> اقترب من سيارة أو ماطور أو تكتك أو زورق واضغط «استعمال». المركبات المقفلة تحتاج كسر القفل (وقد ينطلق الإنذار). العصا للدواسة والمقود، القفز فرامل يدوية (للانزلاق)، والانحناء للزمّور وصفّارة الشرطة والإسعاف.</li>
+        <li><b>كراج أبو جاسم</b> في شارع أبي نؤاس شرق السوق: ادخله بالسيارة لتصلّحها أو تصبغها أو تعدّلها (محرّك، تدريع، تظليل، نيون)، واحفظ حتى ثلاث سيارات تجدها هناك دائماً. السيارة المتضرّرة يخرج منها دخان ثم نار ثم تنفجر.</li>
         <li><b>الجسم (طور القصة):</b> الشبع ينقص بمرور الوقت فكُل، والركض يستهلك التحمّل. الأكل الكثير يزيد الوزن، والسباحة والتسلّق تقوّي العضلات، والمهارات تكبر بالاستعمال. إذا سقطتَ صحوتَ في مستوصف الشفاء ودفعت أجور العلاج.</li>
         <li><b>الدرون 🛸:</b> مرّة واحدة في كل جولة، 30 ثانية تكشف الأعداء على الخريطة، ومعها رمّانة تُسقطها على من تحتها.</li></ul>
         <h3>العتاد</h3>
@@ -194,6 +197,11 @@ const TEMPLATE = HUD_HTML + `
 <section class="scr" id="s-end">
   <div class="panel wide end"><div class="endhead" id="endHead"></div><div id="endBody"></div>
     <div class="menu row"><button class="btn primary" id="eAgain">معركة جديدة</button><button class="btn" id="eMenu">الشاشة الرئيسية</button></div></div>
+</section>
+
+<section class="scr" id="s-garage">
+  <div class="panel wide"><div class="head"><h2>🔧 كراج أبو جاسم</h2><button class="x" data-back>✕</button></div>
+    <div id="garageBody" class="setbody"></div></div>
 </section>
 
 <section class="scr" id="s-test">
@@ -327,6 +335,22 @@ export const UI = {
     el.querySelectorAll('button').forEach(b => b.onclick = ev => { ev.stopPropagation(); Audio.play('ui'); const a = b.dataset.a; if (a === 'del') g.wps.clearMine(); else g.wps.setMine(wx, wz, a === 'route', poi && poi.name); el.classList.remove('on'); });
   },
   toast(t) { HUD.toast(t, 2.4); },
+  // كراج أبو جاسم: تصليح، صبغ، تعديل، حفظ السيارة
+  openGarage(Vh) { this.garVh = Vh; if (!this.game.paused) this.game.pause(); this.open('garage'); this.buildGarage(); },
+  buildGarage(msg) {
+    const Vh = this.garVh, V = Vh && Vh.drive, el = $('#garageBody'); if (!el || !V) return;
+    const rc = Vh.repairCost(V), hp = Math.round(V.hp / V.maxHp * 100);
+    el.innerHTML = `<div class="note">أهلاً بك! ${V.D.name} · السلامة ${hp}% · رصيدك ${fmtIQD(Economy.money)}</div>
+      <h5>🛠 التصليح</h5><div class="chips"><button class="chip" data-g="repair">${rc ? 'صلّح كل شيء — ' + fmtIQD(rc) : 'السيارة سليمة'}</button></div>
+      <h5>🎨 الصبغ — ${fmtIQD(50000)}</h5><div class="chips">${PAINTS.map(([n, c]) => `<button class="chip" data-p="${c}"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#${c.toString(16).padStart(6, '0')};vertical-align:middle;margin-left:4px"></i>${n}</button>`).join('')}</div>
+      <h5>⚙️ التعديل</h5><div class="chips">${Object.entries(MODS).map(([k, m]) => { const lv = V.mods[k] || 0; return `<button class="chip" data-m="${k}" ${lv >= m.max ? 'disabled' : ''}>${m.label} ${lv}/${m.max}${lv < m.max ? ' — ' + fmtIQD(m.price[lv]) : ' ✓'}</button>`; }).join('')}</div>
+      <h5>🅿️ الحفظ</h5><div class="chips"><button class="chip" data-g="store">${V.owned ? 'حدّث سيارتك المحفوظة' : 'احفظها في الكراج (مجاناً)'}</button></div>
+      <div class="note" id="garMsg">${msg || 'السيارات المحفوظة تبقى لك، وتجدها هنا كل مرّة تدخل طور القصة.'}</div>`;
+    const done = m => { Audio.play('ui'); this.buildGarage(m); };
+    el.querySelectorAll('[data-g]').forEach(b => b.onclick = () => done(b.dataset.g === 'repair' ? Vh.repair(V) : Vh.store(V)));
+    el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => done(Vh.paint(V, +b.dataset.p)));
+    el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => done(Vh.mod(V, b.dataset.m)));
+  },
   // لوحة نسبة التختيم (بقائمة الاستراحة)
   buildProgress() {
     const el = $('#pProg'); if (!el) return; Progress.syncQuests(); el.style.display = this.game.lobby ? '' : 'none';

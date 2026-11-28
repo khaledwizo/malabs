@@ -266,3 +266,16 @@ SECTION 3 (Nov 2026) — الشخصيات والجسم ← وين وصلنا: ا
   empty-hand arm swing; body(st) scales torso/hips/upper arms from fat/muscle. chardefs build {h,w} → root.scale.
 - game/body.js Body (story mode): hunger/fat/muscle/stamina/xp in rafidain.body.v1, hospital respawn at pharmacy node
   (fee 25k), skills shoot/stamina/swim/climb/strength (lvl = floor(sqrt(xp/30)), max 10). HUD #bodyBars, pause panel.
+
+SECTION 3 fixes + SECTION 4 (Nov 2026) — المركبات ← وين وصلنا: القسم 4 خلص، بانتظار ملاحظات المستخدم
+- Water: bank wall/bed visuals, main.js underwater fog (body.uw, #uwFx) + #drownFx pulse (me.under && air<=0), camera clamps
+  under/over surface (game.js waterAt), weather rain/splash use wRect/wY (riverRect), water material DoubleSide,
+  game/riverlife.js (fish schools, turtles, floating debris, reeds/weeds, bubbles), sunken wreck in souq.js (low collision).
+  Swim: jump=up, crouch=down, underwater follows cmd.pitch; chars.js crawl/breaststroke/tread; empty-hand hang + run pump.
+- World: world/maps/eastroad.js «شارع أبي نؤاس» x 92..250 (EAST.garage/parking/showroom), new 'asphalt' material,
+  bounds/mapRect widened, river water + swim strip extended to x 250, old static boats removed.
+- game/vehicles.js: VT (16 types), buildVehicle (procedural, carPaint, per-vehicle light mats), Vehicles manager (spawn
+  list on lobby start, physics with 3-circle overlap (ignore NOPLAYER only), ground ray, boats need waterAt, theft,
+  damage/smoke/fire/explode, garage repair/paint/mods/store in rafidain.garage.v1, chase camera, engine audio).
+  sim: p.inVeh skips stepMove. game: this.drive, input capture, computeUse (garage → exit → quests → vehicles),
+  camera override after TPP, lookIdle auto-recenter. chars: st.sit/bike pose. HUD #vehHud; UI s-garage.

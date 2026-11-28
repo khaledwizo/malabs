@@ -65,6 +65,7 @@ export function makeMaterials(Q) {
   mk('glassDark', null, 1, { color: 0x10161c, rough: 0.06, metal: 0.4, vc: false });
   mk('lampRed', null, 1, { color: 0xc01010, emissive: 0x700000, ei: 1, rough: 0.3, vc: false });
   mk('lampWhite', null, 1, { color: 0xfff4d8, emissive: 0x6a6050, ei: 1, rough: 0.2, vc: false });
+  mk('asphalt', TX.plaster(S, { base: [62, 62, 66], seed: 71, cracks: 2 }), 4, { rough: 0.82 });
   mk('concrete', TX.plaster(256, { base: [150, 146, 138], seed: 61, cracks: 5 }), 2.5, { rough: 0.95 });
   mk('paintWhite', null, 1, { color: 0xe8e6e0, rough: 0.45, metal: 0.2 });
   mk('glass', null, 1, { color: 0x88aabb, rough: 0.1, metal: 0.3, transparent: true, opacity: 0.35, depthWrite: false, vc: false });

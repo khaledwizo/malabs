@@ -215,6 +215,15 @@ export class CharModel {
     if (swim) this.phase += dt * (speed > 0.4 ? (st.under ? 3.2 : 4.4) + speed * 0.6 : 1.6); else if (climbK < 0) this.phase += dt * (2 * Math.PI * speed / Math.max(0.5, cycle)) * back;
     const ph = this.phase;
     this.body(st);
+    if (st.sit) {
+      // گاعد بمركبة: الفخذين لگدّام والساقين نازلة، والإيدين على المقود (الماطور: أعلى ولگدّام)
+      if (this.gun) this.gun.group.visible = false;
+      for (const T of this.tails) T.g.rotation.set(T.kind === 'back' ? 0.2 : -1.2, 0, 0);
+      this.hips.position.y = 0.96; this.torso.rotation.set(st.bike ? 0.35 : 0.08, 0, 0); this.head.rotation.set(st.bike ? -0.25 : -0.05, 0, 0);
+      for (let i = 0; i < 2; i++) { const L = this.legs[i]; L.thigh.rotation.set(st.bike ? 1.15 : 1.45, 0, (i ? -1 : 1) * (st.bike ? 0.12 : 0.06)); L.shin.rotation.x = st.bike ? -1.5 : -1.45; L.foot.rotation.x = 0.1; }
+      for (const A of this.arms) solveArm(A.upper, A.fore, A.sh.position, V(A.side * (st.bike ? 0.3 : 0.2), st.bike ? 0.12 : 0.18, st.bike ? -0.42 : -0.38), V(A.side * 0.8, -1, 0.2), 0.29, 0.29);
+      return;
+    }
     if (swim) {
       // سباحة واقعية: على السطح «كرول» (إيد تسحب تحت الماي والثانية ترجع فوگ الظهر، ورفس سريع، والراس يلتفت للنَّفَس)،
       // تحت الماي «صدر» (الإيدين تنفتح وتلم والرجلين ضفدع)، وإذا واگف يطفو عمودي ويحرّك إيديه ورجليه بهدوء
