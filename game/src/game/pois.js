@@ -1,7 +1,7 @@
 // أيقونات المحلات والأماكن على الخريطة + قائمة الـGPS (القسم 1)
 // المصدر: لافتات العالم (B.signs) — كل لافتة اسمها بالقائمة تصير نقطة على الخريطة بمكانها
 export const POI_KINDS = {
-  gun: { icon: '🔫', col: '#b53a2e', label: 'سلاح' }, ammo: { icon: '🎯', col: '#a5602a', label: 'ذخيرة' }, armor: { icon: '🛡️', col: '#55606e', label: 'دروع' },
+  gun: { icon: '⚔️', col: '#b53a2e', label: 'سلاح' }, ammo: { icon: '🎯', col: '#a5602a', label: 'ذخيرة' }, armor: { icon: '🛡️', col: '#55606e', label: 'دروع' },
   blade: { icon: '🗡️', col: '#6e5a3a', label: 'خناجر' }, spice: { icon: '🧂', col: '#a8742a', label: 'عطارة' }, med: { icon: '💊', col: '#2e8b57', label: 'صيدلية' },
   tea: { icon: '☕', col: '#7a3a1a', label: 'مقهى' }, food: { icon: '🥣', col: '#c0662a', label: 'أكل' }, bread: { icon: '🍞', col: '#b8862e', label: 'مخبز' },
   phone: { icon: '📱', col: '#2a5d8a', label: 'هواتف' }, gas: { icon: '🔥', col: '#b02a2a', label: 'غاز' }, plant: { icon: '🌿', col: '#2f7d32', label: 'مشتل' },

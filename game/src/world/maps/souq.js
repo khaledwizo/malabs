@@ -6,7 +6,7 @@ import { archWallGeo } from '../../gfx/geo.js';
 import { MAT, F } from '../collide.js';
 import { buildDistricts } from './districts.js';
 import { buildEastRoad } from './eastroad.js';
-import { buildHighway, roadZ } from './highway.js';
+import { buildHighway, roadZ, MAP_ZONES } from './highway.js';
 
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), EU = new THREE.Euler();
 const T = (x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, rx = 0, rz = 0) => { EU.set(rx, ry, rz, 'YXZ'); Q.setFromEuler(EU); return new THREE.Matrix4().compose(V.set(x, y, z), Q, SC.set(sx, sy, sz)); };
@@ -20,6 +20,7 @@ export const SOUQ_INFO = {
   bounds: [-96, -82, 802, 152],
   mapRect: [-94, -82, 800, 152],
   water: [[-110, 33.6, 270, 70], [600, 40, 792, 150]],
+  zones: [...MAP_ZONES, ['paved', 198, -30, 238, 6], ['paved', 168, -8, 188, 8], ['grass', 154.5, 15.5, 165.5, 26.5]],
   roads: [[[92, 21], [250, 21], ...Array.from({ length: 28 }, (_, i) => [250 + i * 20, roadZ(250 + i * 20)])]],
   areas: [
     { name: 'سوق المجاهدين', x: 0, z: -2, big: true }, { name: 'شارع أبي نؤاس', x: 175, z: 21, big: true }, { name: 'كراج أبو جاسم', x: 129, z: 1 }, { name: 'الموقف', x: 218, z: -12 }, { name: 'صحن الجامع', x: 0, z: -29 }, { name: 'خان المرجان', x: -25, z: -6 },

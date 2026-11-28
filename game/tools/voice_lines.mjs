@@ -8,6 +8,7 @@ import { voiceId, VOICE_NAMES } from '../src/core/voicekey.js';
 import { MAJLIS_MEN, MAJLIS, SHEIKH_A, LECTURES, IMAM, IMAM_CALLS, DIGGER, PILGRIM, SHRINE_TALK } from '../src/game/mudhifdata.js';
 import { STREET_TALK } from '../src/game/streettalk.js';
 import { TRIP_PER, TRIP_LINES, LINE_PER } from '../src/game/tripdata.js';
+import { CITY_PER, CITY_LINES, LINE_WHO } from '../src/game/citydata.js';
 
 const out = [], seen = new Set();
 const pct = v => (v >= 0 ? '+' : '') + v + '%';
@@ -55,6 +56,8 @@ add(SHEIKH_A, SHRINE_TALK.greetDigger, false, 'shrine'); add(DIGGER, SHRINE_TALK
 for (const T of STREET_TALK) for (const t of T.lines) add(T.per, t, false, 'street');
 // القسم 5: أهل الطريق والبحيرة
 for (const [g, L] of Object.entries(TRIP_LINES)) for (const t of L) add(TRIP_PER[LINE_PER[g]], t, false, 'trip:' + g);
+// القسم 6: الشرطة والمتسوّلون وأحداث الشارع
+for (const [g, L] of Object.entries(CITY_LINES)) for (const t of L) add(CITY_PER[LINE_WHO[g]], t, false, 'city:' + g);
 for (const [w, t] of FISHER_MEET) say(w === 'n' ? FISHER : w, t, { giver: FISHER }, null, 'quest:fisherMeet');
 fs.mkdirSync(new URL('.', 'file://' + process.argv[2].replace(/^(?!\/)/, process.cwd() + '/')).pathname, { recursive: true });
 fs.writeFileSync(process.argv[2], JSON.stringify(out, null, 1));

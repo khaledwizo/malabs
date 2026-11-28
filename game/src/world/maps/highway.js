@@ -14,6 +14,12 @@ export function roadDir(x) { const d = (roadZ(x + 0.5) - roadZ(x - 0.5)); const 
 // نقطة على الطريق: o موجب = جنوب الطريق (+z)
 export function roadPt(x, o) { const [tx, tz] = roadDir(x); return [x - tz * o, roadZ(x) + tx * o]; }
 
+// مناطق ترسم على الخريطة (زراعية، بساتين، شاطئ، مقلع، قرية، ساحات مبلّطة)
+export const MAP_ZONES = [
+  ['orchard', 282, 64, 380, 146], ['orchard', 442, 66, 588, 146], ['farm', 650, -78, 690, -64], ['farm', 668, -44, 690, -16], ['farm', 604, -12, 640, -4],
+  ['village', 556, -78, 646, -14], ['quarry', 450, -74, 530, -24], ['beach', 600, 29, 792, 40], ['paved', 330, -24, 384, 10.5], ['paved', 386, 31, 432, 58],
+  ['paved', 692, -32, 764, 9], ['pen', 646, -60, 662, -46], ['grass', 694, 92, 718, 116],
+];
 export const HW = {
   x0: 250, x1: 800, z0: -82, z1: 152,
   lake: { x0: 600, z0: 34, x1: 792, z1: 150, y: -0.9 },
@@ -40,7 +46,7 @@ export const HW = {
     { id: 'lake', name: 'موقف بحيرة السمّاكة', x: 664, z: 31.4 },
     { id: 'bus', name: 'كراج النقل الخارجي', x: 728, z: 6.4 },
   ],
-  raceStart: [384, 16.6], showroom: [178, 9.2],
+  raceStart: [384, 16.6], showroom: [178, 9.2], police: [260, 1.2],
 };
 
 // شرائح مستطيلة: نطرح الحفر من الأرض
@@ -102,25 +108,16 @@ export function buildHighway(B, C) {
   const ROAD = [250, 792];
   ribbon(ROAD[0], ROAD[1], -8, 8, 0.04, 'asphalt');
   ribbon(ROAD[0], ROAD[1], -10.6, -8, 0.03, 'graveDirt'); ribbon(ROAD[0], ROAD[1], 8, 10.6, 0.03, 'graveDirt');
-  for (const o of [-7.55, 7.55, -0.85, 0.85]) ribbon(ROAD[0], ROAD[1], o - 0.09, o + 0.09, 0.055, 'paintWhite', 3);
+  for (const o of [-7.55, 7.55]) ribbon(ROAD[0], ROAD[1], o - 0.09, o + 0.09, 0.055, 'paintWhite', 3);
   for (let x = ROAD[0] + 4; x < ROAD[1] - 4; x += 9) for (const o of [-4.2, 4.2]) ribbon(x, x + 3.2, o - 0.08, o + 0.08, 0.055, 'paintWhite', 3.2);
-  // الوسطية: حاجز خرساني (جيرسي) بفتحات للالتفاف عند المحطة والبحيرة والكراج
-  const MED = [[262, 334], [348, 598], [612, 700], [714, 788]];
-  for (const [a, b] of MED) {
-    alongCol(a, b, 0, 0.3, 0, 0.85, MAT.stone);
-    if (vis) for (let x = a; x < b - 0.01; x += 2) { const xm = Math.min(b, x + 2), [px, pz] = roadPt((x + xm) / 2, 0), [tx, tz] = roadDir((x + xm) / 2), ry = -Math.atan2(tz, tx);
-      B.geo(() => jersey(xm - x + 0.02), T(px, 0, pz, ry), 'concrete'); }
-  }
-  // درابزين معدني على المنحنى
-  for (const [a, b, o] of [[436, 532, -10.4], [548, 552, -10.4], [440, 598, 10.4]]) {
-    alongCol(a, b, o, 0.12, 0, 0.8, MAT.metal, 0, 3);
-    if (vis) for (let x = a; x < b; x += 2) { const [px, pz] = roadPt(x + 1, o), [tx, tz] = roadDir(x + 1), ry = -Math.atan2(tz, tx); B.geo(() => new THREE.BoxGeometry(2.04, 0.3, 0.06), T(px, 0.62, pz, ry), 'chrome'); B.geo(() => new THREE.BoxGeometry(0.1, 0.75, 0.1), T(px, 0.37, pz, ry), 'iron'); }
-  }
+  // الوسطية والدرابزين انشالت (طلب المستخدم): خط أصفر مزدوج، وأعمدة إنارة بقاعدة صغيرة
+  const MED = [[262, 788]];
+  ribbon(ROAD[0], ROAD[1], -0.3, -0.18, 0.056, 'paintOrange', 3); ribbon(ROAD[0], ROAD[1], 0.18, 0.3, 0.056, 'paintOrange', 3);
   // أعمدة الإنارة بالوسطية (ذراعين)
-  for (const [a, b] of MED) for (let x = a + 10; x < b - 6; x += 38) {
+  for (const [a, b] of MED) for (let x = a + 10; x < b - 6; x += 38) { if (x > 286 && x < 312) continue;
     const [px, pz] = roadPt(x, 0), [tx, tz] = roadDir(x), ry = -Math.atan2(tz, tx);
     B.col(px - 0.25, 0, pz - 0.25, px + 0.25, 9, pz + 0.25, MAT.metal);
-    if (vis) { B.geo(() => new THREE.CylinderGeometry(0.11, 0.17, 9.2, 8), T(px, 4.6, pz), 'iron');
+    if (vis) { B.geo(() => new THREE.CylinderGeometry(0.4, 0.45, 0.35, 10), T(px, 0.17, pz), 'concrete'); B.geo(() => new THREE.CylinderGeometry(0.11, 0.17, 9.2, 8), T(px, 4.6, pz), 'iron');
       for (const s of [-1, 1]) { const [hx, hz] = roadPt(x, s * 2.6); B.geo(() => new THREE.BoxGeometry(0.09, 0.09, 2.7), T((px + hx) / 2, 9.05, (pz + hz) / 2, ry), 'iron'); B.geo(() => new THREE.BoxGeometry(0.75, 0.16, 0.36), T(hx, 8.98, hz, ry), 'lampWhite'); B.glow(hx, 8.88, hz, 1.1, 0xffe2b0); } }
     B.light(px, 8.6, pz, 0xffdcaa, 3.2, 22, 0);
   }
@@ -139,6 +136,19 @@ export function buildHighway(B, C) {
   gantry(782, 1, ['بغداد — شارع أبي نؤاس', 'سوق المجاهدين']);
   gantry(560, -1, ['قرية أم النخيل — يميناً', 'بحيرة السمّاكة ٢٠٠ م']);
 
+  // ===== 0) مركز شرطة الرافدين (القسم 6) =====
+  {
+    const x0 = 252, x1 = 268, z0 = -16, z1 = 6;
+    box(x0, 0, z0, x1, 0.3, z1, 'concrete');
+    box(x0 + 1, 0.3, z0 + 1, x1 - 1, 7, z0 + 11, 'plasterWhite'); vbox(x0 + 0.9, 7, z0 + 0.9, x1 - 0.9, 7.4, z0 + 11.1, 'tileBlue');
+    if (vis) { for (const fy of [1.2, 4.4]) for (let x = x0 + 2; x < x1 - 2; x += 2.6) vbox(x, fy, z0 + 11.02, x + 1.4, fy + 1.6, z0 + 11.06, 'glassDark'); vbox(x0 + 1, 3.5, z0 + 11, x1 - 1, 3.8, z0 + 11.3, 'tileBlue'); vbox(258.8, 0.3, z0 + 11.01, 261.2, 2.9, z0 + 11.05, 'glassDark'); }
+    sign('مركز شرطة الرافدين', 260, 6.2, z0 + 11.12, 0, 9, { bg: '#123a8a', border: '#ffffff', fg: '#ffffff' });
+    sign('الشرطة في خدمة الشعب', 260, 3.15, z0 + 11.32, 0, 6, { bg: '#ffffff', border: '#123a8a', fg: '#123a8a', nopoi: true });
+    B.col(266.3, 0.3, 3.3, 266.7, 9.5, 3.7, MAT.metal); vbox(266.4, 0.3, 3.4, 266.6, 9.6, 3.6, 'chrome');
+    if (vis) { vbox(266.65, 8.0, 3.48, 268.9, 8.5, 3.52, 'paintRed'); vbox(266.65, 7.5, 3.48, 268.9, 8.0, 3.52, 'paintWhite'); vbox(266.65, 7.0, 3.48, 268.9, 7.5, 3.52, 'dark'); }
+    for (let x = x0 + 1.5; x < x1 - 1; x += 3.2) ribbon(x, x + 0.12, -21 + 1, -21 + 6, 0.32, 'paintWhite');
+    B.light(260, 5.2, z0 + 13, 0xdfe8ff, 2.2, 12, 0); B.glow(258, 3.6, z0 + 11.4, 0.6, 0x4a7aff); B.glow(262, 3.6, z0 + 11.4, 0.6, 0xff4a4a);
+  }
   // ===== 1) السيطرة =====
   {
     const X0 = HW.check.x0, X1 = HW.check.x1;

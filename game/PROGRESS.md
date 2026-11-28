@@ -296,3 +296,19 @@ SECTION 4 edits + SECTION 5 (Nov 2026) — الطريق السريع والبح�
   TRIP_LINES (added to tools/voice_lines.mjs). main.js underwater uses waterAt (river + lake); weather wRect2 (lake).
 - Assets: tools/assets.mjs kind 'polyhaven' (api.polyhaven.com/files → 1k gltf + includes → gltf-transform optimize),
   56 ph_* entries in assets/manifest.json; game/resprops.js places ~165 instances (parallel preload) + cullResProps.
+
+SECTION 5 edits + SECTION 6 (Nov 2026) — المدينة الحيّة والشرطة ← وين وصلنا: القسم 6 خلص، بانتظار ملاحظات المستخدم
+- Edits: highway median jersey + guard rails removed (double yellow ribbon, lamp poles keep a 0.25 collider);
+  MAP_ZONES (highway.js) + souq info.zones painted in MapView.paint; full-map POIs fade in at zoom ≥ ~1.8; gun POI drawn
+  as a rifle (canvas), GPS icon ⚔️; #vehHud = health/fuel bars only, speed on cockpit gauge (lights.gauge CanvasTexture,
+  Vehicles.drawGauge, only while fpv).
+- game/citylife.js CityLife (game.city): LOOPS (two closed paths built with seg/arc/hw; checkpoint slalom ck()), P.lim
+  (bend-based), P.stop (traffic light stop indices). Traffic cars are Vehicles entries with V.npc (Vehicles.update skips
+  them; use() ignores them); drive(): pure pursuit + obstacle scan + lights + honk + reverse/snap when stuck; far cars move
+  kinematically. LIGHTS at x 140/212 (cycle g15 y3 r14; pole colliders in eastroad.js; meshes built at runtime).
+  Wanted: crime(n, why, dRep) → stars, units (police cars on LOOPS, shorter direction, then direct seek, officers =
+  CharModel walking findPath), seen via world.los (true = clear), lostT → escape, bust() fine + HW.police. Rep in
+  rafidain.city.v1 (rep, given, busted, helped, side). Beggars (Walker sit), events ev_thief/ev_child/ev_fight/ev_breakdown.
+  Vehicles hooks: g.city.onCarHit(hit, imp), g.city.onExplode(V). citydata.js voices (in tools/voice_lines.mjs).
+- game/animals.js Animals (game.animals): dogs/cats/sheep (quad), pigeons/hens (bird), HOMES list, walkStep movement.
+- highway.js: «مركز شرطة الرافدين» x 252..268, z -16..6 (HW.police).

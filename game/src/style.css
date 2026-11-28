@@ -688,3 +688,9 @@ body.driving #stick,body.driving #stickHint,body.driving #bJump,body.driving #bC
 #fishUI b{font:900 16px var(--fb);color:#fff;text-shadow:0 1px 3px #000}#fishUI .fdots{font:900 14px var(--fb);color:#ffd76a}
 #raceHud{position:fixed;top:calc(var(--sat,0px) + 84px);left:50%;transform:translateX(-50%);display:none;z-index:6;pointer-events:none;background:rgba(8,10,14,.6);border:1px solid rgba(255,216,137,.4);border-radius:12px;padding:4px 14px;font:800 14px var(--fb);color:#ffd76a;text-align:center}#raceHud.on{display:block}#raceHud b{font:900 22px ui-monospace,monospace;color:#fff;display:block}
 #fadeFx{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50;transition:opacity .6s;display:grid;place-items:center;color:#ffd76a;font:800 18px var(--fb)}#fadeFx.on{opacity:1}
+/* القسم 6: شريطا الصحّة والوقود فقط (بلا سرعة) — صغيرة أعلى الوسط */
+#vehHud{min-width:120px;width:130px;padding:4px 10px;gap:3px;border-radius:10px}#vehHud .vf span{font-size:10px;width:12px}
+/* القسم 6: نجوم المطلوب للشرطة (يسار الخريطة الصغيرة) */
+#wanted{position:fixed;top:calc(var(--sat,0px) + 12px);right:calc(var(--sar,0px) + 14px + 132px * var(--hs,1));display:none;gap:2px;z-index:6;pointer-events:none;font:900 22px sans-serif;text-shadow:0 1px 3px #000}
+#wanted.on{display:flex}#wanted i{font-style:normal;color:rgba(255,255,255,.22)}#wanted i.f{color:#ffd21e;animation:wantB .7s ease-in-out infinite alternate}#wanted.lost i.f{animation:none;opacity:.6}
+@keyframes wantB{from{color:#ffd21e;transform:scale(1)}to{color:#ff4a3a;transform:scale(1.12)}}

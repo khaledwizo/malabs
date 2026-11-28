@@ -10810,6 +10810,226 @@
   "shown": "تفضَّلْ، ماءٌ باردٌ وكعكٌ طازج."
  },
  {
+  "id": "cd203bf7",
+  "tag": "city:policeShout",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-6%",
+  "rate": "+6%",
+  "volume": "+0%",
+  "text": "قِفْ! أنتَ مطلوبٌ للشرطة!",
+  "shown": "قِفْ! أنتَ مطلوبٌ للشرطة!"
+ },
+ {
+  "id": "667648ba",
+  "tag": "city:policeShout",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-6%",
+  "rate": "+6%",
+  "volume": "+0%",
+  "text": "سلِّمْ نفسَكَ، لا مفرَّ لك!",
+  "shown": "سلِّمْ نفسَكَ، لا مفرَّ لك!"
+ },
+ {
+  "id": "77611d02",
+  "tag": "city:policeShout",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-6%",
+  "rate": "+6%",
+  "volume": "+0%",
+  "text": "توقَّفْ فوراً!",
+  "shown": "توقَّفْ فوراً!"
+ },
+ {
+  "id": "35952c2f",
+  "tag": "city:policeBust",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-6%",
+  "rate": "+6%",
+  "volume": "+0%",
+  "text": "أنتَ رهنُ الاعتقال، تعالَ معنا.",
+  "shown": "أنتَ رهنُ الاعتقال، تعالَ معنا."
+ },
+ {
+  "id": "4200c656",
+  "tag": "city:beggarAsk",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-16%",
+  "rate": "-12%",
+  "volume": "+0%",
+  "text": "لِلّهِ يا محسنين، ساعِدوا الفقيرَ يا أهلَ الخير.",
+  "shown": "لِلّهِ يا محسنين، ساعِدوا الفقيرَ يا أهلَ الخير."
+ },
+ {
+  "id": "7a90c03a",
+  "tag": "city:beggarAsk",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-16%",
+  "rate": "-12%",
+  "volume": "+0%",
+  "text": "يا أخي، أعطِني ممّا رزقَكَ اللَّه.",
+  "shown": "يا أخي، أعطِني ممّا رزقَكَ الله."
+ },
+ {
+  "id": "52f3be26",
+  "tag": "city:beggarThanks",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-16%",
+  "rate": "-12%",
+  "volume": "+0%",
+  "text": "جزاكَ اللَّهُ خيراً، وكثَّرَ خيرَك.",
+  "shown": "جزاكَ اللهُ خيراً، وكثَّرَ خيرَك."
+ },
+ {
+  "id": "94867a12",
+  "tag": "city:beggarThanks",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-16%",
+  "rate": "-12%",
+  "volume": "+0%",
+  "text": "باركَ اللَّهُ فيكَ ورزقَك.",
+  "shown": "باركَ اللهُ فيكَ ورزقَك."
+ },
+ {
+  "id": "7c28a31e",
+  "tag": "city:victimHelp",
+  "voice": "ar-IQ-RanaNeural",
+  "pitch": "+0%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "حرامي! أمسِكوه! سرقَ حقيبتي!",
+  "shown": "حرامي! أمسِكوه! سرقَ حقيبتي!"
+ },
+ {
+  "id": "0def0243",
+  "tag": "city:victimThanks",
+  "voice": "ar-IQ-RanaNeural",
+  "pitch": "+0%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "شكراً لكَ يا ابني، حفظَكَ اللَّه.",
+  "shown": "شكراً لكَ يا ابني، حفظَكَ الله."
+ },
+ {
+  "id": "7dc731ee",
+  "tag": "city:childLost",
+  "voice": "ar-IQ-RanaNeural",
+  "pitch": "+28%",
+  "rate": "+6%",
+  "volume": "+0%",
+  "text": "أين أمّي؟ أضعتُ أمّي!",
+  "shown": "أين أمّي؟ أضعتُ أمّي!"
+ },
+ {
+  "id": "c1d9f99b",
+  "tag": "city:motherThanks",
+  "voice": "ar-IQ-RanaNeural",
+  "pitch": "-4%",
+  "rate": "+0%",
+  "volume": "+0%",
+  "text": "ابني! الحمدُ لِلَّه، شكراً لكَ من كلِّ قلبي.",
+  "shown": "ابني! الحمدُ لله، شكراً لكَ من كلِّ قلبي."
+ },
+ {
+  "id": "3aa969b8",
+  "tag": "city:driverHelp",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+4%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "يا أخي، تعطَّلَتْ سيّارتي، هل تساعدُني؟",
+  "shown": "يا أخي، تعطَّلَتْ سيّارتي، هل تساعدُني؟"
+ },
+ {
+  "id": "03cb0220",
+  "tag": "city:driverThanks",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+4%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "شكراً لك، أنقذتَني اليوم.",
+  "shown": "شكراً لك، أنقذتَني اليوم."
+ },
+ {
+  "id": "18af4f6f",
+  "tag": "city:angry",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-2%",
+  "rate": "+10%",
+  "volume": "+0%",
+  "text": "ماذا تفعل؟ انتبِهْ للطريق!",
+  "shown": "ماذا تفعل؟ انتبِهْ للطريق!"
+ },
+ {
+  "id": "e33397ff",
+  "tag": "city:angry",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-2%",
+  "rate": "+10%",
+  "volume": "+0%",
+  "text": "هل أنتَ أعمى؟ خرَّبتَ سيّارتي!",
+  "shown": "هل أنتَ أعمى؟ خرَّبتَ سيّارتي!"
+ },
+ {
+  "id": "92d0c0a3",
+  "tag": "city:fightA",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-8%",
+  "rate": "+8%",
+  "volume": "+0%",
+  "text": "لا تتكلَّمْ معي هكذا!",
+  "shown": "لا تتكلَّمْ معي هكذا!"
+ },
+ {
+  "id": "c348214e",
+  "tag": "city:fightB",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+3%",
+  "rate": "+8%",
+  "volume": "+0%",
+  "text": "أنتَ الذي بدأتَ!",
+  "shown": "أنتَ الذي بدأتَ!"
+ },
+ {
+  "id": "1d36eb8b",
+  "tag": "city:fightCalm",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-8%",
+  "rate": "+8%",
+  "volume": "+0%",
+  "text": "معكَ حقّ، سامِحْني يا أخي.",
+  "shown": "معكَ حقّ، سامِحْني يا أخي."
+ },
+ {
+  "id": "c70dbd97",
+  "tag": "city:accident",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+6%",
+  "rate": "+6%",
+  "volume": "+0%",
+  "text": "أسرِعوا! اطلبوا الإسعاف!",
+  "shown": "أسرِعوا! اطلبوا الإسعاف!"
+ },
+ {
+  "id": "293608ac",
+  "tag": "city:medic",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+0%",
+  "rate": "+2%",
+  "volume": "+0%",
+  "text": "نحنُ هنا، سننقلُه إلى المستشفى.",
+  "shown": "نحنُ هنا، سننقلُه إلى المستشفى."
+ },
+ {
+  "id": "e593992b",
+  "tag": "city:pedHit",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+6%",
+  "rate": "+6%",
+  "volume": "+0%",
+  "text": "آخ! انتبِهْ يا رجل!",
+  "shown": "آخ! انتبِهْ يا رجل!"
+ },
+ {
   "id": "230b7872",
   "tag": "quest:fisherMeet",
   "voice": "ar-IQ-BasselNeural",

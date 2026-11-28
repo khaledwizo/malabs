@@ -29,6 +29,20 @@ export class MapView {
     // الماء
     const info = this.info || {};
     if (info.water) for (const r of info.water) { x.fillStyle = '#2f6f86'; x.fillRect(this.px(r[0]), this.pz(r[1]), (r[2] - r[0]) * k, (r[3] - r[1]) * k); x.fillStyle = 'rgba(255,255,255,0.07)'; for (let i = 0; i < 40; i++) x.fillRect(this.px(r[0]) + Math.random() * (r[2] - r[0]) * k, this.pz(r[1]) + Math.random() * (r[3] - r[1]) * k, 14, 1.5); }
+    // المناطق: زراعية، بساتين، شاطئ، مقلع، قرية، ساحات (القسم 6)
+    if (info.zones) for (const [kind, x0, z0, x1, z1] of info.zones) {
+      const X = this.px(x0), Z = this.pz(z0), Wd = (x1 - x0) * k, Dd = (z1 - z0) * k;
+      x.save(); x.beginPath(); x.rect(X, Z, Wd, Dd); x.clip();
+      if (kind === 'farm') { x.fillStyle = '#6f9a3e'; x.fillRect(X, Z, Wd, Dd); x.strokeStyle = 'rgba(40,70,20,.55)'; x.lineWidth = 1.2; for (let v = Z + 2; v < Z + Dd; v += 2 * k) { x.beginPath(); x.moveTo(X, v); x.lineTo(X + Wd, v); x.stroke(); } }
+      else if (kind === 'orchard') { x.fillStyle = '#7c8a52'; x.fillRect(X, Z, Wd, Dd); x.fillStyle = '#3f6a2a'; for (let a = X + 5 * k; a < X + Wd; a += 11 * k) for (let b = Z + 5 * k; b < Z + Dd; b += 11 * k) { x.beginPath(); x.arc(a, b, 2.6 * k, 0, 7); x.fill(); } x.strokeStyle = '#6a4a2a'; x.lineWidth = 2; x.strokeRect(X + 1, Z + 1, Wd - 2, Dd - 2); }
+      else if (kind === 'beach') { const gr = x.createLinearGradient(0, Z, 0, Z + Dd); gr.addColorStop(0, '#e2cf9a'); gr.addColorStop(1, '#efe0b4'); x.fillStyle = gr; x.fillRect(X, Z, Wd, Dd); }
+      else if (kind === 'quarry') { for (let i = 0; i < 4; i++) { const m = i * 5 * k; x.fillStyle = ['#a8895e', '#957650', '#816444', '#6e5438'][i]; x.fillRect(X + m, Z + m, Wd - 2 * m, Dd - 2 * m); } }
+      else if (kind === 'village') { x.fillStyle = 'rgba(170,140,95,.55)'; x.fillRect(X, Z, Wd, Dd); }
+      else if (kind === 'paved') { x.fillStyle = '#8d8a84'; x.fillRect(X, Z, Wd, Dd); }
+      else if (kind === 'pen') { x.fillStyle = '#b39a62'; x.fillRect(X, Z, Wd, Dd); x.strokeStyle = '#5a3e20'; x.lineWidth = 2; x.strokeRect(X, Z, Wd, Dd); }
+      else if (kind === 'grass') { x.fillStyle = '#5f9a48'; x.beginPath(); x.ellipse(X + Wd / 2, Z + Dd / 2, Wd / 2, Dd / 2, 0, 0, 7); x.fill(); }
+      x.restore();
+    }
     // الطرق الخارجية (القسم 5): خطوط عريضة رمادية بخط وسط
     if (info.roads) for (const R of info.roads) { x.lineCap = 'round'; x.lineJoin = 'round'; for (const [w, c] of [[17, '#4a4a4e'], [1.2, '#e8e0c8']]) { x.strokeStyle = c; x.lineWidth = w * k; x.beginPath(); R.forEach(([px, pz], i) => i ? x.lineTo(this.px(px), this.pz(pz)) : x.moveTo(this.px(px), this.pz(pz))); x.stroke(); } }
     // المباني من صناديق التصادم: الأعلى يُرسم أخيراً
@@ -85,7 +99,11 @@ export class MapView {
     const K = POI_KINDS[p.kind] || POI_KINDS.land;
     x.save(); x.beginPath(); x.arc(X, Y, s, 0, 7); x.fillStyle = K.col; x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = s * 0.5; x.fill(); x.shadowBlur = 0;
     x.lineWidth = Math.max(1.5, s * 0.16); x.strokeStyle = '#fff'; x.stroke();
-    x.font = `${Math.round(s * 1.15)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(K.icon, X, Y + s * 0.06);
+    if (p.kind === 'gun') { // بندقية مرسومة (بدل إيموجي المسدس)
+      x.save(); x.translate(X, Y); x.rotate(-0.35); const u = s / 10; x.fillStyle = '#fff';
+      x.fillRect(-8 * u, -1.6 * u, 12 * u, 3 * u); x.fillRect(4 * u, -0.9 * u, 5 * u, 1.5 * u); x.fillRect(-2 * u, 1.2 * u, 2.2 * u, 4 * u); x.fillRect(1.2 * u, 1.2 * u, 1.4 * u, 2.6 * u);
+      x.beginPath(); x.moveTo(-8 * u, -1.6 * u); x.lineTo(-10 * u, 3.4 * u); x.lineTo(-6.6 * u, 3.4 * u); x.lineTo(-5.4 * u, 1.4 * u); x.closePath(); x.fill(); x.restore();
+    } else { x.font = `${Math.round(s * 1.15)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(K.icon, X, Y + s * 0.06); }
     if (label) { x.font = `800 ${Math.round(s * 0.82)}px 'Cairo', sans-serif`; x.textBaseline = 'top'; x.lineWidth = 3; x.strokeStyle = 'rgba(0,0,0,.7)'; x.strokeText(p.name, X, Y + s * 1.15); x.fillStyle = '#fff'; x.fillText(p.name, X, Y + s * 1.15); }
     x.restore();
   }
@@ -153,7 +171,8 @@ export class MapView {
       x.font = `700 ${a.big ? 30 : 22}px 'Reem Kufi', 'Cairo', sans-serif`; x.lineWidth = 6; x.strokeStyle = 'rgba(0,0,0,0.55)';
       x.strokeText(a.name, this.px(a.x), this.pz(a.z)); x.fillStyle = a.col || '#fff3d6'; x.fillText(a.name, this.px(a.x), this.pz(a.z));
     }
-    for (const p of info.pois || []) this.poi(x, this.px(p.x), this.pz(p.z), p, 15 / Math.sqrt(this.zs), this.zs > 1.6);
+    // الأيقونات تظهر بس لمّا تكبّر الخريطة على مكان (وتتلاشى تدريجياً)
+    { const al = Math.max(0, Math.min(1, (this.zs - 1.8) / 0.6)); if (al > 0.02) { x.save(); x.globalAlpha = al; for (const p of info.pois || []) this.poi(x, this.px(p.x), this.pz(p.z), p, 15 / Math.sqrt(this.zs), this.zs > 2.6); x.restore(); } }
     { const W = g.wps, tg = W && W.target; if (tg && W.path) this.route(x, W.path, (a, b) => [this.px(a), this.pz(b)], W.quest ? WP_COL.quest : WP_COL.mine, 9); for (const m of this.marks(g)) this.pin(x, this.px(m.x), this.pz(m.z), m.col, 17, m.glyph, m.dot); }
     if (me) for (const c of g.sim.cps || []) this.cpMark(x, this.px(c.x), this.pz(c.z), Math.max(14, this.px(c.x + c.r) - this.px(c.x)), c, me.team, 22);
     if (me) {

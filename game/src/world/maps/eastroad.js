@@ -72,6 +72,12 @@ export function buildEastRoad(B, C) {
   if (vis) { B.box(198, -0.2, -30, 238, 0.002, 6, 'asphalt', { col: false, faces: 'py' }); for (let x = 200; x <= 236; x += 3.2) { line(x, -28, x + 0.12, -22.5); line(x, -10, x + 0.12, -4.5); } }
   signs.push({ text: 'موقف سيارات', x: 218, y: 2.6, z: 6.4, ry: 0, w: 4, opt: { bg: '#1a4a9a', border: '#ffffff', fg: '#ffffff' } });
   if (vis) B.box(217.9, 0, 6.3, 218.1, 2.3, 6.5, 'iron', { col: false });
+  // ===== إشارات المرور وممرّات المشاة (القسم 6) — الأضوية نفسها تنرسم وتتحكّم بيها citylife.js =====
+  for (const cx of [140, 212]) {
+    if (vis) for (let z = 13.4; z < 28.8; z += 1.1) { if (z > 20.3 && z < 21.7) continue; B.box(cx - 1.5, 0.004, z, cx + 1.5, 0.013, z + 0.55, 'paintWhite', { col: false, ao: null, faces: 'py' }); }
+    if (vis) { B.box(cx - 3.2, 0.004, 21.6, cx - 2.9, 0.013, 29, 'paintWhite', { col: false, ao: null, faces: 'py' }); B.box(cx + 2.9, 0.004, 13, cx + 3.2, 0.013, 20.4, 'paintWhite', { col: false, ao: null, faces: 'py' }); }
+    B.col(cx - 2.95, 0, 29.65, cx - 2.75, 4.6, 29.85, MAT.metal); B.col(cx + 2.75, 0, 12.15, cx + 2.95, 4.6, 12.35, MAT.metal);
+  }
   // نقاط تنقّل للمارّة والبوتات على الأرصفة
   let prev = null; for (let x = 96; x <= 246; x += 10) { const n = B.node(x, 0.15, 10.5); if (prev !== null) B.link(prev, n); prev = n; }
 }

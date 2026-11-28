@@ -84,7 +84,10 @@ export function buildVehicle(type, color, mods, Q) {
     // قمرة السائق (تبين بمنظور السائق): طبلون، سكّان، عدّادات
     if (!D.truck) { const ck = new THREE.Group(); ck.visible = false; body.add(ck); const big = ['minibus', 'ambulance', 'van'].includes(type), cL = type === 'pickup' ? L * 0.38 : big ? L * 0.82 : type === 'sport' ? L * 0.42 : L * 0.52, cZ = type === 'pickup' ? -L * 0.12 : big ? L * 0.05 : L * 0.04, cz = cZ - cL * 0.38, ty = by + bh;
       add(roundBox(W * 0.86, 0.22, 0.5, 0.06), MM('dark'), 0, ty + 0.06, cz - 0.1, ck); const sw = add(new THREE.TorusGeometry(0.17, 0.022, 8, 20), MM('rubber'), -0.38, ty + 0.2, cz + 0.12, ck); sw.rotation.x = -0.35;
-      add(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 6), MM('dark'), -0.38, ty + 0.15, cz, ck).rotation.x = 1.2; add(new THREE.BoxGeometry(0.3, 0.09, 0.02), MM('head'), -0.38, ty + 0.2, cz - 0.1, ck); lights.cockpit = ck; }
+      add(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 6), MM('dark'), -0.38, ty + 0.15, cz, ck).rotation.x = 1.2; add(new THREE.BoxGeometry(0.3, 0.09, 0.02), MM('head'), -0.38, ty + 0.2, cz - 0.1, ck); // عدّاد السرعة والوقود على الطبلون (لوحة رسم تتحدّث بمنظور السائق)
+      const gc = document.createElement('canvas'); gc.width = 256; gc.height = 128; const gt = new THREE.CanvasTexture(gc); gt.colorSpace = THREE.SRGBColorSpace;
+      const gm = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.17), new THREE.MeshBasicMaterial({ map: gt, toneMapped: false })); gm.position.set(-0.38, ty + 0.21, cz - 0.09); gm.rotation.x = -0.35; ck.add(gm);
+      lights.gauge = { c: gc, t: gt }; lights.cockpit = ck; }
     // أضوية
     for (const s of [-1, 1]) { lights.head.push(add(new THREE.BoxGeometry(0.34, 0.12, 0.05), MM('head').clone(), s * (W / 2 - 0.3), by + bh * 0.7, -L / 2 - 0.01)); lights.tail.push(add(new THREE.BoxGeometry(0.3, 0.12, 0.05), MM('tail').clone(), s * (W / 2 - 0.25), by + bh * 0.72, L / 2 + 0.01)); }
     add(new THREE.BoxGeometry(W * 0.55, 0.18, 0.04), MM('chrome'), 0, by + bh * 0.45, -L / 2 - 0.01); // الشبك
@@ -200,7 +203,7 @@ export class Vehicles {
       // المركبات البعيدة ما تنرسم (توفير)
       const vis = drv || Math.hypot(V.x - me.pos[0], V.z - me.pos[2]) < vr; if (V.m.root.visible !== vis) V.m.root.visible = vis;
       if (V.dead) { V.speed *= Math.pow(0.2, dt); }
-      else if (drv) this.physics(V, dt, this.inp || {}); else if (Math.abs(V.speed) > 0.05) this.physics(V, dt, { thr: 0, steer: 0, brake: false });
+      else if (drv) this.physics(V, dt, this.inp || {}); else if (V.npc) { /* المرور والشرطة: يسوقها citylife.js */ } else if (Math.abs(V.speed) > 0.05) this.physics(V, dt, { thr: 0, steer: 0, brake: false });
       else if (D.kind === 'boat') { V.y = this.ground(V, V.x, V.z) + Math.sin(this.t * 1.3 + V.x) * 0.04; V.roll = Math.sin(this.t * 1.1 + V.z) * 0.03; this.place(V); }
       // الدواليب تدور وتتوجّه
       for (const w of V.m.wheels) { w.s.rotation.x -= V.speed * dt / w.r; w.g.rotation.y = w.front ? V.steer * 0.55 : 0; }
@@ -249,7 +252,8 @@ export class Vehicles {
       if (!this.blocked(V, nx, V.z, V.yaw)) { V.x = nx; V.speed *= 0.85; } else if (!this.blocked(V, V.x, nz, V.yaw)) { V.z = nz; V.speed *= 0.85; }
       else { V.speed *= -0.25; V.side = 0; }
       if (imp > 5) { const d = (imp - 5) * (boat ? 1 : 1.5) / (1 + (V.mods.armor || 0) * 0.3); V.hp -= d; Audio.play('crash', [V.x, V.y + 0.5, V.z], { k: Math.min(1, imp / 25) }); if (V === this.drive) { g.shake = Math.min(3, g.shake + imp * 0.06); if (imp > 14) { const me = g.mp; if (me && D.kind === 'bike') { this.exit(false, true); g.sim.damage(me, null, (imp - 10) * 3, 'fall', false); return; } } }
-        if (typeof hit === 'object' && hit.speed !== undefined) { hit.speed += V.speed * 0.4 + imp * 0.2; hit.hp -= d * 0.6; if (hit.alarm <= 0 && !hit.owned && Math.random() < 0.6) this.alarm(hit); } }
+        if (typeof hit === 'object' && hit.speed !== undefined && V === this.drive && g.city) g.city.onCarHit(hit, imp);
+        if (typeof hit === 'object' && hit.speed !== undefined) { hit.speed += V.speed * 0.4 + imp * 0.2; hit.hp -= d * 0.6; if (hit.alarm <= 0 && !hit.owned && !hit.npc && Math.random() < 0.6) this.alarm(hit); } }
       if (V.hp <= 0 && !V.dead) this.explode(V);
     } else { V.x = nx; V.z = nz; }
     // الأرض والميلان
@@ -273,7 +277,7 @@ export class Vehicles {
   }
   alarm(V) { V.alarm = 6; Audio.play('alarm', [V.x, V.y + 1, V.z]); }
   explode(V) {
-    if (V.dead) return; V.dead = true; V.hp = 0; const g = this.g, p = [V.x, V.y + 0.8, V.z];
+    if (V.dead) return; V.dead = true; V.hp = 0; const g = this.g, p = [V.x, V.y + 0.8, V.z]; if (g.city) g.city.onExplode(V);
     if (g.fx) g.fx.explosion(p, 'frag'); Audio.play('boom', p); V.m.root.traverse(o => { if (o.isMesh && o.material !== MM('rubber')) o.material = MM('charred'); });
     V.m.root.position.y -= 0.1; const me = g.mp;
     if (V === this.drive) this.exit(true);
@@ -283,7 +287,7 @@ export class Vehicles {
   // زر «استعمال»
   use(me) {
     if (this.drive) return { label: '🚪 انزل', fn: () => this.exit(false) };
-    let best = null, bd = 1e9; for (const V of this.list) { if (V.dead) continue; const d = Math.hypot(V.x - me.pos[0], V.z - me.pos[2]), lim = V.D.L / 2 + (V.D.kind === 'boat' ? 2.4 : 1.3); if (d < lim && d < bd && Math.abs(V.y - me.pos[1]) < 2.6) { bd = d; best = V; } }
+    let best = null, bd = 1e9; for (const V of this.list) { if (V.dead || V.npc) continue; const d = Math.hypot(V.x - me.pos[0], V.z - me.pos[2]), lim = V.D.L / 2 + (V.D.kind === 'boat' ? 2.4 : 1.3); if (d < lim && d < bd && Math.abs(V.y - me.pos[1]) < 2.6) { bd = d; best = V; } }
     if (!best) return null; const V = best;
     if (this.steal && this.steal.V === V) return { label: `🔧 تفتح القفل… ${Math.round(this.steal.t / this.steal.dur * 100)}%`, fn: () => { } };
     if (V.locked) return { label: '🔓 اكسر القفل وقُد', fn: () => { this.steal = { V, t: 0, dur: 2.2 }; Audio.play('lock', [V.x, V.y + 1, V.z]); if (Math.random() < 0.45) { this.alarm(V); this.g.ui.toast('🚨 انطلق إنذار السيارة!'); } } };
@@ -336,8 +340,21 @@ export class Vehicles {
     const el = document.getElementById('vehHud'), V = this.drive; if (!el) return;
     if (!V) { if (el.style.display !== 'none') el.style.display = 'none'; return; }
     el.style.display = 'flex'; const kmh = Math.round(Math.abs(V.speed) * 3.6), k = Math.max(0, V.hp / V.maxHp), f = Math.max(0, V.fuel);
-    const key = kmh + '|' + Math.round(k * 50) + '|' + Math.round(f * 100) + '|' + (V.boost ? 1 : 0); if (key === this.hudK) return; this.hudK = key;
-    el.innerHTML = `<b>${kmh}</b><small>كم/س</small>${V.boost ? '<small class="nos">🔥 نيترو</small>' : ''}<div class="vh" title="الصحّة"><i style="width:${k * 100}%;background:${k > 0.5 ? '#6fd06a' : k > 0.2 ? '#ffb43a' : '#e0453a'}"></i></div><div class="vf"><span>⛽</span><div class="vh"><i style="width:${f * 100}%;background:${f > 0.25 ? '#ffd21e' : '#e0453a'}"></i></div></div><em>${V.D.name}</em>`;
+    // السرعة ما تبين بالشاشة: بس على عدّاد الطبلون بمنظور السائق (طلب المستخدم). بالشاشة شريطا الصحّة والوقود فقط
+    const G = V.m.lights.gauge; if (G && this.fpv && (this.gT = (this.gT || 0) + 1) % 4 === 0) this.drawGauge(G, kmh, f, V);
+    const key = Math.round(k * 50) + '|' + Math.round(f * 100) + '|' + (V.boost ? 1 : 0); if (key === this.hudK) return; this.hudK = key;
+    el.innerHTML = `${V.boost ? '<small class="nos">🔥 نيترو</small>' : ''}<div class="vf"><span>❤</span><div class="vh"><i style="width:${k * 100}%;background:${k > 0.5 ? '#6fd06a' : k > 0.2 ? '#ffb43a' : '#e0453a'}"></i></div></div><div class="vf"><span>⛽</span><div class="vh"><i style="width:${f * 100}%;background:${f > 0.25 ? '#ffd21e' : '#e0453a'}"></i></div></div>`;
+  }
+  drawGauge(G, kmh, f, V) {
+    const x = G.c.getContext('2d'), W = 256, H = 128; x.fillStyle = '#07090c'; x.fillRect(0, 0, W, H);
+    const cx = 80, cy = 70, r = 54, mx = Math.max(160, Math.ceil(V.D.max * 3.6 * 1.25 / 20) * 20), a0 = Math.PI * 0.8, a1 = Math.PI * 2.2;
+    x.strokeStyle = '#2a3440'; x.lineWidth = 8; x.beginPath(); x.arc(cx, cy, r, a0, a1); x.stroke();
+    for (let v = 0; v <= mx; v += 20) { const a = a0 + (a1 - a0) * v / mx; x.strokeStyle = '#cfd8e0'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx + Math.cos(a) * (r - 6), cy + Math.sin(a) * (r - 6)); x.lineTo(cx + Math.cos(a) * (r + 2), cy + Math.sin(a) * (r + 2)); x.stroke(); }
+    const a = a0 + (a1 - a0) * Math.min(1, kmh / mx); x.strokeStyle = '#ff3a2a'; x.lineWidth = 4; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a) * (r - 4), cy + Math.sin(a) * (r - 4)); x.stroke();
+    x.fillStyle = '#fff'; x.font = '900 26px monospace'; x.textAlign = 'center'; x.fillText(kmh, cx, cy + 34); x.font = '700 11px sans-serif'; x.fillStyle = '#9fb0c0'; x.fillText('km/h', cx, cy + 48);
+    x.fillStyle = '#2a3440'; x.fillRect(160, 34, 76, 14); x.fillStyle = f > 0.25 ? '#ffd21e' : '#e0453a'; x.fillRect(160, 34, 76 * f, 14); x.fillStyle = '#cfd8e0'; x.font = '700 13px sans-serif'; x.fillText('FUEL', 198, 26);
+    if (V.boost) { x.fillStyle = '#ff9a2a'; x.font = '900 16px sans-serif'; x.fillText('NOS', 198, 80); }
+    G.t.needsUpdate = true;
   }
   // ===== الكراج =====
   inGarage(V) { const G = EAST.garage; return V && V.x > G[0] && V.x < G[2] && V.z > G[1] && V.z < G[3] && V.D.kind !== 'boat'; }
