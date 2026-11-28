@@ -19,7 +19,7 @@ const inv = w => w ? [w.id, w.mag, w.reserve, w.att ? JSON.stringify(w.att) : 0]
 const WD = new Map(); // تخزين مؤقت لخصائص السلاح مع الإضافات
 const wdOf = (id, a) => { const k = id + '|' + (a || ''); let w = WD.get(k); if (!w) { w = withAtt(id, a ? JSON.parse(a) : null); WD.set(k, w); } return w; };
 export function encPlayer(p, t) {
-  const fl = (p.alive ? 1 : 0) | (p.onGround ? 2 : 0) | (p.ads ? 4 : 0) | (p.fireLatch ? 8 : 0) | (p.jumpReady ? 16 : 0) | (p.airDucked ? 32 : 0);
+  const fl = (p.alive ? 1 : 0) | (p.onGround ? 2 : 0) | (p.ads ? 4 : 0) | (p.fireLatch ? 8 : 0) | (p.jumpReady ? 16 : 0) | (p.airDucked ? 32 : 0) | (p.swim ? 64 : 0) | (p.climb ? 128 : 0) | (p.under ? 256 : 0);
   return [p.id, r2(p.pos[0]), r2(p.pos[1]), r2(p.pos[2]), r2(p.vel[0]), r2(p.vel[1]), r2(p.vel[2]), r3(p.yaw), r3(p.pitch), r2(p.crouch), fl,
     Math.ceil(p.hp), Math.ceil(p.armor), p.slot, p.prevSlot, inv(p.inv[1]), inv(p.inv[2]), (p.inv[4] || []).join(','), p.scope || 0,
     r2(p.adsT), r2(Math.max(0, p.reloadT)), r2(p.switchT), r2(p.shots), r3(p.punch[0]), r3(p.punch[1]), r2(Math.max(0, p.nextFire - t)), r2(Math.min(9, t - p.lastHurt)),
@@ -29,7 +29,7 @@ export function encPlayer(p, t) {
 // يطبّق المصفوفة على كائن لاعب موجود (يحافظ على المرجع)
 export function decPlayer(a, p, t) {
   p.id = a[0]; p.pos = [a[1], a[2], a[3]]; p.vel = [a[4], a[5], a[6]]; p.yaw = a[7]; p.pitch = a[8]; p.crouch = a[9];
-  const fl = a[10]; p.alive = !!(fl & 1); p.onGround = !!(fl & 2); p.ads = !!(fl & 4); p.fireLatch = !!(fl & 8); p.jumpReady = !!(fl & 16); p.airDucked = !!(fl & 32);
+  const fl = a[10]; p.alive = !!(fl & 1); p.onGround = !!(fl & 2); p.ads = !!(fl & 4); p.fireLatch = !!(fl & 8); p.jumpReady = !!(fl & 16); p.airDucked = !!(fl & 32); p.swim = !!(fl & 64); p.under = !!(fl & 256); if (!(fl & 128)) p.climb = null; else if (!p.climb) p.climbNet = true;
   p.hp = a[11]; p.armor = a[12]; p.slot = a[13]; p.prevSlot = a[14];
   const mk = x => x ? { id: x[0], mag: x[1], reserve: x[2], att: x[3] ? JSON.parse(x[3]) : null, wd: wdOf(x[0], x[3]) } : null;
   p.inv = { 1: mk(a[15]), 2: mk(a[16]), 3: { id: 'khanjar', mag: 0, reserve: 0 }, 4: a[17] ? a[17].split(',') : [] };

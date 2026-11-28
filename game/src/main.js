@@ -10,6 +10,8 @@ import { buildSouq } from './world/maps/souq.js';
 import { Zones } from './world/zones.js';
 import { buildPois } from './game/pois.js';
 import { Reflections } from './gfx/reflect.js';
+import { stepMove } from './sim/move.js';
+import { CharModel } from './game/chars.js';
 import { Assets } from './core/assets.js';
 import { placeResProps } from './game/resprops.js';
 import { gfxKit, makeSky, buildWorldMeshes, setupLights } from './gfx/scene.js';
@@ -127,4 +129,4 @@ Loop.start((dt, now) => {
   game.frame(dt, now);
   fpsT -= dt; if (fpsT <= 0) { fpsT = 0.5; HUD.fps(`FPS ${Math.round(Loop.fps)} · ${Loop.ms.toFixed(1)}ms · ${resText}`); }
 });
-window.__R = { refl, Assets, Save, Zones, meshes, Q, playIntro, Central, Audio, renderer, scene, camera, world, game, UI, HUD, Loop, Input, Settings, Social, THREE, buildGun, weather, stats: () => renderer.info.render };
+window.__R = { CharModel, stepMove, refl, Assets, Save, Zones, meshes, Q, playIntro, Central, Audio, renderer, scene, camera, world, game, UI, HUD, Loop, Input, Settings, Social, THREE, buildGun, weather, stats: () => renderer.info.render };

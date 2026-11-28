@@ -254,3 +254,15 @@ SECTION 2 (Nov 2026) — الرسوميات والانعكاسات ← وين و
   polished tiles, paint); wet floors darken 30%. mats.js carPaint(color, Q) clearcoat for vehicles (section 4).
 - Fixes: epitaph plaques at x-0.698 (zfE expansion up to 9 mm hid them), no tilted nameless stones, broken stones get small
   plaques. TPP camera back 1.85(+0.35 running), side 0.62, up 0.2. #perf moved top-left, 8.5 px; #tl shifted down 10 px.
+
+SECTION 3 (Nov 2026) — الشخصيات والجسم ← وين وصلنا: القسم 3 خلص، بانتظار ملاحظات المستخدم
+- sim/move.js: p.climb {t,dur,a,b,dh} (findLedge: chest ray + downward ray, skip NOBULLET|NOPLAYER, space checks; from water
+  maxUp 1.75), p.swim (waterAt(world.waters) — Builder.finish copies rect waters), float at surface-1.42, crouch dives,
+  p.under/p.air (sim drowns after 20 s), p.fallTop, landing in water is harmless. sim: no firing while swim/climb, p.landT
+  stagger after hard landings, climb event, speed × p.bodyMul, spread × p.spreadMul, fall dmg × p.fallMul.
+  proto flags 64 swim / 128 climb (remote climb animated by timer m.cT) / 256 under.
+- souq.js: river swim strip z 33.6–49.6 with bed at -3.2 and bank wall under water; boundary moved to z 49.6.
+- chars.js update(): states swim/tread/climb/fall/land; stride-matched gait (amp 0.26+0.36k, cycle 4·0.84·sin(amp));
+  empty-hand arm swing; body(st) scales torso/hips/upper arms from fat/muscle. chardefs build {h,w} → root.scale.
+- game/body.js Body (story mode): hunger/fat/muscle/stamina/xp in rafidain.body.v1, hospital respawn at pharmacy node
+  (fee 25k), skills shoot/stamina/swim/climb/strength (lvl = floor(sqrt(xp/30)), max 10). HUD #bodyBars, pause panel.

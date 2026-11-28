@@ -4,6 +4,7 @@ import { nearestNode } from '../game/route.js';
 import { Save } from '../core/save.js';
 import { Progress, PARTS, MILESTONES } from '../game/progress.js';
 import { QUESTS } from '../game/questdata.js';
+import { SKILLS } from '../game/body.js';
 import { Settings, setSetting, RES_OPTIONS, FPS_OPTIONS, QUALITY, WEATHER_OPTIONS, QUALITY_ROWS, qualityId } from '../core/settings.js';
 import { WEAPONS, SCOPES, NADES, MODES, MODE_ORDER, SECONDARIES, ATTACH, CLASS_NAME, validLoadout, withAtt } from '../sim/weapons.js';
 import { CHARS, CHAR_ORDER } from '../game/chardefs.js';
@@ -79,6 +80,9 @@ const TEMPLATE = HUD_HTML + `
         <li><b>المنظور:</b> الافتراضي الشخص الثالث (الكاميرا خلف كتفك). التصويب بالمنظار يحوّلك إلى الأوّل، ويمكنك اختيار الأوّل دائماً من الإعدادات.</li>
         <li><b>الرمي:</b> زر النار، و«التصويب» للمنظار. الرمّانة من زرّها، والعلاج بالضماد والإبرة.</li>
         <li><b>استعمال:</b> يظهر الزر الأصفر عندما تقترب من باب أو شخص أو طعام.</li>
+        <li><b>التسلّق:</b> اركض نحو جدار أو صندوق أو حافة (حتى مترين وربع تقريباً) واضغط القفز، فتتسلّقه.</li>
+        <li><b>السباحة:</b> انزل إلى دجلة من الشريعة. الانحناء يغطس، والقفز قرب الضفّة أو المرسى يُخرجك. انتبه لشريط النَّفَس تحت الماء.</li>
+        <li><b>الجسم (طور القصة):</b> الشبع ينقص بمرور الوقت فكُل، والركض يستهلك التحمّل. الأكل الكثير يزيد الوزن، والسباحة والتسلّق تقوّي العضلات، والمهارات تكبر بالاستعمال. إذا سقطتَ صحوتَ في مستوصف الشفاء ودفعت أجور العلاج.</li>
         <li><b>الدرون 🛸:</b> مرّة واحدة في كل جولة، 30 ثانية تكشف الأعداء على الخريطة، ومعها رمّانة تُسقطها على من تحتها.</li></ul>
         <h3>العتاد</h3>
         <p>من «العتاد»: اختر السلاح ← شاهده ثلاثيّ الأبعاد ← غيّر المنظار والقطع ← اضغط <b>اعتماد</b>.</p>
@@ -329,6 +333,9 @@ export const UI = {
     const p = Progress.pct(), next = MILESTONES.find(m => p < m.at), t = Progress.title();
     el.innerHTML = `<div class="ph"><b>📊 نسبة التختيم</b><em>${p}%</em></div><div class="pbar"><i style="width:${p}%"></i>${MILESTONES.map(m => `<s style="right:${m.at}%" class="${p >= m.at ? 'ok' : ''}"></s>`).join('')}</div>`
       + Progress.rows().map(r => `<div class="pr"><span>${r.icon} ${r.label}</span><small>${r.n} / ${r.total}</small></div>`).join('')
+      + (this.game.body ? (() => { const B = this.game.body, S = B.S; return `<div class="ph" style="margin-top:10px"><b>🧍 الجسم والمهارات</b><em style="font-size:13px">${B.weightKg()} كغم</em></div>`
+        + `<div class="pr"><span>🍽 الشبع</span><small>${Math.round(S.hunger)}%</small></div><div class="pr"><span>🫃 الدهون</span><small>${Math.round(S.fat * 100)}%</small></div><div class="pr"><span>💪 العضلات</span><small>${Math.round(S.muscle * 100)}%</small></div>`
+        + Object.entries(SKILLS).map(([k, o]) => `<div class="pr" title="${o.tip}"><span>${o.icon} ${o.label}</span><small>${'■'.repeat(B.level(k))}${'□'.repeat(10 - B.level(k))}</small></div>`).join(''); })() : '')
       + `<div class="pn">${t ? 'لقبك: <b>' + t + '</b> · ' : ''}${next ? `المكافأة القادمة عند ${next.at}%: ${fmtIQD(next.money)} ولقب «${next.title}»` : 'ختمتَ اللعبة 100% 🏆'}</div>`;
     $('#pTest').style.display = Settings.testMode ? '' : 'none';
   },

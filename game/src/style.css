@@ -631,3 +631,10 @@ body.lobby #topbar{top:calc(var(--sat) + 6px)}
 #perf{top:calc(var(--sat) + 2px);left:calc(var(--sal) + 8px);right:auto;flex-direction:row;align-items:center;gap:4px}
 #perf #fps,#perf #net{font-size:8.5px;padding:0 4px;line-height:13px;border-radius:4px;background:rgba(0,0,0,.35);opacity:.9}
 #tl{top:calc(var(--sat) + 18px)}
+/* القسم 3: أشرطة الجسم بطور القصة */
+#bodyBars{position:fixed;top:calc(var(--sat) + 76px);left:calc(var(--sal,0px) + 10px);display:none;flex-direction:column;gap:3px;pointer-events:none;z-index:5}
+body.lobby #bodyBars{display:flex}
+#bodyBars span{display:flex;align-items:center;gap:4px}#bodyBars i{font-style:normal;font-size:10px;width:14px}
+#bodyBars em{display:block;width:62px;height:5px;border-radius:3px;background:rgba(0,0,0,.45);overflow:hidden}
+#bodyBars u{display:block;height:100%;background:#7fd07a;transition:width .3s}#bodyBars #bbStam{background:#ffd76a}#bodyBars #bbAirU{background:#7ac4ff}#bodyBars u.low{background:#e0533d}
+#bodyBars #bbAir{display:none}

@@ -113,6 +113,8 @@ export class Builder {
   chain(...pts) { let prev = -1; const ids = []; for (const p of pts) { const id = typeof p === 'number' ? p : this.node(p[0], p[1], p[2], p[3]); if (prev >= 0) this.link(prev, id); prev = id; ids.push(id); } return ids; }
   finish() {
     this.w.finalize();
+    // مناطق السباحة (القسم 3): الماي المستطيل العميق بس (النوافير الدائرية لا)
+    this.w.waters = this.water.filter(o => !o.round && o.w && o.d).map(o => ({ x0: o.x - o.w / 2, z0: o.z - o.d / 2, x1: o.x + o.w / 2, z1: o.z + o.d / 2, y: o.y }));
     // فهرس سريع: أي صندوق تصادم يتبع أي جسم قابل للكسر + مركز كل جسم
     const pof = this.w.propOf = new Int32Array(this.w.mat.length).fill(-1);
     for (const p of this.w.props) {

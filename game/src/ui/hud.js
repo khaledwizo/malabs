@@ -43,7 +43,7 @@ export const HUD_HTML = `
   <div id="tl"><div class="hb" id="hPause">${I.pause}</div><div class="hb" id="hScore">${I.score}</div><div class="hb" id="hNvg">NV</div><div class="hb" id="hDrone">🛸<i id="hDroneCd"></i></div></div><div id="perf"><div id="fps"></div><div id="net"></div></div>
   <div id="feed"></div>
   <div id="qTrack"></div>
-  <div id="lobbyBar" title="ثروتك"><i>💰</i><b id="lobbyMoney"></b></div>
+  <div id="lobbyBar" title="ثروتك"><i>💰</i><b id="lobbyMoney"></b></div><div id="bodyBars"><span title="الشبع"><i>🍽</i><em><u id="bbHunger"></u></em></span><span title="التحمّل"><i>🏃</i><em><u id="bbStam"></u></em></span><span id="bbAir" title="النَّفَس"><i>🫧</i><em><u id="bbAirU"></u></em></span></div>
   <div id="mg"><div class="vf"><i></i><i></i><i></i><i></i><b>●REC</b></div><div class="mgbox"><b class="mgt"></b><p class="mgi"></p><div class="mgp"><i></i></div><div class="mgw"><span>0</span><em></em><i></i><b>0 غم</b></div><div class="mgb"></div></div><div class="mgm"></div><div class="fl"></div></div>
   <div id="droneHud"><div class="dvf"><i></i><i></i><i></i><i></i></div><b class="rec">● REC · درون استطلاع</b><div class="dinfo"><span id="dT">30</span><span id="dAlt">0م</span><span id="dDist">0م</span></div><small>العصا للحركة · اسحب للالتفات · القفز يصعد · الانحناء ينزل</small><button class="btn" id="dBack">↩ أعِد الدرون</button><button class="btn" id="dBomb">💣 أسقِط الرمّانة</button></div>
   <div id="useHint"><kbd>F</kbd><span id="useHintL"></span></div>
@@ -157,6 +157,8 @@ export const HUD = {
     if (this.useL !== ul) { this.useL = ul; $('bUse').classList.toggle('show', !!U); $('useHint').classList.toggle('on', !!U && !Input.isTouch); if (U) { $('useL').textContent = ul; $('useHintL').textContent = ul; } }
     { const D = g.drone; if (D) { const el = $('hDrone'); el.classList.toggle('act', D.on); el.classList.toggle('cd', !D.ready && !D.on); $('hDroneCd').textContent = !D.ready && !D.on ? Math.ceil(D.cdLeft) : ''; if (D.on) { $('dT').textContent = '⏱ ' + Math.max(0, Math.ceil(30 - D.t)); $('dAlt').textContent = '↑ ' + Math.round(D.pos.y) + 'م'; $('dDist').textContent = '↔ ' + Math.round(Math.hypot(D.pos.x - D.home[0], D.pos.z - D.home[2])) + 'م'; } } }
     document.body.classList.toggle('cine', !!g.cine); const mgOn = !!(g.mg && !g.mg.closed); document.body.classList.toggle('mg', mgOn); document.body.classList.toggle('mglook', mgOn && g.mg.allowLook);
+    if (g.lobby && g.body) { const S = g.body.S, me = g.mp; $('bbHunger').style.width = S.hunger + '%'; $('bbStam').style.width = S.stamina + '%'; $('bbHunger').className = S.hunger < 15 ? 'low' : ''; $('bbStam').className = g.body.tired ? 'low' : '';
+      const air = me && me.under ? Math.max(0, me.air ?? 20) / (me.maxAir || 20) * 100 : -1; $('bbAir').style.display = air >= 0 ? 'flex' : 'none'; if (air >= 0) $('bbAirU').style.width = air + '%'; }
     if (g.lobby) { const m = Economy.money; if (this.lm !== m) { this.lm = m; $('lobbyMoney').textContent = fmtIQD(m); } }
     // الوقت والنتيجة
     const t = Math.max(0, Math.ceil(sim.phaseT));

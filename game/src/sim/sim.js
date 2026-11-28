@@ -360,9 +360,14 @@ export class Sim {
       else { p.healT -= dt; if (p.healT <= 0) { const k = p.healK === 2 ? 's' : 'b'; p.meds[k]--; p.hp = Math.min(p.maxHp, p.hp + MEDS[k].hp); p.healT = 0; p.healK = 0; this.events.push({ t: 'healed', id: p.id, k }); } }
     }
     const healing = p.healT > 0;
-    const speedMul = wd.speed * (scoped ? 0.55 : p.ads ? 0.75 : 1) * (1 - Math.abs(p.lean) * 0.3) * (healing ? 0.5 : 1);
+    const speedMul = wd.speed * (scoped ? 0.55 : p.ads ? 0.75 : 1) * (1 - Math.abs(p.lean) * 0.3) * (healing ? 0.5 : 1) * (p.landT > 0 ? 0.45 : 1) * (p.bodyMul || 1);
     stepMove(p, frozen ? { ...c, mx: 0, mz: 0, jump: false } : c, dt, this.w, speedMul);
-    if (p.landed > 11) this.damage(p, null, Math.round((p.landed - 11) * 9), 'fall', false);
+    if (p.landed > 11) this.damage(p, null, Math.round((p.landed - 11) * 9 * (p.fallMul || 1)), 'fall', false);
+    if (p.landed > 9) p.landT = Math.min(0.8, (p.landed - 9) * 0.12); // سقطة قوية: ينحني ويتعثّر شوية
+    if (p.landT > 0) p.landT -= dt;
+    if (p.justClimbed) { this.events.push({ t: 'climb', id: p.id, h: p.justClimbed }); p.justClimbed = 0; }
+    // نَفَس تحت الماي: 20 ثانية (أكثر بمهارة السباحة) وبعدها يبدي يغرق
+    if (p.under) { p.air = (p.air ?? 20) - dt; if (p.air < 0) this.damage(p, null, 12 * dt, 'drown', false, true); } else p.air = Math.min(p.maxAir || 20, (p.air ?? 20) + dt * 6);
     if (p.pos[1] < -8) this.damage(p, null, 999, 'fall', false);
     // الوميض والحماية والتعافي
     p.flash = Math.max(0, p.flash - dt);
@@ -400,7 +405,7 @@ export class Sim {
     }
     // الإطلاق
     if (!c.fire && !c.hold) p.fireLatch = false;
-    if (c.fire && p.switchT <= 0 && this.t >= p.nextFire && (wd2.auto || !p.fireLatch)) {
+    if (c.fire && !p.swim && !p.climb && p.switchT <= 0 && this.t >= p.nextFire && (wd2.auto || !p.fireLatch)) { // ما يرمي وهو يسبح أو يتسلّق
       if (wd2.cls === 'knife') { this.knife(p, wd2); p.nextFire = this.t + 60 / wd2.rpm; p.fireLatch = true; p.spawnProt = 0; }
       else if (w.mag > 0) { this.fire(p, w, wd2); }
       else { p.fireLatch = true; this.events.push({ t: 'dry', id: p.id }); p.nextFire = this.t + 0.25; }
@@ -411,6 +416,7 @@ export class Sim {
     const speed = Math.hypot(p.vel[0], p.vel[2]), a = p.adsT;
     let spread = wd.spread + (wd.hip || 0) * (1 - a) + wd.moveSpread * Math.min(1, speed / PH.run) + (p.onGround ? 0 : wd.airSpread);
     if (p.crouch > 0.5) spread *= 0.8;
+    if (p.spreadMul) spread *= p.spreadMul; // مهارة التصويب (طور القصة)
     spread += Math.min(p.shots, 15) * (wd.cls === 'shotgun' ? 0 : a > 0.5 ? 0.00022 : 0.0011);
     const [ex, ey, ez] = this.eye(p);
     // الطلقة تذهب حيث يشير مركز الشاشة (المنظر = التصويب)

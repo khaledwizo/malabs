@@ -27,6 +27,7 @@ import { DoorVis } from './doors.js';
 import { Showcase } from './showcase.js';
 import { Drone } from './drone.js';
 import { Waypoints } from './waypoint.js';
+import { Body } from './body.js';
 import { Quests } from './quests.js';
 import { Ambient, walkerDoors, walkStep } from './ambient.js';
 import { ShrineFolk } from './shrinefolk.js';
@@ -70,7 +71,7 @@ export class Game {
     // المرحلة 2: الأبواب، التأشير، المهام، وحياة السوق
     this.ui = UI; this.lobby = false; this.cine = false;
     this.drone = new Drone(this);
-    this.doorsVis = new DoorVis(this); this.wps = new Waypoints(this); this.ambient = new Ambient(this); this.quests = new Quests(this); this.mudhif = new Mudhif(this); this.houseDoors = new HouseDoors(this);
+    this.doorsVis = new DoorVis(this); this.wps = new Waypoints(this); this.ambient = new Ambient(this); this.quests = new Quests(this); this.body = new Body(this); this.mudhif = new Mudhif(this); this.houseDoors = new HouseDoors(this);
   }
   // اللوبي الخاص: تجوّل بالسوق بلا قتال — المهام والحچي ويّا الناس هنا بس
   startLobby(o) {
@@ -455,6 +456,7 @@ export class Game {
   handleEvents() {
     const sim = this.sim, me = this.mp, ev = sim.events;
     for (const e of ev) {
+      if (this.lobby && this.body) { this.body.onEvent(e, this.mp); if (e.t === 'shot' && e.id === this.me) this.body.onShot(); }
       switch (e.t) {
         case 'shot': {
           const p = sim.players.get(e.id), wd = WEAPONS[e.w]; if (!p || !wd) break;
@@ -592,7 +594,10 @@ export class Game {
         m.setWeapon(wid, p.slot === 1 ? p.scope : null); m.setHolster(pis && wid !== pis && p.alive !== false ? pis : null);
         const sp = Math.hypot(p.vel[0], p.vel[2]);
         const wdd = WEAPONS[wid];
-        m.update({ yaw: p.yaw, pitch: p.pitch, speed: sp, vx: p.vel[0], vz: p.vel[2], crouch: p.crouch, lean: p.lean || 0, hurt: sim.t - (p.lastHurt ?? -9), stab: p.id === this.me && this.quests ? this.quests.stab || 0 : 0, onGround: p.onGround, alive: p.alive, ads: p.adsT || 0, prot: p.spawnProt > 0, reloading: p.reloadT > 0, fireT: Math.max(0, 1 - (sim.t - (p.nextFire - 60 / (wdd ? wdd.rpm || 600 : 600))) * 12) * (p.shots > 0 ? 1 : 0) }, dt);
+        // التسلّق: تقدّم الحركة (محلّي أو تقديري للاعبين الثانيين)
+        let ck = null; if (p.climb) ck = Math.min(1, p.climb.t / p.climb.dur); else if (p.climbNet) { m.cT = (m.cT || 0) + dt; ck = Math.min(1, m.cT / 0.8); if (ck >= 1) p.climbNet = false; } else m.cT = 0;
+        const bd = p.id === this.me && this.lobby && this.body ? this.body.S : null;
+        m.update({ swim: !!p.swim, climb: ck, vy: p.vel[1], landT: p.landT || 0, fat: bd ? bd.fat : 0, muscle: bd ? bd.muscle : 0, yaw: p.yaw, pitch: p.pitch, speed: sp, vx: p.vel[0], vz: p.vel[2], crouch: p.crouch, lean: p.lean || 0, hurt: sim.t - (p.lastHurt ?? -9), stab: p.id === this.me && this.quests ? this.quests.stab || 0 : 0, onGround: p.onGround, alive: p.alive, ads: p.adsT || 0, prot: p.spawnProt > 0, reloading: p.reloadT > 0, fireT: Math.max(0, 1 - (sim.t - (p.nextFire - 60 / (wdd ? wdd.rpm || 600 : 600))) * 12) * (p.shots > 0 ? 1 : 0) }, dt);
         // خطوات الآخرين: الركض مسموع والانحناء صامت
         if (p.alive && p.onGround && sp > 2.9 && p.crouch < 0.5) { const a = (this.stepAcc.get(p.id) || 0) + sp * dt; if (a > 2.1) { Audio.step(p.pos, sp > 4.6, this.surfaceAt(p.pos)); this.stepAcc.set(p.id, 0); } else this.stepAcc.set(p.id, a); }
       }
@@ -754,7 +759,7 @@ export class Game {
     else { r.autoClear = true; r.render(this.scene, this.camera); }
     this.renderShowcase(dt);
   }
-  updateWorldAnim(dt) { if (this.onAnim) this.onAnim(dt, this.t); if (this.sim) this.folk.update(dt); this.updateCivs(dt); this.updateCps(dt); if (this.sim) this.drone.update(dt); this.doorsVis.update(dt); this.wps.update(dt); this.ambient.update(dt); this.quests.update(dt); this.mudhif.update(dt); this.houseDoors.update(dt); }
+  updateWorldAnim(dt) { if (this.onAnim) this.onAnim(dt, this.t); if (this.lobby && this.sim && this.body) this.body.update(dt, this.mp); if (this.sim) this.folk.update(dt); this.updateCivs(dt); this.updateCps(dt); if (this.sim) this.drone.update(dt); this.doorsVis.update(dt); this.wps.update(dt); this.ambient.update(dt); this.quests.update(dt); this.mudhif.update(dt); this.houseDoors.update(dt); }
   // علامات نقاط السيطرة بالعالم: حلقة على الأرض بلون المسيطر وعمود ضوء خفيف وحرف فوقها
   updateCps(dt) {
     const C = (this.sim && this.sim.cps) || [], me = this.mp;
