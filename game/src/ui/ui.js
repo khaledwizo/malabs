@@ -639,6 +639,7 @@ export const UI = {
       row('الاهتزاز', tog('haptics'));
     else if (this.setTab === 'gfx') h =
       row('الجودة', chips('quality', [{ id: 'auto', label: 'تلقائية' }].concat(Object.entries(QUALITY).map(([k, q]) => ({ id: k, label: q.label })))), (() => { const id = qualityId(), q = QUALITY[id]; return `الآن: <b>${q.label}</b>${Settings.quality === 'auto' ? ' (اكتُشفت تلقائياً)' : ''} — ` + QUALITY_ROWS.map(([k, n, f]) => `${n} ${f(q[k], q)}`).join(' · ') + '. الظلال تُطبّق بعد إعادة التشغيل.'; })()) +
+      row('الانعكاسات', chips('refl', [{ id: 'auto', label: 'حسب الجودة' }, { id: 'off', label: 'بدون' }, { id: 'water', label: 'الماء فقط' }, { id: 'full', label: 'كاملة' }]), 'الماء يعكس البنايات، والزجاج والمعدن والأرض المبلّلة تعكس المكان حولك. تُطبّق بعد إعادة التشغيل.') +
       row('دقة متكيّفة', tog('dynRes'), 'تُخفّض الدقة تلقائياً إذا انخفضت الفريمات أثناء اللعب، وتُعيدها عندما يخفّ الحمل') +
       row('الدقة', sel('res', RES_OPTIONS), 'الأعلى أجمل والأقل أسرع') +
       row('حدّ الفريمات', chips('fps', FPS_OPTIONS)) +

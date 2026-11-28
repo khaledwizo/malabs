@@ -53,13 +53,13 @@ export function makeSky(info, sunDir) {
 function waterMaterial(info) {
   return new THREE.ShaderMaterial({
     transparent: true, fog: true,
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { t: { value: 0 }, sky: { value: new THREE.Color(info.sky.mid) }, top: { value: new THREE.Color(info.sky.top) }, deep: { value: new THREE.Color(0x16302e) }, sun: { value: new THREE.Vector3(...info.sun.dir).normalize() }, glint: { value: 1 }, rain: { value: 0 }, flash: { value: 0 } }]),
-    vertexShader: `varying vec3 vW; varying vec3 vN; uniform float t;
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { mirror: { value: null }, mirrorM: { value: new THREE.Matrix4() }, useMirror: { value: 0 }, mirrorH: { value: -999 }, t: { value: 0 }, sky: { value: new THREE.Color(info.sky.mid) }, top: { value: new THREE.Color(info.sky.top) }, deep: { value: new THREE.Color(0x16302e) }, sun: { value: new THREE.Vector3(...info.sun.dir).normalize() }, glint: { value: 1 }, rain: { value: 0 }, flash: { value: 0 } }]),
+    vertexShader: `varying vec3 vW; varying vec3 vN; varying vec4 vM; uniform float t; uniform mat4 mirrorM;
       #include <fog_pars_vertex>
-      void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
+      void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; vM = mirrorM * w; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
       #include <fog_vertex>
       }`,
-    fragmentShader: `uniform float t, glint, rain, flash; uniform vec3 sky, top, deep, sun; varying vec3 vW;
+    fragmentShader: `uniform float t, glint, rain, flash, useMirror, mirrorH; uniform vec3 sky, top, deep, sun; uniform sampler2D mirror; varying vec3 vW; varying vec4 vM;
       #include <fog_pars_fragment>
       void main(){
         vec2 p = vW.xz;
@@ -70,6 +70,8 @@ function waterMaterial(info) {
         float fr = pow(1.0 - max(dot(n, v), 0.0), 3.0);
         vec3 r = reflect(-v, n);
         vec3 refl = mix(sky, top, clamp(r.y * 2.2, 0.0, 1.0));
+        // مراية حقيقية: البنايات والناس ينعكسون، ويتموّجون ويّا الموج
+        if (useMirror > 0.5 && abs(vW.y - mirrorH) < 0.08) { vec2 mu = vM.xy / vM.w + n.xz * 0.22; vec3 mr = texture2D(mirror, clamp(mu, 0.001, 0.999)).rgb; refl = mix(refl, mr, 0.85); }
         vec3 c = mix(deep, refl, 0.12 + fr * 0.7);
         float gl = pow(max(dot(r, sun), 0.0), 60.0);
         c += vec3(1.0,0.78,0.45) * (gl * 2.2 + pow(max(dot(r, sun), 0.0), 8.0) * 0.25) * glint + flash * fr * vec3(0.6,0.65,0.8);

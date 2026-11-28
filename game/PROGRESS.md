@@ -245,3 +245,12 @@ SECTION 1 of the open-world ROADMAP (Nov 2026) — الأساس والأداء  
   patched for IIFE). Android serves https://res.rafidain/* from assets/res (MainActivity.shouldInterceptRequest, CORS *), page
   stays on file:// so saves keep their origin. First asset: WaterBottle (CC0) on the tea kiosk counter (game/resprops.js).
 - Delivery: CI publishes APKs to GitHub Releases (tag rafidain-bN); APK binaries no longer committed (voices still are).
+
+SECTION 2 (Nov 2026) — الرسوميات والانعكاسات ← وين وصلنا: القسم 2 خلص، بانتظار ملاحظات المستخدم
+- gfx/reflect.js Reflections: river mirror (largest water only, uniform mirrorH; oblique clip; RT at Q.reflRes; every Q.reflEvery
+  frames; only when river near + in frustum) + local env probe (CubeCamera 0.3–160 m, one face/frame, PMREM, refresh on 10 m move,
+  8 s, or weather change via wrapped weather.updateEnv). game.preDraw hook runs before every draw/renderMenu.
+- Q.refl 0/2/2 (low/med/high), Settings.refl auto|off|water|full. weather.js ENV0 per-material env intensity (glass, metal,
+  polished tiles, paint); wet floors darken 30%. mats.js carPaint(color, Q) clearcoat for vehicles (section 4).
+- Fixes: epitaph plaques at x-0.698 (zfE expansion up to 9 mm hid them), no tilted nameless stones, broken stones get small
+  plaques. TPP camera back 1.85(+0.35 running), side 0.62, up 0.2. #perf moved top-left, 8.5 px; #tl shifted down 10 px.

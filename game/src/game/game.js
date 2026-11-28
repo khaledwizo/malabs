@@ -621,7 +621,9 @@ export class Game {
       if (this.tpp) {
         // ورا الكتف اليمين؛ الكاميرا ما تخترق الجدران
         const cy = Math.cos(this.pitch), fx = -Math.sin(this.yaw) * cy, fy = Math.sin(this.pitch), fz = -Math.cos(this.yaw) * cy, rx = Math.cos(this.yaw), rz = -Math.sin(this.yaw);
-        const k = 1 - ease(Math.min(1, (me.adsT || 0) / 0.55)), back = 2.6 * k, side = 0.72 * k, up = 0.26 * k;
+        // قريبة مثل GTA 5: ورا الكتف بمسافة قصيرة، وتبتعد شوية وقت الركض
+        const spd = me.vel ? Math.hypot(me.vel[0], me.vel[2]) : 0; this.tpRun = (this.tpRun || 0) + ((spd > 4.5 ? 1 : 0) - (this.tpRun || 0)) * Math.min(1, dt * 3);
+        const k = 1 - ease(Math.min(1, (me.adsT || 0) / 0.55)), back = (1.85 + 0.35 * this.tpRun) * k, side = 0.62 * k, up = 0.2 * k;
         const px = ex + rx * side, py = ey + up, pz = ez + rz * side;
         let tx = px - fx * back, ty = py - fy * back + 0.15 * k, tz = pz - fz * back;
         const seg = (ax, ay, az, bx, by, bz) => { const dx = bx - ax, dy = by - ay, dz = bz - az, d = Math.hypot(dx, dy, dz); if (d < 1e-4) return 1; const h = this.world.ray(ax, ay, az, dx / d, dy / d, dz / d, d + 0.25, F.NOBULLET, {}); return h ? Math.max(0, (h.t - 0.25) / d) : 1; };
@@ -687,7 +689,7 @@ export class Game {
     }
   }
   draw(withVM) {
-    const r = this.renderer;
+    const r = this.renderer; if (this.preDraw) this.preDraw(this.camera, 1 / 60);
     if (this.post && this.post.enabled) { this.post.render(this.scene, this.camera, withVM ? this.vm : null); if (UI.screen === 'loadout' || UI.screen === 'shop') this.renderShowcase(1 / 60); return; }
     r.autoClear = true; r.render(this.scene, this.camera);
     if (withVM) { r.autoClear = false; r.clearDepth(); r.render(this.vm.scene, this.vm.cam); r.autoClear = true; }
@@ -747,7 +749,7 @@ export class Game {
   }
   renderMenu(dt) {
     this.fx.update(dt, this.camera); this.updateWorldAnim(dt); if (this.talk) this.talk.update(dt);
-    const r = this.renderer;
+    const r = this.renderer; if (this.preDraw) this.preDraw(this.camera, dt);
     if (this.post && this.post.enabled) this.post.render(this.scene, this.camera, null);
     else { r.autoClear = true; r.render(this.scene, this.camera); }
     this.renderShowcase(dt);

@@ -15,6 +15,8 @@ const PRESETS = {
     sky: [0x04070e, 0x111a2c, 0x1e2838], fog: 0x18202c, fogD: 0.016, exp: 1.6, cloud: 0.6, cloudCol: 0x1f2633, night: 1, sunVis: 0, moon: 1, rain: 0.3, wet: 0.55, lamps: 2.6, glow: 2.0, amb: 'horror', bolt: 0.4, ghosts: 1, mist: 1, deep: 0x0a1214, grade: [0.94, 1, 1.08, 0.72] },
 };
 
+// قوّة الانعكاس الأساسية لكل مادة (القسم 2): الزجاج والمعدن والكاشي المصقول يعكسون المكان، والجص والتراب لا
+const ENV0 = { glass: 1.6, glassDark: 1.9, chrome: 1.3, metal: 1, iron: 0.7, copper: 1.1, brass: 1.1, gold: 1.2, gunmetal: 0.9, marble: 0.5, tileTurq: 0.45, tileBlue: 0.45, tileGold: 0.6, tileGreen: 0.45, paintWhite: 0.55, paintRed: 0.65, paintOrange: 0.65, porcelain: 0.55, porcBlue: 0.55, basalt: 0.4, tea: 0.5 };
 export class Weather {
   constructor(o) {
     Object.assign(this, o); // renderer, scene, camera, info, Q, L (sun/hemi/amb), sky, meshes, world, kit
@@ -201,8 +203,8 @@ export class Weather {
     this.wetApplied = w; this.wet = w;
     for (const [m, r0, c0, k] of this.matBase) {
       const floorish = /stone|marble|paving|brick|tile|wood|metal|iron|mud|graveDirt|roof|plaster/.test(k);
-      m.roughness = Math.max(0.06, r0 * (1 - (floorish ? 0.62 : 0.35) * w)); m.color.copy(c0).multiplyScalar(1 - 0.22 * w);
-      m.envMapIntensity = (m.metalness > 0.3 ? 0.9 : 0.04) + w * (floorish ? 0.5 : 0.22);
+      m.roughness = Math.max(0.06, r0 * (1 - (floorish ? 0.62 : 0.35) * w)); m.color.copy(c0).multiplyScalar(1 - (floorish ? 0.3 : 0.15) * w);
+      m.envMapIntensity = (ENV0[k] ?? (m.metalness > 0.3 ? 0.9 : 0.04)) + w * (floorish ? 0.55 : 0.22);
     }
     const pm = this.kit.mats.puddle; if (pm) { const p = Math.max(0, w - 0.12) / 0.88; pm.mat.opacity = Math.min(0.8, p * 1.1); if (pm.mat.userData.th) pm.mat.userData.th.value = 0.95 - 0.7 * p; }
   }

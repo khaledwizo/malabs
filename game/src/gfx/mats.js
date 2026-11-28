@@ -98,6 +98,15 @@ export function makeMaterials(Q) {
   return M;
 }
 
+// صبغ السيارات (القسم 2، يستعمله القسم 4): طبقة ورنيش لامعة فوق اللون (clearcoat) مثل GTA
+const paintCache = new Map();
+export function carPaint(color, Q, o = {}) {
+  const k = color + JSON.stringify(o) + (Q.shadow > 0); if (paintCache.has(k)) return paintCache.get(k);
+  const m = Q.shadow > 0 ? new THREE.MeshPhysicalMaterial({ color, metalness: o.metal ?? 0.55, roughness: o.rough ?? 0.38, clearcoat: o.matte ? 0 : 1, clearcoatRoughness: 0.06, envMapIntensity: 1.3 })
+    : new THREE.MeshLambertMaterial({ color });
+  paintCache.set(k, m); return m;
+}
+
 // لافتة بخط عربي كمادة مستقلة
 const signCache = new Map();
 export function signMat(text, opt = {}) {

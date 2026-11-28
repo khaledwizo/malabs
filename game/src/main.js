@@ -9,6 +9,7 @@ import { Builder } from './world/builder.js';
 import { buildSouq } from './world/maps/souq.js';
 import { Zones } from './world/zones.js';
 import { buildPois } from './game/pois.js';
+import { Reflections } from './gfx/reflect.js';
 import { Assets } from './core/assets.js';
 import { placeResProps } from './game/resprops.js';
 import { gfxKit, makeSky, buildWorldMeshes, setupLights } from './gfx/scene.js';
@@ -61,6 +62,7 @@ function applyRes() {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   const s = renderer.getDrawingBufferSize(new THREE.Vector2()); resText = `${s.x}×${s.y}`;
   if (game && game.post) game.post.resize();
+  if (game && game.refl) game.refl.resize(s.x, s.y);
 }
 let game = null;
 addEventListener('resize', applyRes);
@@ -74,6 +76,10 @@ Central.onMove = b => game.moveToServer(b); // دخل لاعب ثاني لمعر
 const fxOpt = () => Settings.fx ? { ao: Settings.fxAO !== false, ssr: Settings.fxSSR !== false, rays: Settings.fxRays !== false, grade: Settings.fxGrade !== false } : null;
 const mkPost = () => { game.post = new Post(renderer, Q, fxOpt()); game.post.sunDir = weather.sunDir; game.post.resize(); };
 mkPost();
+// الانعكاسات (القسم 2): مراية دجلة + مسبار بيئة محلي
+const refl = new Reflections(renderer, scene, Q, meshes, weather);
+{ const ue = weather.updateEnv.bind(weather); weather.updateEnv = () => { ue(); refl.invalidate(); }; }
+game.refl = refl; game.preDraw = (cam, dt) => refl.update(cam, dt);
 weather.set('menu');
 applyRes();
 game.onAnim = (dt, t) => {
@@ -121,4 +127,4 @@ Loop.start((dt, now) => {
   game.frame(dt, now);
   fpsT -= dt; if (fpsT <= 0) { fpsT = 0.5; HUD.fps(`FPS ${Math.round(Loop.fps)} · ${Loop.ms.toFixed(1)}ms · ${resText}`); }
 });
-window.__R = { Assets, Save, Zones, meshes, Q, playIntro, Central, Audio, renderer, scene, camera, world, game, UI, HUD, Loop, Input, Settings, Social, THREE, buildGun, weather, stats: () => renderer.info.render };
+window.__R = { refl, Assets, Save, Zones, meshes, Q, playIntro, Central, Audio, renderer, scene, camera, world, game, UI, HUD, Loop, Input, Settings, Social, THREE, buildGun, weather, stats: () => renderer.info.render };

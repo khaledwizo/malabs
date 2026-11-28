@@ -627,3 +627,7 @@ body.lobby #topbar{top:calc(var(--sat) + 6px)}
 .pausep:has(.prog:not([style*="none"])){width:min(760px,94vw)}
 .pausep .pcols{display:flex;gap:14px;align-items:flex-start}.pausep .pcols>.menu{flex:1;min-width:0}.pausep .prog{flex:1;margin-top:0;max-height:calc(100vh - 110px);overflow-y:auto}
 @media (orientation:portrait){.pausep .pcols{flex-direction:column}.pausep .pcols>*{width:100%}}
+/* عدّاد الفريمات: صغير بالزاوية العليا اليسرى، وأزرار الزاوية تنزل تحته */
+#perf{top:calc(var(--sat) + 2px);left:calc(var(--sal) + 8px);right:auto;flex-direction:row;align-items:center;gap:4px}
+#perf #fps,#perf #net{font-size:8.5px;padding:0 4px;line-height:13px;border-radius:4px;background:rgba(0,0,0,.35);opacity:.9}
+#tl{top:calc(var(--sat) + 18px)}
