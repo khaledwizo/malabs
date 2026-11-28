@@ -52,10 +52,10 @@ export class Body {
       if ((this.warnT -= dt) <= 0) { this.warnT = 45; g.ui.toast('🍽 أنت جائع — كُل شيئاً (لبلبي، خبز، كاهي)'); }
     } else if (S.hunger < 15 && (this.warnT -= dt) <= 0) { this.warnT = 90; g.ui.toast('🍽 بدأت تجوع'); }
     // التحمّل
-    const drain = (12 - st * 0.7) * (1 + S.fat * 0.6);
+    const drain = (4.2 - st * 0.22) * (1 + S.fat * 0.6); // التعب أبطأ: ~25 ثانية ركض متواصل بالبداية
     if (running) { S.stamina = Math.max(0, S.stamina - drain * dt); this.gain('stamina', dt * 0.6); S.fat = Math.max(0, S.fat - dt * 0.0004); }
-    else S.stamina = Math.min(100, S.stamina + dt * (me.swim ? 4 : 14));
-    if (me.swim) { this.gain('swim', dt * 0.8); this.gain('strength', dt * 0.15); S.muscle = Math.min(1, S.muscle + dt * 0.0002); S.stamina = Math.max(0, S.stamina - dt * 2); }
+    else S.stamina = Math.min(100, S.stamina + dt * (me.swim ? 5 : 16));
+    if (me.swim) { this.gain('swim', dt * 0.8); this.gain('strength', dt * 0.15); S.muscle = Math.min(1, S.muscle + dt * 0.0002); S.stamina = Math.max(0, S.stamina - dt * 0.8); }
     if (S.stamina <= 0 && !this.tired) { this.tired = true; g.ui.toast('😮‍💨 تعبت — امشِ قليلاً حتى يرجع نَفَسك'); }
     if (this.tired && S.stamina > 35) this.tired = false;
     // تأثيرها على الحركة واللاعب (طور القصة بس)

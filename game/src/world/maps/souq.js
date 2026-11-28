@@ -689,7 +689,21 @@ export function buildSouq(B) {
     B.col(-20.1, 0.15, 38.9, -15.9, 1, 39.1);
     B.col(-20.1, 0.15, 33.6, -20, 1, 39); B.col(-16, 0.15, 33.6, -15.9, 1, 39);
     if (vis) {
-      for (const [bx, bz, ry] of [[-23, 37, 0.15], [-13, 36.5, -0.2], [8, 37.5, 0.4], [20, 36, -0.1]]) boat(bx, bz, ry);
+      // (الزوارق صارت مركبات تنساق — game/vehicles.js)
+      // تحت الماي (القسم 3): جدار الضفّة الحجري، قاع رملي وطين، ضفّة بعيدة مائلة، وصخور ونباتات
+      B.box(-92, -3.25, 33.4, 92, -0.03, 34, 'stone', { col: false, ao: null });
+      B.box(-92, -3.6, 34, 92, -3.2, 50, 'mud', { col: false, faces: 'py', ao: null });
+      for (let x = -90; x < 90; x += 6 + R() * 5) { const w = 2 + R() * 3; B.box(x, -3.25, 47 + R() * 1.5, x + w, -1.6 - R() * 1.2, 50, 'graveDirt', { col: false, ao: null }); }
+      for (const sx of [-92, 91.4]) B.box(sx, -3.3, 34, sx + 0.6, -0.5, 50, 'stone', { col: false, ao: null });
+      for (let i = 0; i < 70; i++) { const x = -88 + R() * 176, z = 35 + R() * 13, r = 0.2 + R() * 0.6; B.geo(() => new THREE.DodecahedronGeometry(1, 0), T(x, -3.2 + r * 0.3, z, R() * 6, r * (1 + R()), r * 0.6, r), pick(['basalt', 'stone', 'graveDirt'])); }
+      // حطام سفينة خشبية قديمة غارقة (فيها تصادم حتى تسبح حولها)
+      { const wx = 26, wz = 43.5;
+        B.box(wx - 5, -3.2, wz - 1.4, wx + 5, -2.75, wz + 1.4, 'charred', { ao: null });
+        for (const sd of [-1, 1]) B.box(wx - 4.6, -3.2, wz + sd * 1.45 - 0.12, wx + (sd < 0 ? 4.6 : 1.2), -2.45 - (sd < 0 ? 0 : 0.35), wz + sd * 1.45 + 0.12, 'woodDark', { ao: null });
+        if (vis) { for (let k = -4; k <= 4; k += 1) for (const sd of [-1, 1]) B.geo(() => new THREE.BoxGeometry(0.14, 1.7, 0.16), T(wx + k, -2.75, wz + sd * 1.25, 0, 1, 0.7, 1, sd * 0.35, 0), 'deadwood');
+          B.geo(() => new THREE.CylinderGeometry(0.13, 0.16, 7, 8), T(wx + 2, -2.85, wz + 2.6, 0.4, 1, 1, 1, Math.PI / 2 - 0.15, 0), 'deadwood');
+          B.box(wx - 1, -2.75, wz - 0.6, wx + 0.3, -2.25, wz + 0.5, 'rust', { col: false }); B.box(wx + 3.2, -2.75, wz - 0.9, wx + 4.2, -2.3, wz, 'ammo', { col: false }); }
+      }
       B.water.push({ x: 0, y: -0.9, z: 58, w: 340, d: 50 });
       // الضفة البعيدة: نخيل وبيوت واطئة كخلفية
       for (let x = -140; x <= 140; x += 7 + R() * 6) { const h = 4 + R() * 5; B.box(x, -1, 84, x + 5 + R() * 4, h, 90, pick(['brickPale', 'plaster', 'plasterOchre']), { col: false, ao: null }); }

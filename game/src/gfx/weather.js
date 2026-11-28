@@ -41,6 +41,11 @@ export class Weather {
     const s = this.L.sun;
     if (s.castShadow) { this.shExt = this.Q.shExt ? Math.max(26, this.Q.shExt * 0.8) : 38; const c = s.shadow.camera; c.left = -this.shExt; c.right = this.shExt; c.top = this.shExt; c.bottom = -this.shExt; c.near = 1; c.far = 320; c.updateProjectionMatrix(); }
   }
+  // مستطيل النهر (أكبر ماي) حتى المطر وفقاعاته توصل لسطح الماي مو لمستوى الأرض
+  riverRect() {
+    let best = null, A = 0; for (const o of this.world.waters || []) { const a = (o.x1 - o.x0) * (o.z1 - o.z0); if (a > A) { A = a; best = o; } }
+    this.riverY = best ? best.y + 0.02 : -99; return best ? new THREE.Vector4(best.x0, Math.max(best.z0, 33.6), best.x1, best.z1) : new THREE.Vector4(0, 0, 0, 0);
+  }
   // خريطة ارتفاع الأسقف (من صناديق التصادم) لحجب المطر داخل السوق المسقوف والأروقة والبيوت
   buildRoofMap() {
     const r = this.info.mapRect || [-60, -50, 60, 40], res = 0.5;
@@ -65,10 +70,10 @@ export class Weather {
     const a = new Float32Array(n * 4); for (let i = 0; i < a.length; i++) a[i] = Math.random();
     g.setAttribute('aRnd', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = n;
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
-    this.rainU = { t: { value: 0 }, cam: { value: new THREE.Vector3() }, rgt: { value: new THREE.Vector3(1, 0, 0) }, box: { value: new THREE.Vector3(34, 20, 34) }, speed: { value: 15 }, wind: { value: new THREE.Vector2(1.6, 0.6) }, alpha: { value: 0 }, roof: { value: this.roof.tex }, rect: { value: this.roof.rect }, col: { value: C(0xaebccc) } };
+    this.rainU = { wRect: { value: this.riverRect() }, wY: { value: this.riverY }, t: { value: 0 }, cam: { value: new THREE.Vector3() }, rgt: { value: new THREE.Vector3(1, 0, 0) }, box: { value: new THREE.Vector3(34, 20, 34) }, speed: { value: 15 }, wind: { value: new THREE.Vector2(1.6, 0.6) }, alpha: { value: 0 }, roof: { value: this.roof.tex }, rect: { value: this.roof.rect }, col: { value: C(0xaebccc) } };
     const m = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, fog: false, uniforms: this.rainU,
-      vertexShader: `attribute vec4 aRnd; uniform float t, speed; uniform vec3 cam, box, rgt; uniform vec2 wind; uniform sampler2D roof; uniform vec4 rect; varying float vA; varying vec2 vU;
+      vertexShader: `attribute vec4 aRnd; uniform float t, speed, wY; uniform vec3 cam, box, rgt; uniform vec2 wind; uniform sampler2D roof; uniform vec4 rect, wRect; varying float vA; varying vec2 vU;
         void main(){
           float sp = speed * (0.8 + aRnd.w * 0.4), fall = t * sp;
           vec3 o = cam - box * 0.5;
@@ -79,6 +84,7 @@ export class Weather {
           p.z = o.z + mod(aRnd.z * box.z - o.z + wind.y * dropT, box.z);
           vec2 uv = (p.xz - rect.xy) / rect.zw;
           float rh = (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) ? texture2D(roof, uv).r * 32.0 : 0.0;
+          if (p.x > wRect.x && p.x < wRect.z && p.z > wRect.y && p.z < wRect.w && rh < 0.05) rh = wY; // فوگ النهر: المطر يوصل لسطح الماي
           vec3 dir = normalize(vec3(wind.x, sp, wind.y));
           vec3 toC = p - cam; float dist = length(toC);
           float len = 0.42 + aRnd.w * 0.25;
@@ -101,16 +107,17 @@ export class Weather {
     const a = new Float32Array(n * 4); for (let i = 0; i < a.length; i++) a[i] = Math.random();
     g.setAttribute('aRnd', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = n;
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
-    this.splU = { t: { value: 0 }, cam: { value: new THREE.Vector3() }, alpha: { value: 0 }, roof: { value: this.roof.tex }, rect: { value: this.roof.rect }, col: { value: C(0xc8d4e0) } };
+    this.splU = { wRect: { value: this.riverRect() }, wY: { value: this.riverY }, t: { value: 0 }, cam: { value: new THREE.Vector3() }, alpha: { value: 0 }, roof: { value: this.roof.tex }, rect: { value: this.roof.rect }, col: { value: C(0xc8d4e0) } };
     const m = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, fog: false, uniforms: this.splU,
-      vertexShader: `attribute vec4 aRnd; uniform float t; uniform vec3 cam; uniform sampler2D roof; uniform vec4 rect; varying vec2 vU; varying float vP;
+      vertexShader: `attribute vec4 aRnd; uniform float t, wY; uniform vec3 cam; uniform sampler2D roof; uniform vec4 rect, wRect; varying vec2 vU; varying float vP;
         float hh(float n){ return fract(sin(n) * 43758.5453); }
         void main(){
           float rate = 1.6 + aRnd.w * 1.4, cyc = t * rate + aRnd.x * 10.0, k = floor(cyc); vP = fract(cyc);
           vec2 xz = cam.xz + (vec2(hh(k * 12.9 + aRnd.y * 91.0), hh(k * 7.7 + aRnd.z * 53.0)) - 0.5) * 26.0;
           vec2 uv = (xz - rect.xy) / rect.zw;
           float y = (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) ? texture2D(roof, uv).r * 32.0 : 0.0;
+          if (xz.x > wRect.x && xz.x < wRect.z && xz.y > wRect.y && xz.y < wRect.w && y < 0.05) y = wY;
           float s = 0.05 + vP * 0.22;
           vU = position.xz * 2.0;
           gl_Position = projectionMatrix * viewMatrix * vec4(xz.x + position.x * s, y + 0.025, xz.y + position.z * s, 1.0);

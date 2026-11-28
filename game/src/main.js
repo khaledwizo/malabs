@@ -10,6 +10,7 @@ import { buildSouq } from './world/maps/souq.js';
 import { Zones } from './world/zones.js';
 import { buildPois } from './game/pois.js';
 import { Reflections } from './gfx/reflect.js';
+import { RiverLife } from './game/riverlife.js';
 import { stepMove } from './sim/move.js';
 import { CharModel } from './game/chars.js';
 import { Assets } from './core/assets.js';
@@ -50,6 +51,7 @@ const sky = makeSky(info, info.sun.dir); scene.add(sky);
 scene.fog = new THREE.FogExp2(info.sky.fog, info.sky.fogDensity);
 
 // الدقة: نسبة من دقة الجهاز أو ارتفاع ثابت
+let uwSave = null, riverC; const river = () => { if (riverC === undefined) { riverC = null; let A = 0; for (const o of game.world.waters || []) { const a = (o.x1 - o.x0) * (o.z1 - o.z0); if (a > A) { A = a; riverC = o; } } } return riverC; };
 let zoneT = 0, resText = '', dynK = 1, dynT = 0, dynGood = 0;
 function applyRes() {
   const dpr = devicePixelRatio || 1, r = String(Settings.res);
@@ -78,6 +80,8 @@ Central.onMove = b => game.moveToServer(b); // دخل لاعب ثاني لمعر
 const fxOpt = () => Settings.fx ? { ao: Settings.fxAO !== false, ssr: Settings.fxSSR !== false, rays: Settings.fxRays !== false, grade: Settings.fxGrade !== false } : null;
 const mkPost = () => { game.post = new Post(renderer, Q, fxOpt()); game.post.sunDir = weather.sunDir; game.post.resize(); };
 mkPost();
+// حياة النهر (القسم 3)
+let riverLife = null;
 // الانعكاسات (القسم 2): مراية دجلة + مسبار بيئة محلي
 const refl = new Reflections(renderer, scene, Q, meshes, weather);
 { const ue = weather.updateEnv.bind(weather); weather.updateEnv = () => { ue(); refl.invalidate(); }; }
@@ -88,6 +92,13 @@ game.onAnim = (dt, t) => {
   sky.material.uniforms.t.value = t; meshes.userData.waterMat.uniforms.t.value = t; sky.position.copy(camera.position);
   weather.update(dt, t); L.follow && L.follow(camera, weather.sunDir); // ظل حادّ حول اللاعب
   meshes.userData.stream(camera.position.x, camera.position.z, dt, game.viewMul || 1); // تحميل المناطق حسب المسافة
+  if (!riverLife && game.world) riverLife = new RiverLife(scene, river(), Q); if (riverLife) riverLife.update(dt, camera, game.mp);
+  // تحت الماي (القسم 3): ضباب أزرق مخضرّ وطبقة لون، وإذا بدا الغرق شاشة حمراء تنبض (مثل GTA 5)
+  { const rv = river(), c = camera.position, uw = !!rv && c.x > rv.x0 && c.x < rv.x1 && c.z > rv.z0 && c.z < rv.z1 && c.y < rv.y - 0.03 && game.sim;
+    if (uw && !uwSave) { uwSave = [scene.fog.color.getHex(), scene.fog.density]; document.body.classList.add('uw'); }
+    if (uw) { scene.fog.color.setHex(0x0e3c42); scene.fog.density = 0.085; }
+    else if (uwSave) { scene.fog.color.setHex(uwSave[0]); scene.fog.density = uwSave[1]; uwSave = null; document.body.classList.remove('uw'); }
+    const me = game.mp, dr = !!(me && me.alive && me.under && (me.air ?? 20) <= 0); document.body.classList.toggle('drown', dr); }
   if ((zoneT -= dt) <= 0) { zoneT = 1; Zones.update(camera.position.x, camera.position.z); }
   // الدقة المتكيّفة: إذا نزلت الفريمات عن هدف المستوى تنخفض الدقة خطوة خطوة (لحد 60% من دقة المستوى)، وترجع لمّا يخف الحمل
   if (Settings.dynRes !== false && String(Settings.res) === 'auto' && game.sim && !game.paused && (dynT += dt) > 2) {

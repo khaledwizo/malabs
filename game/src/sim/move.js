@@ -54,8 +54,12 @@ export function stepMove(p, cmd, dt, world, speedMul = 1) {
     let wx = -sy0 * cmd.mz + cy0 * cmd.mx, wz = -cy0 * cmd.mz - sy0 * cmd.mx; const wl = Math.hypot(wx, wz); if (wl > 1) { wx /= wl; wz /= wl; }
     const sp = (cmd.walk ? PH.swim * 0.6 : PH.swim) * (p.swimMul || 1) * Math.min(1, speedMul + 0.3), v = p.vel, a = Math.min(1, dt * 3);
     v[0] += (wx * sp - v[0]) * a; v[2] += (wz * sp - v[2]) * a;
-    const floatY = wy - PH.floatDepth, wantY = cmd.crouch ? -PH.dive : (floatY - p.pos[1]) * 3;
-    v[1] += (Math.max(-PH.dive, Math.min(1.2, wantY)) - v[1]) * Math.min(1, dt * 4);
+    // القفز يصعد والانحناء ينزل؛ تحت الماي تسبح باتجاه نظرك (مثل GTA)، وإذا تركت كل شي تطفو ببطء للسطح
+    const floatY = wy - PH.floatDepth, deep = p.pos[1] < floatY - 0.4;
+    let wantY = cmd.jump ? 1.5 : cmd.crouch ? -PH.dive : deep ? 0.3 : (floatY - p.pos[1]) * 3;
+    if (deep && cmd.mz > 0.2 && !cmd.jump && !cmd.crouch) wantY += Math.sin(cmd.pitch || 0) * sp * cmd.mz;
+    if (p.pos[1] > floatY - 0.05 && wantY > 0) wantY = Math.min(wantY, (floatY - p.pos[1]) * 3);
+    v[1] += (Math.max(-PH.dive * 1.3, Math.min(1.6, wantY)) - v[1]) * Math.min(1, dt * 4);
     p.crouch = Math.max(0, p.crouch - dt * 6);
     const res = world.move(p.pos, v, dt, PH.r, PH.hStand, 0.1, false);
     p.onGround = false; p.landed = 0; p.height = PH.hStand; p.airDucked = false; p.fallTop = p.pos[1];

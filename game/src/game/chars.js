@@ -212,19 +212,35 @@ export class CharModel {
     const air = !st.onGround && !swim && climbK < 0, falling = air && vy < -7;
     // مشي بلا انزلاق: طول الخطوة من زاوية الفخذ، وسرعة الدورة = السرعة ÷ طول الدورة (القدم تثبت بالأرض)
     const amp = 0.26 + 0.36 * k, cycle = 4 * 0.84 * Math.sin(amp) * (1 - c * 0.35);
-    if (swim) this.phase += dt * (speed > 0.4 ? 7 : 2.2); else if (climbK < 0) this.phase += dt * (2 * Math.PI * speed / Math.max(0.5, cycle)) * back;
+    if (swim) this.phase += dt * (speed > 0.4 ? (st.under ? 3.2 : 4.4) + speed * 0.6 : 1.6); else if (climbK < 0) this.phase += dt * (2 * Math.PI * speed / Math.max(0.5, cycle)) * back;
     const ph = this.phase;
     this.body(st);
     if (swim) {
-      // سباحة: الجسم ممدود وكرول بالإيدين ورفس بالرجلين، وإذا واگف يطفو عمودي ويحرّك إيديه
-      const go = Math.min(1, speed / 1.6); this.swimK = (this.swimK || 0) + (go - (this.swimK || 0)) * Math.min(1, dt * 3); const G = this.swimK;
-      this.hips.rotation.x = -1.32 * G; this.hips.position.y = 0.96 + 0.32 * G + Math.sin(this.t * 1.6) * 0.02; this.hips.position.z = 0.4 * G;
-      for (let i = 0; i < 2; i++) { const L = this.legs[i], q = ph * (G > 0.5 ? 1.6 : 1) + (i ? Math.PI : 0); L.thigh.rotation.x = Math.sin(q) * (0.25 * G + 0.35 * (1 - G)) + 0.1 * (1 - G); L.shin.rotation.x = -0.25 - Math.max(0, Math.sin(q + 1)) * 0.5 * (1 - G) - 0.15 * G; L.foot.rotation.x = 0.5 * G; }
-      this.torso.rotation.set(0.25 * G, Math.sin(ph) * 0.12 * G, 0); this.head.rotation.set(G * 0.95 - 0.1, 0, 0);
+      // سباحة واقعية: على السطح «كرول» (إيد تسحب تحت الماي والثانية ترجع فوگ الظهر، ورفس سريع، والراس يلتفت للنَّفَس)،
+      // تحت الماي «صدر» (الإيدين تنفتح وتلم والرجلين ضفدع)، وإذا واگف يطفو عمودي ويحرّك إيديه ورجليه بهدوء
+      const go = Math.min(1, speed / 1.4); this.swimK = (this.swimK || 0) + (go - (this.swimK || 0)) * Math.min(1, dt * 3); const G = this.swimK, U = st.under ? 1 : 0;
+      this.uwK = (this.uwK || 0) + (U - (this.uwK || 0)) * Math.min(1, dt * 3); const W = this.uwK;
       if (this.gun) this.gun.group.visible = false;
-      for (let i = 0; i < 2; i++) { const A = this.arms[i], s = A.side, q = ph + (i ? Math.PI : 0);
-        const crawl = V(s * 0.18, 0.32 + Math.sin(q) * 0.5, -0.25 - Math.cos(q) * 0.38), tread = V(s * (0.36 + Math.sin(this.t * 3 + i) * 0.08), 0.12, -0.18 + Math.cos(this.t * 3 + i) * 0.12);
-        solveArm(A.upper, A.fore, A.sh.position, tread.lerp(crawl, G), V(s * 0.8, -0.6, 0.4), 0.29, 0.29); }
+      for (const T of this.tails) T.g.rotation.set(T.kind === 'back' ? -0.15 * G : 0.15 * G, 0, 0); // أذيال المعطف تمشي ويّا الجسم بالماي
+      this.hips.rotation.x = -1.38 * G + (st.vyRel || 0); this.hips.position.y = 0.96 + 0.34 * G + Math.sin(this.t * 1.6) * 0.02 * (1 - G); this.hips.position.z = 0.42 * G;
+      this.torso.rotation.set(0.18 * G, 0, Math.sin(ph) * 0.18 * G * (1 - W)); // دوران الجسم مع الضربة
+      const breathe = Math.sin(ph) > 0.7 && Math.floor(ph / (2 * Math.PI)) % 2 === 0 ? 1 : 0; this.brK = (this.brK || 0) + (breathe - (this.brK || 0)) * Math.min(1, dt * 6);
+      this.head.rotation.set(G * (0.85 - 0.4 * W) - 0.1, this.brK * 0.9 * G * (1 - W), 0);
+      for (let i = 0; i < 2; i++) {
+        const L = this.legs[i], q = ph * 2 + (i ? Math.PI : 0), fr = (ph % (2 * Math.PI)) / (2 * Math.PI), kick = Math.max(0, Math.sin(ph));
+        const flutter = [Math.sin(q) * 0.2, -0.18 - Math.max(0, Math.sin(q + 1)) * 0.3], frog = [0.15 + kick * 0.9, -0.2 - kick * 1.5], tread = [Math.sin(this.t * 2.4 + i * 2) * 0.35 + 0.25, -0.5 - Math.max(0, Math.sin(this.t * 2.4 + i * 2 + 1)) * 0.6];
+        const sw = [flutter[0] + (frog[0] - flutter[0]) * W, flutter[1] + (frog[1] - flutter[1]) * W];
+        L.thigh.rotation.set(tread[0] + (sw[0] - tread[0]) * G, 0, i ? -0.12 * W * kick : 0.12 * W * kick); L.shin.rotation.x = tread[1] + (sw[1] - tread[1]) * G; L.foot.rotation.x = 0.6 * G;
+      }
+      for (let i = 0; i < 2; i++) {
+        const A = this.arms[i], s = A.side, q = ph + (i ? Math.PI : 0), sq = Math.sin(q), cq = Math.cos(q);
+        // كرول: مسار بيضاوي — دخول قدّام الراس ← سحب تحت الجسم ← خروج عند الورك ← رجوع فوگ الظهر
+        const crawl = V(s * (0.17 + 0.12 * Math.max(0, -sq)), 0.3 + 0.48 * cq, -0.08 - 0.3 * sq);
+        const bk = Math.sin(ph), breast = V(s * (0.14 + 0.32 * Math.max(0, bk)), 0.62 - 0.3 * Math.max(0, bk) - 0.2 * Math.max(0, -bk), -0.22);
+        const tread = V(s * (0.34 + Math.sin(this.t * 2.6 + i) * 0.1), 0.05, -0.2 + Math.cos(this.t * 2.6 + i) * 0.12);
+        const tgt = tread.lerp(crawl.lerp(breast, W), G);
+        solveArm(A.upper, A.fore, A.sh.position, tgt, V(s * 0.9, -0.3, 0.6 - 0.9 * W), 0.29, 0.29);
+      }
       return;
     }
     if (this.gun) this.gun.group.visible = climbK < 0;
@@ -239,17 +255,17 @@ export class CharModel {
     // الساقان
     for (let i = 0; i < 2; i++) {
       const L = this.legs[i], p = ph + (i ? Math.PI : 0);
-      let th = Math.sin(p) * amp * Math.min(1, k * 3), sh = -Math.max(0, Math.sin(p + 1.4)) * (0.55 + 0.5 * k) * Math.min(1, k * 3) - 0.06 * k;
+      let th = Math.sin(p) * amp * Math.min(1, k * 3) + Math.max(0, Math.sin(p)) * 0.25 * k * k, sh = -Math.max(0, Math.sin(p + 1.4)) * (0.55 + 0.95 * k * k) * Math.min(1, k * 3) - 0.06 * k;
       th += c * 1.25; sh -= c * 2.0;
       if (falling) { const f = this.t * 9 + i * 2; th = 0.35 + Math.sin(f) * 0.5; sh = -0.9 + Math.cos(f) * 0.35; }
       else if (air) { th = 0.55 + c * 0.6 - (i ? 0.25 : 0); sh = -0.95 + (i ? 0.3 : 0); }
       L.thigh.rotation.x = th; L.shin.rotation.x = sh; L.foot.rotation.x = -(th + sh) * 0.6;
     }
-    this.hips.position.y = 0.96 - c * 0.4 + (air ? 0 : Math.abs(Math.cos(ph)) * 0.035 * k - 0.01 * k);
+    this.hips.position.y = 0.96 - c * 0.4 + (air ? 0 : Math.abs(Math.cos(ph)) * (0.03 + 0.04 * k) * k - 0.03 * k);
     this.hips.rotation.y = -Math.sin(ph) * 0.07 * k; this.hips.rotation.z = Math.cos(ph) * 0.03 * k;
     // الجذع يتبع زاوية التصويب + تنفّس + ميل جانبي + ارتداد عند الإصابة
     const pitch = st.pitch || 0, lean = st.lean || 0, hurt = st.hurt ?? 9, fl = hurt < 0.3 ? (0.3 - hurt) / 0.3 : 0;
-    this.torso.rotation.x = pitch * 0.55 + c * 0.25 + k * 0.14 - fl * 0.28;
+    this.torso.rotation.x = pitch * 0.55 + c * 0.25 + k * k * 0.22 - fl * 0.28;
     this.torso.rotation.z = -lean * 0.32;
     this.hips.position.x = lean * 0.06;
     this.head.rotation.x = pitch * 0.45 - c * 0.15 + fl * 0.15;
@@ -279,14 +295,16 @@ export class CharModel {
       if (pistol) fore = grip.clone().add(V(-0.03, -0.01, 0.01));
       if (knife || nade) fore = V(-0.2, 0.18, -0.12);
     } else {
-      // إيدين فاضية: تتمرجح عكس الرجلين (أوسع بالركض)، وبالسقوط تتلوّح
-      const sw = Math.sin(ph) * (0.12 + 0.2 * k) * Math.min(1, k * 3), lift = 0.04 + 0.12 * k;
-      grip = V(0.22, 0.05 + Math.max(0, -Math.sin(ph)) * lift, -0.04 - sw); fore = V(-0.22, 0.05 + Math.max(0, Math.sin(ph)) * lift, -0.04 + sw);
+      // إيدين فاضية: نازلة طبيعي جنب الجسم، تتمرجح بالمشي، وبالركض تنثني 90° وتضخ قدّام وورا
+      const sw = Math.sin(ph) * Math.min(1, k * 3), runK = Math.max(0, Math.min(1, (k - 0.55) / 0.3));
+      const hang = (s, w) => V(s * 0.25, -0.08 + Math.abs(w) * 0.05, -0.02 - w * 0.2), pump = (s, w) => V(s * 0.2, 0.1 + Math.max(0, w) * 0.16, -0.12 - w * 0.3);
+      grip = hang(1, -sw).lerp(pump(1, -sw), runK); fore = hang(-1, sw).lerp(pump(-1, sw), runK);
       if (falling) { grip = V(0.42, 0.55 + Math.sin(this.t * 11) * 0.15, -0.1); fore = V(-0.42, 0.55 + Math.cos(this.t * 11) * 0.15, -0.1); }
     }
     const R = this.arms[1], L = this.arms[0];
-    solveArm(R.upper, R.fore, R.sh.position, grip, V(0.6, -1, 0.3), 0.29, 0.29);
-    solveArm(L.upper, L.fore, L.sh.position, fore, V(-0.7, -1, 0.1), 0.29, 0.29);
+    // بدون سلاح: الكوع يأشّر لورا (طبيعي)، ويّا السلاح: لبرّا وتحت
+    solveArm(R.upper, R.fore, R.sh.position, grip, g ? V(0.6, -1, 0.3) : V(0.15, -0.4, 1), 0.29, 0.29);
+    solveArm(L.upper, L.fore, L.sh.position, fore, g ? V(-0.7, -1, 0.1) : V(-0.15, -0.4, 1), 0.29, 0.29);
   }
   // شكل الجسم (القسم 3): الدهون تعرّض البطن والجذع، والعضلات تعرّض الصدر والذراعين
   body(st) {

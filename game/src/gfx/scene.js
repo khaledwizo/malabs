@@ -52,7 +52,7 @@ export function makeSky(info, sunDir) {
 // ماء متموّج بسيط (يعكس لون السماء ويتحرك)
 function waterMaterial(info) {
   return new THREE.ShaderMaterial({
-    transparent: true, fog: true,
+    transparent: true, fog: true, side: THREE.DoubleSide, // يبين من تحت الماي هم
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { mirror: { value: null }, mirrorM: { value: new THREE.Matrix4() }, useMirror: { value: 0 }, mirrorH: { value: -999 }, t: { value: 0 }, sky: { value: new THREE.Color(info.sky.mid) }, top: { value: new THREE.Color(info.sky.top) }, deep: { value: new THREE.Color(0x16302e) }, sun: { value: new THREE.Vector3(...info.sun.dir).normalize() }, glint: { value: 1 }, rain: { value: 0 }, flash: { value: 0 } }]),
     vertexShader: `varying vec3 vW; varying vec3 vN; varying vec4 vM; uniform float t; uniform mat4 mirrorM;
       #include <fog_pars_vertex>

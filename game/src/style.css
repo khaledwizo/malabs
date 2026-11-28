@@ -638,3 +638,13 @@ body.lobby #bodyBars{display:flex}
 #bodyBars em{display:block;width:62px;height:5px;border-radius:3px;background:rgba(0,0,0,.45);overflow:hidden}
 #bodyBars u{display:block;height:100%;background:#7fd07a;transition:width .3s}#bodyBars #bbStam{background:#ffd76a}#bodyBars #bbAirU{background:#7ac4ff}#bodyBars u.low{background:#e0533d}
 #bodyBars #bbAir{display:none}
+/* تحت الماي والغرق */
+#uwFx,#drownFx{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .35s}
+#uwFx{background:radial-gradient(ellipse at 50% 20%,rgba(60,150,160,.18),rgba(6,40,48,.55));mix-blend-mode:normal}
+body.uw #uwFx{opacity:1}
+#drownFx{background:radial-gradient(ellipse at center,rgba(150,0,0,.15) 30%,rgba(170,0,0,.75));}
+body.drown #drownFx{animation:drownP 1s ease-in-out infinite}
+@keyframes drownP{0%,100%{opacity:.45}50%{opacity:1}}
+/* أشرطة الجسم تحت الخريطة الصغيرة (يمين) حتى ما تتداخل ويّا لوحة المهام */
+#bodyBars{top:calc(var(--sat) + 10px + 128px * var(--hs,1));left:auto;right:calc(var(--sar,0px) + 14px);align-items:flex-end}
+#bodyBars span{flex-direction:row-reverse}#bodyBars em{width:70px;height:6px}

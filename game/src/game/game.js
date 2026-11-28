@@ -5,7 +5,7 @@ import { Input } from '../core/input.js';
 import { Audio } from '../core/audio.js';
 import { Sim, TEAMS, teamName, dirFrom, LEAN } from '../sim/sim.js';
 import { WEAPONS, SCOPES, MODES, defaultLoadout } from '../sim/weapons.js';
-import { eyeHeight, PH } from '../sim/move.js';
+import { eyeHeight, PH, waterAt } from '../sim/move.js';
 import { CharModel } from './chars.js';
 import { ViewModel } from './viewmodel.js';
 import { buildGun } from './gunmodels.js';
@@ -597,7 +597,7 @@ export class Game {
         // التسلّق: تقدّم الحركة (محلّي أو تقديري للاعبين الثانيين)
         let ck = null; if (p.climb) ck = Math.min(1, p.climb.t / p.climb.dur); else if (p.climbNet) { m.cT = (m.cT || 0) + dt; ck = Math.min(1, m.cT / 0.8); if (ck >= 1) p.climbNet = false; } else m.cT = 0;
         const bd = p.id === this.me && this.lobby && this.body ? this.body.S : null;
-        m.update({ swim: !!p.swim, climb: ck, vy: p.vel[1], landT: p.landT || 0, fat: bd ? bd.fat : 0, muscle: bd ? bd.muscle : 0, yaw: p.yaw, pitch: p.pitch, speed: sp, vx: p.vel[0], vz: p.vel[2], crouch: p.crouch, lean: p.lean || 0, hurt: sim.t - (p.lastHurt ?? -9), stab: p.id === this.me && this.quests ? this.quests.stab || 0 : 0, onGround: p.onGround, alive: p.alive, ads: p.adsT || 0, prot: p.spawnProt > 0, reloading: p.reloadT > 0, fireT: Math.max(0, 1 - (sim.t - (p.nextFire - 60 / (wdd ? wdd.rpm || 600 : 600))) * 12) * (p.shots > 0 ? 1 : 0) }, dt);
+        m.update({ under: !!p.under, swim: !!p.swim, climb: ck, vy: p.vel[1], landT: p.landT || 0, fat: bd ? bd.fat : 0, muscle: bd ? bd.muscle : 0, yaw: p.yaw, pitch: p.pitch, speed: sp, vx: p.vel[0], vz: p.vel[2], crouch: p.crouch, lean: p.lean || 0, hurt: sim.t - (p.lastHurt ?? -9), stab: p.id === this.me && this.quests ? this.quests.stab || 0 : 0, onGround: p.onGround, alive: p.alive, ads: p.adsT || 0, prot: p.spawnProt > 0, reloading: p.reloadT > 0, fireT: Math.max(0, 1 - (sim.t - (p.nextFire - 60 / (wdd ? wdd.rpm || 600 : 600))) * 12) * (p.shots > 0 ? 1 : 0) }, dt);
         // خطوات الآخرين: الركض مسموع والانحناء صامت
         if (p.alive && p.onGround && sp > 2.9 && p.crouch < 0.5) { const a = (this.stepAcc.get(p.id) || 0) + sp * dt; if (a > 2.1) { Audio.step(p.pos, sp > 4.6, this.surfaceAt(p.pos)); this.stepAcc.set(p.id, 0); } else this.stepAcc.set(p.id, a); }
       }
@@ -634,6 +634,8 @@ export class Game {
         const seg = (ax, ay, az, bx, by, bz) => { const dx = bx - ax, dy = by - ay, dz = bz - az, d = Math.hypot(dx, dy, dz); if (d < 1e-4) return 1; const h = this.world.ray(ax, ay, az, dx / d, dy / d, dz / d, d + 0.25, F.NOBULLET, {}); return h ? Math.max(0, (h.t - 0.25) / d) : 1; };
         const s1 = seg(ex, ey, ez, px, py, pz), qx = ex + (px - ex) * s1, qy = ey + (py - ey) * s1, qz = ez + (pz - ez) * s1;
         const s2 = seg(qx, qy, qz, tx, ty, tz); tx = qx + (tx - qx) * s2; ty = qy + (ty - qy) * s2; tz = qz + (tz - qz) * s2;
+        // الغطس: الكاميرا تنزل ويّاك تحت الماي (مثل GTA)، وعلى السطح تبقى فوگه
+        { const wy = waterAt(this.world, tx, tz); if (wy !== null) { if (me.under) ty = Math.min(ty, wy - 0.22); else if (me.swim) ty = Math.max(ty, wy + 0.25); } }
         cam.position.set(tx, ty, tz);
         // التصويب نحو ما تحت المؤشر: الطلقة من رأس اللاعب باتجاه النقطة اللي تشوفها الكاميرا
         if (k > 0.05) {
