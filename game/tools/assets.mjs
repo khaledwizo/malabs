@@ -27,18 +27,30 @@ for (const a of M.assets) {
     let lic = a.license || '';
     if (a.licenseUrl) { const t = await (await fetch(a.licenseUrl)).text(); const m = t.match(/"(?:spdx|license)"\s*:\s*"([^"]+)"/); if (m) lic = m[1]; }
     if (!OK_LIC.test(lic)) { console.log(tag, 'SKIP: license not CC0 →', lic); continue; }
-    const ext = a.kind === 'glb' ? 'glb' : a.kind === 'ogg' ? 'ogg' : path.extname(a.url).slice(1) || 'bin';
-    const raw = path.join(cache, 'raw', a.id + '.' + ext); console.log(tag, await get(a.url, raw), (fs.statSync(raw).size / 1e6).toFixed(2) + ' MB');
-    const key = crypto.createHash('sha1').update(JSON.stringify(a) + fs.statSync(raw).size).digest('hex').slice(0, 10);
-    const sub = a.kind === 'glb' ? 'models' : a.kind === 'ogg' ? 'sounds' : 'textures';
-    const outExt = a.kind === 'glb' ? 'glb' : a.kind === 'ogg' ? 'ogg' : 'ktx2';
+    let raw;
+    if (a.kind === 'polyhaven') {
+      // Poly Haven (كلها CC0): ملف gltf بدقّة 1k + ملحقاته (bin وتكستشرات) بمساراتها النسبية
+      const dir = path.join(cache, 'raw', a.id); fs.mkdirSync(dir, { recursive: true });
+      const metaF = path.join(dir, 'files.json'); if (!fs.existsSync(metaF)) { const r = await fetch('https://api.polyhaven.com/files/' + a.ph, { headers: { 'User-Agent': 'rafidain-game-ci' } }); if (!r.ok) throw new Error('polyhaven api ' + r.status); fs.writeFileSync(metaF, await r.text()); }
+      const F = JSON.parse(fs.readFileSync(metaF, 'utf8')), G = F.gltf && (F.gltf['1k'] || F.gltf['2k']); if (!G || !G.gltf) throw new Error('no gltf 1k');
+      raw = path.join(dir, path.basename(G.gltf.url)); await get(G.gltf.url, raw);
+      for (const [rel, inc] of Object.entries(G.gltf.include || {})) { const dst = path.join(dir, rel); fs.mkdirSync(path.dirname(dst), { recursive: true }); await get(inc.url, dst); }
+      console.log(tag, 'polyhaven', a.ph, Object.keys(G.gltf.include || {}).length, 'files');
+    } else {
+      const ext = a.kind === 'glb' ? 'glb' : a.kind === 'ogg' ? 'ogg' : path.extname(a.url).slice(1) || 'bin';
+      raw = path.join(cache, 'raw', a.id + '.' + ext); console.log(tag, await get(a.url, raw), (fs.statSync(raw).size / 1e6).toFixed(2) + ' MB');
+    }
+    const isModel = a.kind === 'glb' || a.kind === 'polyhaven';
+    const key = crypto.createHash('sha1').update(JSON.stringify(a) + fs.statSync(raw).size + 'v2').digest('hex').slice(0, 10);
+    const sub = isModel ? 'models' : a.kind === 'ogg' ? 'sounds' : 'textures';
+    const outExt = isModel ? 'glb' : a.kind === 'ogg' ? 'ogg' : 'ktx2';
     const done = path.join(cache, 'out', `${a.id}.${key}.${outExt}`), dst = path.join(out, sub, `${a.id}.${outExt}`);
     fs.mkdirSync(path.dirname(dst), { recursive: true });
     if (!fs.existsSync(done)) {
-      if (a.kind === 'glb') {
+      if (isModel) {
         const T = ['--yes', '@gltf-transform/cli@4', 'optimize', raw, done, '--compress', 'meshopt', '--texture-size', String(a.texSize || 1024)];
         try { if (!has('toktx')) throw new Error('no toktx'); sh('npx', [...T, '--texture-compress', 'ktx2']); console.log(tag, 'meshopt + ktx2'); }
-        catch (e) { console.log(tag, 'ktx2 failed (' + e.message.split('\n')[0] + ') → webp'); try { sh('npx', [...T, '--texture-compress', 'webp']); } catch (e2) { console.log(tag, 'optimize failed → raw copy'); fs.copyFileSync(raw, done); } }
+        catch (e) { console.log(tag, 'ktx2 failed (' + e.message.split('\n')[0] + ') → webp'); try { sh('npx', [...T, '--texture-compress', 'webp']); } catch (e2) { if (a.kind === 'polyhaven') { console.log(tag, 'optimize failed → plain glb'); sh('npx', ['--yes', '@gltf-transform/cli@4', 'copy', raw, done]); } else { console.log(tag, 'optimize failed → raw copy'); fs.copyFileSync(raw, done); } } }
       } else if (a.kind === 'ogg') sh('ffmpeg', ['-loglevel', 'error', '-y', '-i', raw, '-c:a', 'libopus', '-b:a', '64k', '-ac', '1', done]);
       else sh('toktx', ['--t2', '--encode', 'etc1s', '--genmipmap', done, raw]);
     } else console.log(tag, 'from cache');

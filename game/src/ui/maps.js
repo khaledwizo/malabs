@@ -29,6 +29,8 @@ export class MapView {
     // الماء
     const info = this.info || {};
     if (info.water) for (const r of info.water) { x.fillStyle = '#2f6f86'; x.fillRect(this.px(r[0]), this.pz(r[1]), (r[2] - r[0]) * k, (r[3] - r[1]) * k); x.fillStyle = 'rgba(255,255,255,0.07)'; for (let i = 0; i < 40; i++) x.fillRect(this.px(r[0]) + Math.random() * (r[2] - r[0]) * k, this.pz(r[1]) + Math.random() * (r[3] - r[1]) * k, 14, 1.5); }
+    // الطرق الخارجية (القسم 5): خطوط عريضة رمادية بخط وسط
+    if (info.roads) for (const R of info.roads) { x.lineCap = 'round'; x.lineJoin = 'round'; for (const [w, c] of [[17, '#4a4a4e'], [1.2, '#e8e0c8']]) { x.strokeStyle = c; x.lineWidth = w * k; x.beginPath(); R.forEach(([px, pz], i) => i ? x.lineTo(this.px(px), this.pz(pz)) : x.moveTo(this.px(px), this.pz(pz))); x.stroke(); } }
     // المباني من صناديق التصادم: الأعلى يُرسم أخيراً
     const idx = []; for (let i = 0; i < w.mat.length; i++) { const o = i * 6; const h = b[o + 4]; if (h < 0.35 || b[o + 4] - b[o + 1] > 40) continue; if ((b[o + 3] - b[o]) * (b[o + 5] - b[o + 2]) > 3000) continue; idx.push(i); }
     idx.sort((i, j) => b[i * 6 + 4] - b[j * 6 + 4]);

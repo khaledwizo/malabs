@@ -655,3 +655,36 @@ body.drown #drownFx{animation:drownP 1s ease-in-out infinite}
 #vehHud em{flex-basis:100%;text-align:center;font:700 11px var(--fb);color:#ffd76a;font-style:normal}
 body.driving #hFire,body.driving #hAds,body.driving #hReload{display:none!important}
 #vehHud{bottom:auto;top:calc(var(--sat) + 44px);width:auto;min-width:150px;padding:4px 12px}#vehHud b{font-size:24px}
+
+/* القسم 5: أزرار السياقة مثل ببجي — تختفي العصا وأزرار القتال */
+#drv{display:none;direction:ltr}body.driving #drv{display:block}
+body.driving #stick,body.driving #stickHint,body.driving #bJump,body.driving #bCrouch,body.driving #bNade,body.driving #bLeanL,body.driving #bLeanR,body.driving #bBand,body.driving #bSyr,body.driving #bFireL,body.driving #bZoomIn,body.driving #bZoomOut{display:none!important}
+#drv .tb{position:fixed}
+#drv .ar{width:calc(80px * var(--ts));height:calc(80px * var(--ts));bottom:calc(var(--sab,0px) + 26px)}
+#vL{left:calc(var(--sal,0px) + 26px)}#vR{left:calc(var(--sal,0px) + 26px + 96px * var(--ts))}
+#drv .pd{right:calc(var(--sar,0px) + 26px);width:calc(78px * var(--ts));height:calc(84px * var(--ts));border-radius:22px;grid-template-rows:1fr auto;padding:4px 0}
+#drv .pd small,#drv .nos small,#drv .ex small{font:800 calc(10px * var(--ts)) var(--fb);line-height:1}
+#vBrk{bottom:calc(var(--sab,0px) + 22px)}#vGas{bottom:calc(var(--sab,0px) + 22px + 96px * var(--ts));border-color:rgba(120,230,120,.6)}
+#vGas.on{background:radial-gradient(circle at 50% 35%,rgba(120,230,120,.55),rgba(20,70,20,.5))}#vBrk.on{background:radial-gradient(circle at 50% 35%,rgba(255,110,90,.55),rgba(90,20,10,.5))}
+#drv .nos{right:calc(var(--sar,0px) + 26px + 92px * var(--ts));bottom:calc(var(--sab,0px) + 64px * var(--ts));width:calc(66px * var(--ts));height:calc(66px * var(--ts));grid-template-rows:1fr auto;border-color:rgba(255,170,60,.7);color:#ffcf6a}
+#vBoost.on{background:radial-gradient(circle at 50% 35%,rgba(255,170,60,.7),rgba(110,50,0,.6))}
+#vHorn{right:calc(var(--sar,0px) + 26px + 170px * var(--ts));bottom:calc(var(--sab,0px) + 96px * var(--ts))}
+#vHand{right:calc(var(--sar,0px) + 26px + 168px * var(--ts));bottom:calc(var(--sab,0px) + 30px)}#vHand b{font:900 calc(20px * var(--ts)) ui-monospace,monospace}
+#vLook{left:calc(var(--sal,0px) + 26px + 134px * var(--ts));bottom:calc(var(--sab,0px) + 130px * var(--ts))}
+#vCam{left:calc(var(--sal,0px) + 26px + 70px * var(--ts));bottom:calc(var(--sab,0px) + 130px * var(--ts))}
+#drv .ex{left:calc(var(--sal,0px) + 26px);bottom:calc(var(--sab,0px) + 124px * var(--ts));width:calc(58px * var(--ts));height:calc(64px * var(--ts));border-radius:16px;grid-template-rows:1fr auto;padding:3px 0}
+#vehHud .vf{flex-basis:100%;display:flex;align-items:center;gap:5px}#vehHud .vf span{font-size:11px}#vehHud .vf .vh{flex:1}#vehHud .nos{color:#ffb04a!important}
+/* لوحة الخيارات (المطعم، المحطة، النقل، المعرض، الإيجار، السباق، سوق السمك) */
+#tripMenu{position:fixed;inset:0;display:none;place-items:center;z-index:40;background:rgba(4,6,10,.55)}#tripMenu.on{display:grid}
+#tripMenu .tm{width:min(460px,92vw);max-height:84vh;overflow:auto;background:linear-gradient(180deg,#1b2230,#10141c);border:1px solid rgba(255,216,137,.35);border-radius:16px;padding:14px;color:#fff;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#tripMenu h4{margin:0 0 4px;font:900 18px var(--fb);color:#ffd76a}#tripMenu p{margin:0 0 10px;font:600 12px var(--fb);color:#c8d0da}
+#tripMenu .tmb{display:flex;align-items:center;gap:10px;width:100%;margin:6px 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font:700 14px var(--fb);text-align:right}
+#tripMenu .tmb i{font-style:normal;font-size:20px}#tripMenu .tmb span{flex:1}#tripMenu .tmb small{color:#ffd76a;font:800 12px var(--fb)}#tripMenu .tmb:disabled{opacity:.4}
+#tripMenu .tmx{margin-top:8px;width:100%;padding:9px;border-radius:10px;border:0;background:#3a2a1a;color:#ffd76a;font:800 14px var(--fb)}
+/* الصيد */
+#fishUI{position:fixed;left:50%;bottom:calc(var(--sab,0px) + 120px);transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:8px;z-index:12;pointer-events:none}#fishUI.on{display:flex}
+#fishUI .fb{position:relative;width:240px;height:18px;border-radius:9px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.3);overflow:hidden}
+#fishUI .fz{position:absolute;top:0;bottom:0;background:rgba(90,220,120,.55)}#fishUI .fm{position:absolute;top:-2px;bottom:-2px;width:4px;background:#fff;box-shadow:0 0 6px #fff}
+#fishUI b{font:900 16px var(--fb);color:#fff;text-shadow:0 1px 3px #000}#fishUI .fdots{font:900 14px var(--fb);color:#ffd76a}
+#raceHud{position:fixed;top:calc(var(--sat,0px) + 84px);left:50%;transform:translateX(-50%);display:none;z-index:6;pointer-events:none;background:rgba(8,10,14,.6);border:1px solid rgba(255,216,137,.4);border-radius:12px;padding:4px 14px;font:800 14px var(--fb);color:#ffd76a;text-align:center}#raceHud.on{display:block}#raceHud b{font:900 22px ui-monospace,monospace;color:#fff;display:block}
+#fadeFx{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50;transition:opacity .6s;display:grid;place-items:center;color:#ffd76a;font:800 18px var(--fb)}#fadeFx.on{opacity:1}

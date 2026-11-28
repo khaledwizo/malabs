@@ -7,7 +7,8 @@ export function buildEastRoad(B, C) {
   const X0 = 92, X1 = 250;
   // ===== الأرض والحدود =====
   B.col(92, -1, -50, 270, 0, 33.6, MAT.stone);
-  B.col(250, 0, -50, 270, 40, 40, MAT.stone, F.NOBULLET); B.col(92, 0, -50, 270, 40, -40, MAT.stone, F.NOBULLET);
+  // الحد الشرقي انفتح على الطريق السريع (القسم 5 — highway.js)
+  B.col(92, 0, -50, 270, 40, -40, MAT.stone, F.NOBULLET);
   // سور المدينة القديم بين السوق والحي الجديد، وبيه فتحة عند الشريعة
   B.box(92, 0, -40, 93.2, 6, 12, 'brickPale'); for (let z = -38; z < 12; z += 4) B.box(91.8, 6, z, 93.4, 6.7, z + 2, 'brickPale');
   const road = (x0, z0, x1, z1) => { if (vis) B.box(x0, -0.2, z0, x1, 0, z1, 'asphalt', { col: false, faces: 'py', ao: null }); };

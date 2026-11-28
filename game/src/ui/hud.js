@@ -78,6 +78,18 @@ export const HUD_HTML = `
     <div class="tb use" id="bUse"><span id="useL">استعمال</span></div>
     <div class="tb zm" id="bZoomIn">＋</div>
     <div class="tb zm" id="bZoomOut">－<small id="zoomV"></small></div>
+    <div id="drv">
+      <div class="tb dv ar" id="vL"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="tb dv ar" id="vR"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="tb dv pd gas" id="vGas"><svg viewBox="0 0 24 24"><path d="M4 16 12 7l8 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><small>بنزين</small></div>
+      <div class="tb dv pd" id="vBrk"><svg viewBox="0 0 24 24"><path d="M4 8 12 17l8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><small>فرامل</small></div>
+      <div class="tb dv nos" id="vBoost"><svg viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 8-12h-6z" fill="currentColor"/></svg><small>نيترو</small></div>
+      <div class="tb dv sm" id="vHorn"><svg viewBox="0 0 24 24"><path d="M3 10v4h4l6 5V5L7 10zm13-1a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+      <div class="tb dv sm" id="vHand"><b>P</b></div>
+      <div class="tb dv sm" id="vLook"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></div>
+      <div class="tb dv sm" id="vCam"><svg viewBox="0 0 24 24"><path d="M4 7h11v10H4zm11 4 5-3v8l-5-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>
+      <div class="tb dv ex" id="vExit"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4m4-4H9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><small>نزول</small></div>
+    </div>
   </div>
 </div>`;
 
@@ -111,6 +123,9 @@ export const HUD = {
       C('bUse', { round: false, tapUp: true, pad: 8, tap: () => game.useAction() }),
       C('bZoomIn', { round: true, tap: () => game.zoomStep(1) }),
       C('bZoomOut', { round: true, tap: () => game.zoomStep(-1) }),
+      // السياقة مثل ببجي (القسم 5): تبين بس وانت تسوق
+      C('vL', { action: 'vL', pad: 6 }), C('vR', { action: 'vR', pad: 6 }), C('vGas', { action: 'vGas', round: false, pad: 6 }), C('vBrk', { action: 'vBrk', round: false, pad: 6 }),
+      C('vBoost', { action: 'vBoost' }), C('vHorn', { action: 'vHorn' }), C('vHand', { action: 'vHand' }), C('vLook', { action: 'vLook', look: true }), C('vCam', { action: 'vCam' }), C('vExit', { round: false, action: 'vExit', pad: 6 }),
     ];
     this.controls = controls;
     Input.bindTouch($('touch'), controls, $('stick'), $('knob'));

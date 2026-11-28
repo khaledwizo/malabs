@@ -6,6 +6,7 @@ import { archWallGeo } from '../../gfx/geo.js';
 import { MAT, F } from '../collide.js';
 import { buildDistricts } from './districts.js';
 import { buildEastRoad } from './eastroad.js';
+import { buildHighway, roadZ } from './highway.js';
 
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), EU = new THREE.Euler();
 const T = (x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, rx = 0, rz = 0) => { EU.set(rx, ry, rz, 'YXZ'); Q.setFromEuler(EU); return new THREE.Matrix4().compose(V.set(x, y, z), Q, SC.set(sx, sy, sz)); };
@@ -16,13 +17,16 @@ export const SOUQ_INFO = {
   id: 'mujahideen', name: 'سوق المجاهدين', sub: 'سوق السلاح · بغداد القديمة',
   sun: { dir: [-0.62, 0.42, 0.38], color: 0xffc58a, intensity: 3.1 },
   sky: { top: 0x3a5a9a, mid: 0xe7a06a, bottom: 0xf3c99a, fog: 0xd9a77c, fogDensity: 0.0085 },
-  bounds: [-96, -40, 252, 36],
-  mapRect: [-94, -40, 250, 36],
-  water: [[-110, 33.6, 110, 70]],
+  bounds: [-96, -82, 802, 152],
+  mapRect: [-94, -82, 800, 152],
+  water: [[-110, 33.6, 270, 70], [600, 40, 792, 150]],
+  roads: [[[92, 21], [250, 21], ...Array.from({ length: 28 }, (_, i) => [250 + i * 20, roadZ(250 + i * 20)])]],
   areas: [
     { name: 'سوق المجاهدين', x: 0, z: -2, big: true }, { name: 'شارع أبي نؤاس', x: 175, z: 21, big: true }, { name: 'كراج أبو جاسم', x: 129, z: 1 }, { name: 'الموقف', x: 218, z: -12 }, { name: 'صحن الجامع', x: 0, z: -29 }, { name: 'خان المرجان', x: -25, z: -6 },
     { name: 'ساحة البئر', x: 30, z: -3 }, { name: 'الشريعة', x: 0, z: 27 }, { name: 'الحارة المهجورة', x: -58, z: 3, col: '#ffb3a8' }, { name: 'مضيف الشيخ فاتح', x: -59, z: -12, col: '#bff5c8' },
     { name: 'المقبرة القديمة', x: -77, z: -6, col: '#ff8f8f', big: true }, { name: 'ساحة الساعة', x: 66, z: -9, big: true }, { name: 'مشتل ريحانة', x: -6.5, z: -8.8, col: '#a6ff9a' },
+    { name: 'طريق الرافدين السريع', x: 470, z: 26, big: true }, { name: 'السيطرة', x: 298, z: 4 }, { name: 'محطة الوقود', x: 356, z: -8 }, { name: 'مطعم الطريق', x: 410, z: 46 }, { name: 'المقلع', x: 490, z: -50 },
+    { name: 'قرية أم النخيل', x: 600, z: -56, big: true }, { name: 'بحيرة السمّاكة', x: 700, z: 80, big: true, col: '#bfe8ff' }, { name: 'الجزيرة', x: 706, z: 112 }, { name: 'كراج النقل الخارجي', x: 728, z: -14 }, { name: 'البساتين', x: 330, z: 105 }, { name: 'البساتين', x: 515, z: 105 },
   ],
   lineup: { x: -2.4, z: 23.6, dx: 1.6 },
   mist: [[-90, -30, -66, 18], [-66, -30, -46, 18]],
@@ -771,6 +775,7 @@ export function buildSouq(B) {
   // المناطق الجديدة: الحارة المهجورة والمقبرة غرباً، ساحة الساعة شرقاً، امتداد الشريعة
   buildEastRoad(B, { T, R, pick, vis, palm, streetLamp, signs, MAT, F });
   buildDistricts(B, { estikan, qouri, teaStove, T, R, pick, vis, block, frame, facade, lantern, lanternWall, crate, sack, pot, vase, barrel, palm, column, archWall, wallX, wallZ, floor, signs, gunProp, boat, n, MAT, F, bench, table, fbox, palmFar, door, shanasheel, streetLamp });
+  buildHighway(B, { T, palm, signs, MAT, F }); // القسم 5
   return SOUQ_INFO;
 
   function boat(x, z, ry) {

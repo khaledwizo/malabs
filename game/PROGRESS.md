@@ -279,3 +279,20 @@ SECTION 3 fixes + SECTION 4 (Nov 2026) — المركبات ← وين وصلن�
   damage/smoke/fire/explode, garage repair/paint/mods/store in rafidain.garage.v1, chase camera, engine audio).
   sim: p.inVeh skips stepMove. game: this.drive, input capture, computeUse (garage → exit → quests → vehicles),
   camera override after TPP, lookIdle auto-recenter. chars: st.sit/bike pose. HUD #vehHud; UI s-garage.
+
+SECTION 4 edits + SECTION 5 (Nov 2026) — الطريق السريع والبحيرة ← وين وصلنا: القسم 5 خلص، بانتظار ملاحظات المستخدم
+- User rules: PUBG-style driving; no vehicles spread on the map until the map expands; server APK only when the user asks
+  after all sections. Vehicles.start() spawns only garage cars; spawnNear (test mode «استدعاء مركبة»), spawnTemp/removeTemp
+  (rent/race/test, auto-removed when far), buy() from showroom (PRICE), RENT, fuel (V.fuel, persists in garage, refuel at
+  pumps), boost (vBoost/Shift), freeze (race countdown), fpv cockpit (lights.cockpit), boats: waterAt-only (any water).
+  Touch: #drv buttons vL vR vGas vBrk vBoost vHorn vHand vLook vCam vExit (Input actions), no stick while body.driving.
+- world/maps/highway.js: roadZ/roadDir/roadPt (cosine-eased polyline), HW (all coordinates), lakeY, buildHighway (ground
+  rect subtraction, ribbons in 24 m chunks, alongCol merged collision, checkpoint, gas, restaurant, quarry rings Y 0/-1.6/
+  -3.2/-4.8/-6.4 + 8-step ramps, village, orchards, bus terminal + stops, lake water rect 600..792 x 34..150 at y -0.9,
+  lake floor cells, shore blobs, island, pier, beach, closure at x 790). souq.js bounds/mapRect/water/roads/areas;
+  eastroad.js east wall removed. Map draws info.roads. Signs with opt.nopoi are skipped by buildPois.
+- game/roadtrip.js RoadTrip (game.trip): interact() before vehicles.use, menus (#tripMenu), fishing (#fishUI), races
+  (#raceHud, rings, RACES in tripdata.js), travel (#fadeFx), guards/swimmers (CharModel), lake life, voice via
+  TRIP_LINES (added to tools/voice_lines.mjs). main.js underwater uses waterAt (river + lake); weather wRect2 (lake).
+- Assets: tools/assets.mjs kind 'polyhaven' (api.polyhaven.com/files → 1k gltf + includes → gltf-transform optimize),
+  56 ph_* entries in assets/manifest.json; game/resprops.js places ~165 instances (parallel preload) + cullResProps.

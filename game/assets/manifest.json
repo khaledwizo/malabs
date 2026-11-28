@@ -1,5 +1,5 @@
 {
-  "note": "موارد اللعبة الخارجية (CC0 فقط): تنزل وتنضغط داخل CI (tools/assets.mjs) وتنحفظ بالكاش، وما تنحفظ بالمستودع. الرخصة تنفحص لكل ملف.",
+  "note": "موارد اللعبة الخارجية (CC0 فقط): تنزل وتنضغط داخل CI (tools/assets.mjs) وتنحفظ بالكاش، وما تنحفظ بالمستودع. الرخصة تنفحص لكل ملف. موارد Poly Haven كلها CC0 (polyhaven.com/license).",
   "assets": [
     {
       "id": "waterbottle",
@@ -8,6 +8,454 @@
       "licenseUrl": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/WaterBottle/metadata.json",
       "license": "CC0-1.0",
       "author": "Microsoft (Khronos glTF-Sample-Assets)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_concrete_road_barrier",
+      "kind": "polyhaven",
+      "ph": "concrete_road_barrier",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 1024
+    },
+    {
+      "id": "ph_flood_lights",
+      "kind": "polyhaven",
+      "ph": "flood_lights",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_ammo_box",
+      "kind": "polyhaven",
+      "ph": "ammo_box",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_old_military_crate",
+      "kind": "polyhaven",
+      "ph": "old_military_crate",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_portable_searchlight",
+      "kind": "polyhaven",
+      "ph": "portable_searchlight",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_barrel_01",
+      "kind": "polyhaven",
+      "ph": "Barrel_01",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_barrel_02",
+      "kind": "polyhaven",
+      "ph": "Barrel_02",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_barrel_03",
+      "kind": "polyhaven",
+      "ph": "barrel_03",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_metal_jerrycan",
+      "kind": "polyhaven",
+      "ph": "metal_jerrycan",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_metal_jerrycan_green",
+      "kind": "polyhaven",
+      "ph": "metal_jerrycan_green",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_propane_tank",
+      "kind": "polyhaven",
+      "ph": "propane_tank",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_old_tyre",
+      "kind": "polyhaven",
+      "ph": "old_tyre",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_exterior_aircon_unit",
+      "kind": "polyhaven",
+      "ph": "exterior_aircon_unit",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_cashregister_01",
+      "kind": "polyhaven",
+      "ph": "CashRegister_01",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_shelf_01",
+      "kind": "polyhaven",
+      "ph": "Shelf_01",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 1024
+    },
+    {
+      "id": "ph_cardboard_box_01",
+      "kind": "polyhaven",
+      "ph": "cardboard_box_01",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_wetfloorsign_01",
+      "kind": "polyhaven",
+      "ph": "WetFloorSign_01",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_metal_trash_can",
+      "kind": "polyhaven",
+      "ph": "metal_trash_can",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_plastic_crate_01",
+      "kind": "polyhaven",
+      "ph": "plastic_crate_01",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_plastic_crate_02",
+      "kind": "polyhaven",
+      "ph": "plastic_crate_02",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_fire_hydrant",
+      "kind": "polyhaven",
+      "ph": "fire_hydrant",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_portable_generator",
+      "kind": "polyhaven",
+      "ph": "portable_generator",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_plastic_monobloc_chair_01",
+      "kind": "polyhaven",
+      "ph": "plastic_monobloc_chair_01",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_woodentable_02",
+      "kind": "polyhaven",
+      "ph": "WoodenTable_02",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 1024
+    },
+    {
+      "id": "ph_woodentable_03",
+      "kind": "polyhaven",
+      "ph": "WoodenTable_03",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 1024
+    },
+    {
+      "id": "ph_outdoor_table_chair_set_01",
+      "kind": "polyhaven",
+      "ph": "outdoor_table_chair_set_01",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 1024
+    },
+    {
+      "id": "ph_barrel_stove",
+      "kind": "polyhaven",
+      "ph": "barrel_stove",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_pot_enamel_01",
+      "kind": "polyhaven",
+      "ph": "pot_enamel_01",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_plastic_thermos",
+      "kind": "polyhaven",
+      "ph": "plastic_thermos",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_lantern_01",
+      "kind": "polyhaven",
+      "ph": "Lantern_01",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_coffeecart_01",
+      "kind": "polyhaven",
+      "ph": "CoffeeCart_01",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 1024
+    },
+    {
+      "id": "ph_potted_plant_01",
+      "kind": "polyhaven",
+      "ph": "potted_plant_01",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_boulder_01",
+      "kind": "polyhaven",
+      "ph": "boulder_01",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 1024
+    },
+    {
+      "id": "ph_namaqualand_boulder_02",
+      "kind": "polyhaven",
+      "ph": "namaqualand_boulder_02",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 1024
+    },
+    {
+      "id": "ph_namaqualand_boulder_03",
+      "kind": "polyhaven",
+      "ph": "namaqualand_boulder_03",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 1024
+    },
+    {
+      "id": "ph_namaqualand_boulder_04",
+      "kind": "polyhaven",
+      "ph": "namaqualand_boulder_04",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 1024
+    },
+    {
+      "id": "ph_namaqualand_boulder_05",
+      "kind": "polyhaven",
+      "ph": "namaqualand_boulder_05",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 1024
+    },
+    {
+      "id": "ph_cement_bag",
+      "kind": "polyhaven",
+      "ph": "cement_bag",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_hand_truck",
+      "kind": "polyhaven",
+      "ph": "hand_truck",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_metal_tool_chest",
+      "kind": "polyhaven",
+      "ph": "metal_tool_chest",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_ladder_sectioned_01",
+      "kind": "polyhaven",
+      "ph": "ladder_sectioned_01",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_portable_welding_cart",
+      "kind": "polyhaven",
+      "ph": "portable_welding_cart",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_old_bed_frame",
+      "kind": "polyhaven",
+      "ph": "old_bed_frame",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 1024
+    },
+    {
+      "id": "ph_folding_wooden_stool",
+      "kind": "polyhaven",
+      "ph": "folding_wooden_stool",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_plastic_jerrycan",
+      "kind": "polyhaven",
+      "ph": "plastic_jerrycan",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_planter_pot_clay",
+      "kind": "polyhaven",
+      "ph": "planter_pot_clay",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_plastic_broom",
+      "kind": "polyhaven",
+      "ph": "plastic_broom",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_dead_tree_trunk",
+      "kind": "polyhaven",
+      "ph": "dead_tree_trunk",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 1024
+    },
+    {
+      "id": "ph_painted_wooden_bench",
+      "kind": "polyhaven",
+      "ph": "painted_wooden_bench",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 1024
+    },
+    {
+      "id": "ph_lifebuoy",
+      "kind": "polyhaven",
+      "ph": "lifebuoy",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_life_jacket",
+      "kind": "polyhaven",
+      "ph": "life_jacket",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_lateral_sea_marker",
+      "kind": "polyhaven",
+      "ph": "lateral_sea_marker",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_ocean_buoy",
+      "kind": "polyhaven",
+      "ph": "ocean_buoy",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_coast_rocks_01",
+      "kind": "polyhaven",
+      "ph": "coast_rocks_01",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 1024
+    },
+    {
+      "id": "ph_coast_land_rocks_02",
+      "kind": "polyhaven",
+      "ph": "coast_land_rocks_02",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 1024
+    },
+    {
+      "id": "ph_fishermans_hat",
+      "kind": "polyhaven",
+      "ph": "fishermans_hat",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
       "texSize": 512
     }
   ]

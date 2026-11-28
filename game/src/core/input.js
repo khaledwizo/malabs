@@ -6,7 +6,7 @@ import { Settings } from './settings.js';
 const KEYMAP = {
   KeyW: 'fwd', ArrowUp: 'fwd', KeyS: 'back', ArrowDown: 'back', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
   Space: 'jump', ControlLeft: 'crouch', KeyC: 'crouch', ShiftLeft: 'walk', KeyR: 'reload', KeyG: 'grenade', KeyQ: 'leanL', KeyE: 'leanR',
-  Digit1: 'slot1', Digit2: 'slot2', Digit3: 'slot3', Digit4: 'slot4', KeyX: 'swap', Tab: 'score', Escape: 'pause', KeyF: 'use', KeyI: 'inspect', KeyV: 'drone', KeyB: 'loadout', KeyM: 'map',
+  Digit1: 'slot1', Digit2: 'slot2', Digit3: 'slot3', Digit4: 'slot4', KeyX: 'swap', Tab: 'score', Escape: 'pause', KeyF: 'use', KeyI: 'inspect', KeyV: 'drone', KeyB: 'loadout', KeyM: 'map', KeyH: 'horn', KeyT: 'vCam',
 };
 const TOUCH_K = 0.0046, MOUSE_K = 0.0021; // راديان لكل بكسل قبل الحساسية
 
@@ -111,7 +111,7 @@ export const Input = {
       return;
     }
     const W = innerWidth, H = innerHeight;
-    if (x < W * 0.42 && y > H * 0.28 && this.stick.pid < 0) {
+    if (x < W * 0.42 && y > H * 0.28 && this.stick.pid < 0 && !document.body.classList.contains('driving')) { // بالسياقة: اليسار للنظر (أسهم التوجيه أزرار)
       const s = this.stick, R = this.stickR();
       s.pid = id; s.ox = Math.max(R + 6, Math.min(W * 0.42 - R, x)); s.oy = Math.max(H * 0.28 + R * 0.5, Math.min(H - R - 6, y)); s.x = 0; s.y = 0;
       this.owners.set(id, { type: 'stick' });

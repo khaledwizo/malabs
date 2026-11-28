@@ -10560,6 +10560,256 @@
   "shown": "هذه هي الفرحةُ الحقيقيّة، لا بالمال."
  },
  {
+  "id": "faad6041",
+  "tag": "trip:guardOk",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-10%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "السلامُ عليكم، تفضَّلْ، الطريقُ سالك.",
+  "shown": "السلامُ عليكم، تفضَّلْ، الطريقُ سالك."
+ },
+ {
+  "id": "9dffb80a",
+  "tag": "trip:guardOk",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-10%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "حيّاكَ اللَّهُ، انتبِهْ لنفسِكَ على الطريق.",
+  "shown": "حيّاكَ اللهُ، انتبِهْ لنفسِكَ على الطريق."
+ },
+ {
+  "id": "63952298",
+  "tag": "trip:guardOk",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-10%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "تفضَّلْ بأمانِ اللَّه، رافقَتْكَ السلامة.",
+  "shown": "تفضَّلْ بأمانِ الله، رافقَتْكَ السلامة."
+ },
+ {
+  "id": "f2046ad4",
+  "tag": "trip:guardFast",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-10%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "قِفْ! خفِّفِ السرعةَ عندَ السيطرة!",
+  "shown": "قِفْ! خفِّفِ السرعةَ عندَ السيطرة!"
+ },
+ {
+  "id": "81f382a0",
+  "tag": "trip:guardFast",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-10%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "يا أخي، هذه سيطرة! لا تُسرِعْ هكذا!",
+  "shown": "يا أخي، هذه سيطرة! لا تُسرِعْ هكذا!"
+ },
+ {
+  "id": "92e51815",
+  "tag": "trip:guardFine",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-10%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "هذه مخالفة، ادفَعْ غرامتَكَ ولا تُكرِّرْها.",
+  "shown": "هذه مخالفة، ادفَعْ غرامتَكَ ولا تُكرِّرْها."
+ },
+ {
+  "id": "02329d75",
+  "tag": "trip:fishCall",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "+6%",
+  "volume": "+0%",
+  "text": "سمكٌ طازج! بُنّيٌّ وشَبّوطٌ من البحيرة!",
+  "shown": "سمكٌ طازج! بُنّيٌّ وشَبّوطٌ من البحيرة!"
+ },
+ {
+  "id": "c46d05dc",
+  "tag": "trip:fishCall",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "+6%",
+  "volume": "+0%",
+  "text": "تعالَوا يا جماعة، صيدُ اليومِ طازج!",
+  "shown": "تعالَوا يا جماعة، صيدُ اليومِ طازج!"
+ },
+ {
+  "id": "14457bfe",
+  "tag": "trip:fishBuy",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "+6%",
+  "volume": "+0%",
+  "text": "باركَ اللَّهُ لك، صيدٌ طيِّب!",
+  "shown": "باركَ اللهُ لك، صيدٌ طيِّب!"
+ },
+ {
+  "id": "ce9be6b7",
+  "tag": "trip:fishBuy",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "+6%",
+  "volume": "+0%",
+  "text": "سمكٌ ممتاز، هذا ثمنُه كاملاً.",
+  "shown": "سمكٌ ممتاز، هذا ثمنُه كاملاً."
+ },
+ {
+  "id": "b78e7434",
+  "tag": "trip:fishNone",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "+6%",
+  "volume": "+0%",
+  "text": "ليس معكَ سمكٌ يا صاحبي، اذهَبْ إلى الجسرِ واصطَدْ.",
+  "shown": "ليس معكَ سمكٌ يا صاحبي، اذهَبْ إلى الجسرِ واصطَدْ."
+ },
+ {
+  "id": "f4af65aa",
+  "tag": "trip:cookHi",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-4%",
+  "volume": "+0%",
+  "text": "أهلاً وسهلاً، السمكُ المسقوفُ على النار، تفضَّلْ واجلِسْ!",
+  "shown": "أهلاً وسهلاً، السمكُ المسقوفُ على النار، تفضَّلْ واجلِسْ!"
+ },
+ {
+  "id": "05a6856b",
+  "tag": "trip:cookServe",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-4%",
+  "volume": "+0%",
+  "text": "بالعافيةِ عليك!",
+  "shown": "بالعافيةِ عليك!"
+ },
+ {
+  "id": "24291399",
+  "tag": "trip:cookServe",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-4%",
+  "volume": "+0%",
+  "text": "صحّةً وعافية، تفضَّلْ.",
+  "shown": "صحّةً وعافية، تفضَّلْ."
+ },
+ {
+  "id": "e61fbd2f",
+  "tag": "trip:driverCall",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+2%",
+  "rate": "+10%",
+  "volume": "+0%",
+  "text": "بغداد! بغداد! بقيَ مقعدٌ واحدٌ وننطلق!",
+  "shown": "بغداد! بغداد! بقيَ مقعدٌ واحدٌ وننطلق!"
+ },
+ {
+  "id": "50c4de6d",
+  "tag": "trip:driverCall",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+2%",
+  "rate": "+10%",
+  "volume": "+0%",
+  "text": "الطريقُ السريع، البحيرة، القرية، تفضَّلوا!",
+  "shown": "الطريقُ السريع، البحيرة، القرية، تفضَّلوا!"
+ },
+ {
+  "id": "0f0ce462",
+  "tag": "trip:driverGo",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+2%",
+  "rate": "+10%",
+  "volume": "+0%",
+  "text": "اركَبْ، توكَّلْنا على اللَّه.",
+  "shown": "اركَبْ، توكَّلْنا على الله."
+ },
+ {
+  "id": "0e5c8909",
+  "tag": "trip:gasHi",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+6%",
+  "rate": "+8%",
+  "volume": "+0%",
+  "text": "أملأُ لكَ الخزّان؟",
+  "shown": "أملأُ لكَ الخزّان؟"
+ },
+ {
+  "id": "b5b4e387",
+  "tag": "trip:gasDone",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+6%",
+  "rate": "+8%",
+  "volume": "+0%",
+  "text": "تفضَّلْ، الخزّانُ ممتلئ، رافقَتْكَ السلامة.",
+  "shown": "تفضَّلْ، الخزّانُ ممتلئ، رافقَتْكَ السلامة."
+ },
+ {
+  "id": "e300d309",
+  "tag": "trip:boatHi",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-2%",
+  "rate": "+2%",
+  "volume": "+0%",
+  "text": "الزوارقُ جاهزة، اختَرْ ما يناسبُك، وانتبِهْ في البحيرة.",
+  "shown": "الزوارقُ جاهزة، اختَرْ ما يناسبُك، وانتبِهْ في البحيرة."
+ },
+ {
+  "id": "6812e143",
+  "tag": "trip:raceGo",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+6%",
+  "rate": "+8%",
+  "volume": "+0%",
+  "text": "السباقُ يبدأُ عندَ الإشارة، استعِدّ!",
+  "shown": "السباقُ يبدأُ عندَ الإشارة، استعِدّ!"
+ },
+ {
+  "id": "7ef39dce",
+  "tag": "trip:raceWin",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+6%",
+  "rate": "+8%",
+  "volume": "+0%",
+  "text": "ما شاءَ اللَّه! سائقٌ بارع!",
+  "shown": "ما شاءَ الله! سائقٌ بارع!"
+ },
+ {
+  "id": "b1f20150",
+  "tag": "trip:raceLose",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+6%",
+  "rate": "+8%",
+  "volume": "+0%",
+  "text": "حاوِلْ مرّةً أخرى، الطريقُ لا يرحم.",
+  "shown": "حاوِلْ مرّةً أخرى، الطريقُ لا يرحم."
+ },
+ {
+  "id": "01869026",
+  "tag": "trip:lifeCall",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+6%",
+  "volume": "+0%",
+  "text": "انتبِهوا! لا تبتعِدوا كثيراً في الماء!",
+  "shown": "انتبِهوا! لا تبتعِدوا كثيراً في الماء!"
+ },
+ {
+  "id": "a2e20bc6",
+  "tag": "trip:shopHi",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+0%",
+  "rate": "+0%",
+  "volume": "+0%",
+  "text": "تفضَّلْ، ماءٌ باردٌ وكعكٌ طازج.",
+  "shown": "تفضَّلْ، ماءٌ باردٌ وكعكٌ طازج."
+ },
+ {
   "id": "230b7872",
   "tag": "quest:fisherMeet",
   "voice": "ar-IQ-BasselNeural",
