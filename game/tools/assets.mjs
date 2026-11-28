@@ -20,6 +20,8 @@ async function get(url, dst) {
   throw new Error('download failed: ' + url);
 }
 const index = {}; const credits = [];
+// ميزانية وقت: الموارد الجديدة اللي ما لحقت تنضغط بهذا البناء تنضغط بالبناء الجاي (الكاش يحفظ اللي خلص)
+const T0 = Date.now(), BUDGET = (+process.env.ASSET_BUDGET_MIN || 32) * 60e3, overBudget = () => Date.now() - T0 > BUDGET;
 for (const a of M.assets) {
   const tag = `[${a.id}]`;
   try {
@@ -47,7 +49,15 @@ for (const a of M.assets) {
     const done = path.join(cache, 'out', `${a.id}.${key}.${outExt}`), dst = path.join(out, sub, `${a.id}.${outExt}`);
     fs.mkdirSync(path.dirname(dst), { recursive: true });
     if (!fs.existsSync(done)) {
-      if (isModel) {
+      if (overBudget()) { console.log(tag, 'SKIP (time budget) — next build'); continue; }
+      if (a.kind === 'polyhaven') {
+        // أسرع: هندسة meshopt بدون ضغط تكستشر، بعدين ETC1S لكل التكستشرات (4 مهام متوازية) — أخف ذاكرة على الهاتف
+        const tmp = done + '.tmp.glb', G = ['--yes', '@gltf-transform/cli@4'];
+        sh('npx', [...G, 'optimize', raw, tmp, '--compress', 'meshopt', '--texture-compress', 'false', '--texture-size', String(a.texSize || 1024)]);
+        try { if (!has('toktx')) throw new Error('no toktx'); sh('npx', [...G, 'etc1s', tmp, done, '--quality', '96', '--compression', '1', '--jobs', '4']); console.log(tag, 'meshopt + etc1s'); }
+        catch (e) { console.log(tag, 'etc1s failed (' + e.message.split('\n')[0] + ') → webp'); sh('npx', [...G, 'webp', tmp, done]); }
+        try { fs.unlinkSync(tmp); } catch (e) { }
+      } else if (isModel) {
         const T = ['--yes', '@gltf-transform/cli@4', 'optimize', raw, done, '--compress', 'meshopt', '--texture-size', String(a.texSize || 1024)];
         try { if (!has('toktx')) throw new Error('no toktx'); sh('npx', [...T, '--texture-compress', 'ktx2']); console.log(tag, 'meshopt + ktx2'); }
         catch (e) { console.log(tag, 'ktx2 failed (' + e.message.split('\n')[0] + ') → webp'); try { sh('npx', [...T, '--texture-compress', 'webp']); } catch (e2) { if (a.kind === 'polyhaven') { console.log(tag, 'optimize failed → plain glb'); sh('npx', ['--yes', '@gltf-transform/cli@4', 'copy', raw, done]); } else { console.log(tag, 'optimize failed → raw copy'); fs.copyFileSync(raw, done); } } }
