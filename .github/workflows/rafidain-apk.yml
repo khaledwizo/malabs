@@ -112,11 +112,15 @@ jobs:
 
       - name: Build APKs
         shell: bash
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
           set -o pipefail
+          # الإعلانات الحقيقية فقط لو رسالة الكومت فيها [ads-real] (نسخ التجربة بإعلانات Google الاختبارية)
+          ADS=false; case "$COMMIT_MSG" in *"[ads-real]"*) ADS=true;; esac; echo "adsReal=$ADS"
           mkdir -p ~/.android
           [ -f ~/.android/debug.keystore ] || keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          gradle :app:assembleRelease :server:assembleRelease --no-daemon -PvCode=${{ github.run_number }} 2>&1 | tee build-log.txt
+          gradle :app:assembleRelease :server:assembleRelease --no-daemon -PvCode=${{ github.run_number }} -PadsReal=$ADS 2>&1 | tee build-log.txt
 
       # التسليم (القسم 1): الـAPK على صفحة Releases بدل ما ينحفظ داخل المستودع (المستودع يبقى خفيف)
       - name: Publish APKs to GitHub Releases

@@ -1,4 +1,5 @@
 // الواجهة: الشاشة الرئيسية المبنية على أوضاع اللعب، الأصدقاء والفريق، الشخصيات، العتاد، الإعدادات، الإيقاف، النتائج، الخريطة
+import { Ads } from '../core/ads.js';
 import { VT } from '../game/vehicles.js';
 import { POI_KINDS } from '../game/pois.js';
 import { nearestNode } from '../game/route.js';
@@ -196,12 +197,13 @@ const TEMPLATE = HUD_HTML + `
       <button class="btn" id="pSettings">الإعدادات</button>
       <button class="btn" id="pTest" style="display:none">🧪 وضع التجربة</button>
       <button class="btn danger" id="pQuit">مغادرة المعركة</button>
+      <div class="natslot"></div>
     </div><div id="pProg" class="prog"></div></div>
   </div>
 </section>
 
 <section class="scr" id="s-end">
-  <div class="panel wide end"><div class="endhead" id="endHead"></div><div id="endBody"></div>
+  <div class="panel wide end"><div class="endhead" id="endHead"></div><div id="endBody"></div><div class="natslot"></div>
     <div class="menu row"><button class="btn primary" id="eAgain">معركة جديدة</button><button class="btn" id="eMenu">الشاشة الرئيسية</button></div></div>
 </section>
 
@@ -299,10 +301,10 @@ export const UI = {
     this.showMenu();
   },
   // ---------- التنقل ----------
-  hideAll() { document.querySelectorAll('.scr').forEach(s => s.classList.remove('on')); },
+  hideAll() { document.querySelectorAll('.scr').forEach(s => s.classList.remove('on')); clearTimeout(this.natT); this.natT = setTimeout(() => Ads.syncNative(), 120); },
   open(id) {
     if (this.screen && this.screen !== id) this.stack.push(this.screen);
-    this.hideAll(); const el = $('#s-' + id); if (el) el.classList.add('on'); this.screen = id;
+    this.hideAll(); const el = $('#s-' + id); if (el) el.classList.add('on'); this.screen = id; clearTimeout(this.natT); this.natT = setTimeout(() => Ads.syncNative(), 250);
     if (this.game.sim) Input.reset();
     if (id === 'loadout') { this.buildLoadout(); this.buildWallet(); }
     if (id === 'shop') this.buildShop();
@@ -738,7 +740,7 @@ export const UI = {
     $('#endHead').innerHTML = `<h1 class="${draw ? 'draw' : win ? 'win' : 'lose'}">${draw ? 'تعادل' : win ? 'النصر لنا' : 'هُزِمنا هذه المرّة'}</h1><div class="escore"><span class="t0">${teamName(0, me ? me.team : -1)} <b>${sim.score[0]}</b></span><span class="t1"><b>${sim.score[1]}</b> ${teamName(1, me ? me.team : -1)}</span></div>` + (mvp ? `<div class="mvp">نجم المعركة: <b>${esc(mvp.name)}</b> · ${mvp.kills} إسقاط · ${Math.round(mvp.dmgDone)} ضرر</div>` : '');
     const tmp = document.createElement('div'); this.renderScore(tmp, sim, me); $('#endBody').innerHTML = tmp.innerHTML;
     $('#eAgain').textContent = sim.online ? 'متابعة' : 'معركة جديدة';
-    this.open('end'); Audio.play(draw ? 'roundLose' : win ? 'roundWin' : 'roundLose');
+    this.open('end'); Audio.play(draw ? 'roundLose' : win ? 'roundWin' : 'roundLose'); if (this.game.monet) this.game.monet.matchEnd(sim, me);
   },
   // ---------- اختصارات واجهة اللعب ----------
   banner(...a) { HUD.banner(...a); }, toast(...a) { HUD.toast(...a); }, feed(...a) { HUD.feed(...a); },

@@ -70,6 +70,6 @@ export class Body {
     if (P) { const N = g.world.nav.nodes, n = N[nearestNode(g.world, P.x, 0, P.z)]; if (n) { me.pos[0] = n[0]; me.pos[1] = n[1] + 0.02; me.pos[2] = n[2]; } }
     const fee = Math.min(HOSPITAL_FEE, Math.floor(Economy.money / 250) * 250); if (fee > 0) Economy.spend(fee);
     const S = this.S; S.deaths++; S.hunger = Math.max(S.hunger, 40); S.stamina = 100; S.fat = Math.max(0, S.fat - 0.02); this.save();
-    g.ui.toast(`🏥 صحوتَ في مستوصف الشفاء — أجور العلاج ${fmtIQD(fee)}`);
+    g.ui.toast(`🏥 صحوتَ في مستوصف الشفاء — أجور العلاج ${fmtIQD(fee)}`); setTimeout(() => g.monet && g.monet.hospital(fee), 2000);
   }
 }

@@ -38,6 +38,7 @@ import { Jobs } from './jobs.js';
 import { Properties } from './properties.js';
 import { Achievements } from './achievements.js';
 import { Interiors } from './interiors.js';
+import { Monet } from './monet.js';
 import { ZombieModel } from './zombies.js';
 import { Sfx } from '../core/sfx.js';
 import { BLAST } from '../sim/weapons.js';
@@ -84,7 +85,7 @@ export class Game {
     // المرحلة 2: الأبواب، التأشير، المهام، وحياة السوق
     this.ui = UI; this.lobby = false; this.cine = false;
     this.drone = new Drone(this);
-    this.doorsVis = new DoorVis(this); this.wps = new Waypoints(this); this.ambient = new Ambient(this); this.quests = new Quests(this); this.body = new Body(this); this.vehicles = new Vehicles(this); this.trip = new RoadTrip(this); this.city = new CityLife(this); this.animals = new Animals(this); this.combat = new Combat(this); this.services = new Services(this); this.jobs = new Jobs(this); this.props = new Properties(this); this.ach = new Achievements(this); this.interiors = new Interiors(this); this.mudhif = new Mudhif(this); this.houseDoors = new HouseDoors(this);
+    this.doorsVis = new DoorVis(this); this.wps = new Waypoints(this); this.ambient = new Ambient(this); this.quests = new Quests(this); this.body = new Body(this); this.vehicles = new Vehicles(this); this.trip = new RoadTrip(this); this.city = new CityLife(this); this.animals = new Animals(this); this.combat = new Combat(this); this.services = new Services(this); this.jobs = new Jobs(this); this.props = new Properties(this); this.ach = new Achievements(this); this.interiors = new Interiors(this); this.monet = new Monet(this); this.mudhif = new Mudhif(this); this.houseDoors = new HouseDoors(this);
   }
   // اللوبي الخاص: تجوّل بالسوق بلا قتال — المهام والحچي ويّا الناس هنا بس
   startLobby(o) {
@@ -179,7 +180,7 @@ export class Game {
     sim.start();
     this.begin(me, o.weather);
     const M = MODES[sim.mode];
-    if (this.lobby) { this.vehicles.start(); this.trip.start(); this.city.start(); this.animals.start(); this.combat.start(); this.interiors.start(); this.services.start(); this.jobs.start(); this.props.start(); this.ach.start(); this.houseDoors.build(); this.ambient.start(); this.quests.start(); this.mudhif.start(); UI.banner('سوق المجاهدين', 'تجوّل، وتحدّث مع الناس، وساعدهم في مهامّهم', '', 3.2); return; }
+    if (this.lobby) { this.vehicles.start(); this.trip.start(); this.city.start(); this.animals.start(); this.combat.start(); this.interiors.start(); setTimeout(() => this.lobby && this.monet.daily(), 5000); this.services.start(); this.jobs.start(); this.props.start(); this.ach.start(); this.houseDoors.build(); this.ambient.start(); this.quests.start(); this.mudhif.start(); UI.banner('سوق المجاهدين', 'تجوّل، وتحدّث مع الناس، وساعدهم في مهامّهم', '', 3.2); return; }
     UI.banner(M.name, sim.dom ? `سيطِروا على ${sim.cps && sim.cps.length > 1 ? 'النقاط' : 'النقطة'} · ${Math.round(sim.timeLimit / 60)} دقائق` : sim.tdm ? `الأكثر قتلاً بعد ${Math.round(sim.timeLimit / 60)} دقائق يفوز` : `أوّل من يفوز بـ ${sim.roundsToWin} جولات`, '', 3);
   }
   begin(me, weather) {
@@ -521,6 +522,7 @@ export class Game {
           break;
         }
         case 'kill': {
+          if (e.v === this.me && sim.zw) setTimeout(() => this.monet.zombieRevive(), 1500);
           const k = sim.players.get(e.k), v = sim.players.get(e.v);
           if (v) { UI.feed(k, v, e.w, e.hs, e.wall, e.k === this.me || e.v === this.me); const m = this.models.get(e.v); if (m && m.die) m.die(e.d, e.hs); this.fx.bloodPool && this.fx.bloodPool(v.pos, this.world); }
           if (e.k === this.me && e.v !== this.me) { Audio.play('kill'); UI.toast((e.hs ? 'طلقة رأس! ' : '') + 'أسقطت ' + (v ? v.name : '')); if (e.streak >= 2 || e.hs) HUD.streak(e.streak, e.hs); }

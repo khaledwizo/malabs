@@ -35,6 +35,7 @@ import java.util.Locale;
 /** غلاف بسيط: يعرض اللعبة (assets/index.html) في WebView بملء الشاشة. */
 public class MainActivity extends Activity {
     private WebView web;
+    private Ads ads;
     private LanHub lan;
     private long lastBack = 0;
     // نطق كلام أهل السوق: 0 قيد التهيئة، 1 جاهز بصوت عربي، -1 غير متاح (تبقى الهمهمة والفقاعات)
@@ -129,7 +130,11 @@ public class MainActivity extends Activity {
         });
         lan = new LanHub(this, code -> runOnUiThread(() -> { if (web != null) web.evaluateJavascript(code, null); }));
         web.addJavascriptInterface(new Bridge(), "RafidainAndroid");
-        setContentView(web);
+        android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+        root.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        setContentView(root);
+        ads = new Ads(this, root, web);
+        ads.start();
         // منع إيماءة الرجوع من حافتي الشاشة كي لا تسرق لمسات عصا الحركة والتصويب
         if (Build.VERSION.SDK_INT >= 29) web.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             int ex = (int) (200 * getResources().getDisplayMetrics().density), w2 = r - l, h2 = b - t;
@@ -212,6 +217,13 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String lanStart(String room, String name, String info) { return lan.start(room, name, info); }
         @JavascriptInterface public void lanInfo(String info) { lan.setInfo(info); }
         @JavascriptInterface public void lanStop() { lan.stop(); }
+        // الإعلانات (القسم 10)
+        @JavascriptInterface public boolean adHas(String kind) { return ads != null && ads.has(kind); }
+        @JavascriptInterface public void adShow(String kind, String tag) { if (ads != null) ads.show(kind, tag); }
+        @JavascriptInterface public boolean adReal() { return ads != null && ads.isReal(); }
+        @JavascriptInterface public void nativeShow(float x, float y, float w, float h) { if (ads != null) ads.nativeShow(x, y, w, h); }
+        @JavascriptInterface public void nativeHide() { if (ads != null) ads.nativeHide(); }
+        @JavascriptInterface public void nativeRefresh() { if (ads != null) ads.nativeRefresh(); }
         @JavascriptInterface public void lanSend(int id, String text) { lan.send(id, text); }
         @JavascriptInterface public void lanBroadcast(String text) { lan.broadcast(text); }
         @JavascriptInterface public void lanKick(int id) { lan.kick(id); }

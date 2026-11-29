@@ -337,7 +337,7 @@ export class Quests {
     const A = this.act, q = A.q; this.dropFight(); setTimeout(() => this.g.vehicles.removeTemp('quest'), 30000); this.dropCarry(); this.lastPos = this.giverPos(q) || this.lastPos; if (q.cool) { this.coolUntil = this.coolUntil || {}; this.coolUntil[q.id] = this.t + q.cool; } let amt = ((q.reward || 0) + (q.tip || 0) + (A.extra || 0)) * QMUL;
     if (q.id === 'tourist' && A.quiz !== undefined) amt = A.quiz >= 2 ? amt : A.quiz === 1 ? r250(amt * 0.6) : r250(amt * 0.35);
     this.play(q.outro, { q, done: () => {
-      const got = Economy.earn(amt); this.S.done[q.id] = (this.S.done[q.id] || 0) + 1; this.save(); Progress.syncQuests();
+      const got = Economy.earn(amt); setTimeout(() => this.g.monet && this.g.monet.questDone(got), 2500); this.S.done[q.id] = (this.S.done[q.id] || 0) + 1; this.save(); Progress.syncQuests();
       this.act = null; this.saveCur(); this.offerT = 6; if (q.spawn === 'fighters') { const F = this.fighters; this.fighters = null; if (F) F.forEach((w, i) => { w.stroll = true; w.wait = 3 + i; setTimeout(() => w.remove(), 60000); }); }
       Audio.play('questDone'); this.g.ui && this.g.ui.toast2 && this.g.ui.toast2(`✔ ${q.title} — استلمتَ ${fmtIQD(got)}`);
     } });

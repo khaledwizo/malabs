@@ -370,3 +370,13 @@ SECTION 9 edits (Nov 2026) — دواخل المحلات ← وين وصلنا: 
   bath(), B.light lamps; invisible door collider. game/interiors.js Interiors (game.interiors): enter/leave with fade,
   me.inside (sim out-of-map kill uses −70 then), Walker NPCs from interiordata.js (INT_NPC dialogs + OWNER_LINES, voiced),
   actions → services/props; fog capped inside; services skips POIs that have a door (hasDoor).
+
+SECTION 10 (Nov 2026) — الأرباح ← وين وصلنا: القسم 10 خلص، بانتظار ملاحظات المستخدم
+- Android: app/.../Ads.java (rewarded, rewarded interstitial, native overlay NativeAdView over the WebView in a FrameLayout
+  root, UMP consent first). Bridge: adHas/adShow/adReal/nativeShow/nativeHide/nativeRefresh → window.__adDone(tag, got).
+  Gradle: play-services-ads 23.3.0, UMP 3.0.0, android.useAndroidX=true, BuildConfig.ADS_REAL + manifest placeholder
+  admobAppId from -PadsReal; workflow passes adsReal=true only when the commit message contains [ads-real].
+- JS: core/ads.js Ads (daily cap 25, browser simulation in testMode, syncNative() places the card over visible .natslot —
+  pause menu + end screen; body.android class). game/monet.js Monet (game.monet): daily 7-day streak (rafidain.daily.v1),
+  offer bar #adOffer (quest ×2, hospital refund, zombie revive once per wave), matchEnd button + rewarded interstitial with
+  5 s intro & skip (≥ 6 min apart, not within 3 min of another ad).
