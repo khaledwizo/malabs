@@ -92,7 +92,7 @@ for (const a of M.assets) {
         const T = ['--yes', '@gltf-transform/cli@4', 'optimize', raw, done, '--compress', 'meshopt', '--texture-size', String(a.texSize || 1024)];
         try { if (!has('toktx')) throw new Error('no toktx'); sh('npx', [...T, '--texture-compress', 'ktx2']); console.log(tag, 'meshopt + ktx2'); }
         catch (e) { console.log(tag, 'ktx2 failed (' + e.message.split('\n')[0] + ') → webp'); try { sh('npx', [...T, '--texture-compress', 'webp']); } catch (e2) { if (a.kind === 'polyhaven') { console.log(tag, 'optimize failed → plain glb'); sh('npx', ['--yes', '@gltf-transform/cli@4', 'copy', raw, done]); } else { console.log(tag, 'optimize failed → raw copy'); fs.copyFileSync(raw, done); } } }
-      } else if (isOgg) sh('ffmpeg', ['-loglevel', 'error', '-y', '-i', raw, '-c:a', 'libopus', '-b:a', '64k', '-ac', '1', done]);
+      } else if (isOgg) { try { sh('ffmpeg', ['-loglevel', 'error', '-y', '-i', raw, '-c:a', 'libopus', '-b:a', '64k', '-ac', '1', done]); } catch (e) { if (!/ENOENT/.test(String(e.code) + e.message)) throw e; fs.copyFileSync(raw, done); console.log('  ffmpeg missing — ogg copied as is'); } }
       else sh('toktx', ['--t2', '--encode', 'etc1s', '--genmipmap', done, raw]);
     } else console.log(tag, 'from cache');
     fs.copyFileSync(done, dst);
