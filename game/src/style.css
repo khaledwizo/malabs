@@ -718,3 +718,6 @@ body.driving #bWheel,body.driving #bDet{display:none!important}
 #wheel .wmid small{font-size:clamp(9px,1.5vh,12px);opacity:.8;line-height:1.35}
 #wheel .wmid button{font-family:inherit;font-weight:800;border:0;border-radius:10px;padding:6px 16px;background:#f0b04a;color:#1d1306;cursor:pointer}
 #wheel .whint{position:absolute;bottom:calc(var(--sab,0px) + 10px);font-size:12px;opacity:.7;margin:0}
+/* عدّاد صحة المركبة والوقود: صغير بالأسفل فوق شريط الصحة حتى لا يحجب المشهد */
+#vehHud{top:auto!important;bottom:calc(var(--sab,0px) + 44px)!important;left:50%!important;transform:translateX(-50%)!important;width:120px!important;min-width:0!important;padding:3px 8px!important;gap:2px!important;border-radius:8px!important;background:rgba(10,12,16,.45)!important;box-shadow:none!important}
+#vehHud .vf span{font-size:9px!important;width:12px}#vehHud .vh{height:4px!important}

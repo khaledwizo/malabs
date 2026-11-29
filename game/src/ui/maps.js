@@ -79,7 +79,7 @@ export class MapView {
   // علامات التأشير والمهام: دبّوس على شكل قطرة بحافة بيضاء، وخط الطريق بلون الهدف
   marks(g) {
     const L = [], W = g.wps, Q = g.quests;
-    if (Q && Q.on && Q.offer && !Q.act) { const p = Q.posOf('g', Q.offer); if (p) L.push({ x: p[0], z: p[1], col: WP_COL.giver, glyph: '!', dot: true }); }
+    if (Q && Q.on && Q.offer && !Q.act) { const p = Q.posOf('g', Q.offer); if (p) L.push({ x: p[0], z: p[1], col: '#f2b51c', glyph: '!', dot: true }); }
     if (W) {
       for (const m of W.team.values()) L.push({ x: m.x, z: m.z, col: WP_COL.team, glyph: '' });
       if (W.mine) L.push({ x: W.mine.x, z: W.mine.z, col: WP_COL.mine, glyph: W.mine.route ? '' : '•' });
@@ -167,12 +167,13 @@ export class MapView {
     // أسماء المناطق
     const info = this.info || {};
     x.textAlign = 'center'; x.textBaseline = 'middle';
-    for (const a of info.areas || []) {
+    // نمط سان أندرياس: بلا أسماء، أيقونات فقط ومرتّبة (نوع واحد لكل بقعة حتى لا تتزاحم؛ التكبير يكشف الباقي)
+    if (!g.lobby) for (const a of info.areas || []) {
       x.font = `700 ${a.big ? 30 : 22}px 'Reem Kufi', 'Cairo', sans-serif`; x.lineWidth = 6; x.strokeStyle = 'rgba(0,0,0,0.55)';
       x.strokeText(a.name, this.px(a.x), this.pz(a.z)); x.fillStyle = a.col || '#fff3d6'; x.fillText(a.name, this.px(a.x), this.pz(a.z));
     }
-    // الأيقونات تظهر بس لمّا تكبّر الخريطة على مكان (وتتلاشى تدريجياً)
-    { const al = Math.max(0, Math.min(1, (this.zs - 1.8) / 0.6)); if (al > 0.02) { x.save(); x.globalAlpha = al; for (const p of info.pois || []) this.poi(x, this.px(p.x), this.pz(p.z), p, 15 / Math.sqrt(this.zs), this.zs > 2.6); x.restore(); } }
+    { const sz = 13 / s, gap = 30 / s, kept = [];
+      for (const p of info.pois || []) { const X = this.px(p.x), Z = this.pz(p.z); if (kept.some(k => Math.hypot(k[0] - X, k[1] - Z) < (k[2] === p.kind ? gap * 1.6 : gap))) continue; kept.push([X, Z, p.kind]); this.poi(x, X, Z, p, sz, false); } }
     { const W = g.wps, tg = W && W.target; if (tg && W.path) this.route(x, W.path, (a, b) => [this.px(a), this.pz(b)], W.quest ? WP_COL.quest : WP_COL.mine, 9); for (const m of this.marks(g)) this.pin(x, this.px(m.x), this.pz(m.z), m.col, 17, m.glyph, m.dot); }
     if (me) for (const c of g.sim.cps || []) this.cpMark(x, this.px(c.x), this.pz(c.z), Math.max(14, this.px(c.x + c.r) - this.px(c.x)), c, me.team, 22);
     if (me) {

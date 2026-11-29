@@ -149,11 +149,11 @@ export class Vehicles {
     o.rotation.y = Math.PI; o.updateMatrixWorld(true); let bb = new THREE.Box3().setFromObject(o); const sz = bb.getSize(new THREE.Vector3()), k = V.D.L / Math.max(sz.z, 0.01);
     o.scale.setScalar(k); o.updateMatrixWorld(true); bb = new THREE.Box3().setFromObject(o); const c = bb.getCenter(new THREE.Vector3()); o.position.set(-c.x, -bb.min.y + (V.D.kind === 'car' ? 0 : 0), -c.z);
     const col = new THREE.Color(V.color).lerp(new THREE.Color(0xffffff), 0.28);
-    o.traverse(m => { if (!m.isMesh) return; m.material = m.material.clone(); if (TINT[id] && !wreck) m.material.color.copy(col); m.material.roughness = 0.45; m.material.metalness = 0.25; m.castShadow = true; m.receiveShadow = true; m.userData.carModel = true; });
+    o.traverse(m => { if (!m.isMesh) return; m.material = m.material.clone(); if (TINT[id] && !wreck) m.material.color.copy(col); m.material.roughness = 0.45; m.material.metalness = 0.25; m.material.side = THREE.FrontSide; m.castShadow = true; m.receiveShadow = true; m.userData.carModel = true; });
     // نخفي الهيكل المرسوم والعجلات (المجسّم بيه عجلات)، ونخلّي الأضوية والصفّارة
     const keep = new Set([...V.m.lights.head, ...V.m.lights.tail, ...V.m.lights.siren]);
     if (V.model) V.m.body.remove(V.model);
-    V.m.root.traverse(m => { if (m.isMesh && !keep.has(m) && !m.userData.carModel) m.visible = false; });
+    V.procHidden = []; V.m.root.traverse(m => { if (m.isMesh && !keep.has(m) && !m.userData.carModel && m.visible) { m.visible = false; V.procHidden.push(m); } }); V.fpvLook = false;
     for (const h of keep) { h.material.transparent = true; h.material.opacity = 0.55; }
     V.m.body.add(o); V.model = o; V.modelK = k;
   }
@@ -254,6 +254,9 @@ export class Vehicles {
   }
   update(dt) {
     const g = this.g, me = g.mp; if (!me) return; this.stepDebris(dt);
+    // تصليح ذاتي: أزرار السياقة (ومنها «نزول») تبقى ظاهرة ما دام اللاعب يسوق
+    if (!!this.drive !== document.body.classList.contains('driving')) document.body.classList.toggle('driving', !!this.drive);
+    if (this.drive && !me.alive) this.exit(true);
     this.t = (this.t || 0) + dt; const night = g.weather && g.weather.cur ? Math.min(1, (g.weather.cur.night || 0) + (g.weather.cur.lamps > 1.5 ? 0.5 : 0)) : 0;
     const vr = (this.Q.view || 120) * 0.6;
     for (const V of this.list) {
@@ -363,9 +366,16 @@ export class Vehicles {
     document.body.classList.add('driving'); g.yaw = V.yaw; g.pitch = -0.12; if (V.D.kind === 'car') { Sfx.play('snd_door_open', [V.x, V.y + 1, V.z], 0.8); setTimeout(() => Sfx.play('snd_door_close', [V.x, V.y + 1, V.z], 0.8), 650); }
     if (V.locked === false && !V.owned && V.D.kind === 'car') g.ui.toast(`سرقتَ ${V.D.name}`);
   }
+  fpvLook(V, on) {
+    if (!V.model || V.fpvLook === on) return; V.fpvLook = on; V.model.visible = !on;
+    // بمنظور السائق: الطبلون والمقود فقط (منظر صافٍ للطريق)
+    const ck = V.m.lights.cockpit, inCk = m => { for (let o = m; o; o = o.parent) if (o === ck) return true; return false; };
+    for (const m of V.procHidden || []) m.visible = on && !!ck && inCk(m);
+  }
   exit(force, thrown) {
     const g = this.g, me = g.mp, V = this.drive; if (!V) return;
-    if (!force && Math.abs(V.speed) > 6 && V.D.kind !== 'boat') { g.ui.toast('خفّف السرعة لتنزل'); return; }
+    if (force || !(Math.abs(V.speed) > 9 && V.D.kind !== 'boat')) this.fpvLook(V, false);
+    if (!force && Math.abs(V.speed) > 9 && V.D.kind !== 'boat') { g.ui.toast('خفّف السرعة لتنزل'); return; }
     this.drive = null; g.drive = null; document.body.classList.remove('driving'); Audio.engineStop(); V.siren = V.siren && V.D.police; V.boost = 0; this.persist(V); this.hudK = null;
     if (!me) return; me.inVeh = false; if (V.D.kind === 'car' && !V.dead) Sfx.play('snd_door_close', [V.x, V.y + 1, V.z], 0.8);
     const [fx, fz] = this.fwd(V), sx = -fz, sz = fx, w = g.world;
@@ -385,6 +395,7 @@ export class Vehicles {
   camera(cam, yaw, pitch, dt) {
     const V = this.drive, D = V.D, dist = D.L * 0.72 + 2.5 + Math.min(1.6, Math.abs(V.speed) * 0.04), h = D.H + 0.55;
     if (V.m.lights.cockpit) V.m.lights.cockpit.visible = !!this.fpv;
+    this.fpvLook(V, !!this.fpv); // منظور السائق: الهيكل المرسوم بطبلونه بدل المجسّم (كانت الكاميرا داخل المجسّم فتصير الدنيا ظلام)
     if (this.fpv) { // منظور السائق من مكان الراس
       const me = this.g.mp, cy = Math.cos(pitch); cam.position.set(me.pos[0], me.pos[1] + (D.kind === 'bike' || D.kind === 'tuk' ? 1.45 : D.kind === 'boat' ? 1.5 : 1.15) + (D.H > 2 ? 0.45 : 0), me.pos[2]);
       cam.lookAt(cam.position.x - Math.sin(yaw) * cy * 5, cam.position.y + Math.sin(pitch) * 5, cam.position.z - Math.cos(yaw) * cy * 5); this.camP = null;
@@ -406,7 +417,7 @@ export class Vehicles {
     // السرعة ما تبين بالشاشة: بس على عدّاد الطبلون بمنظور السائق (طلب المستخدم). بالشاشة شريطا الصحّة والوقود فقط
     const G = V.m.lights.gauge; if (G && this.fpv && (this.gT = (this.gT || 0) + 1) % 4 === 0) this.drawGauge(G, kmh, f, V);
     const key = Math.round(k * 50) + '|' + Math.round(f * 100) + '|' + (V.boost ? 1 : 0); if (key === this.hudK) return; this.hudK = key;
-    el.innerHTML = `${V.boost ? '<small class="nos">🔥 نيترو</small>' : ''}<div class="vf"><span>❤</span><div class="vh"><i style="width:${k * 100}%;background:${k > 0.5 ? '#6fd06a' : k > 0.2 ? '#ffb43a' : '#e0453a'}"></i></div></div><div class="vf"><span>⛽</span><div class="vh"><i style="width:${f * 100}%;background:${f > 0.25 ? '#ffd21e' : '#e0453a'}"></i></div></div>`;
+    el.innerHTML = `${V.boost ? '<small class="nos">🔥 نيترو</small>' : ''}<div class="vf"><span>🚗</span><div class="vh"><i style="width:${k * 100}%;background:${k > 0.5 ? '#6fd06a' : k > 0.2 ? '#ffb43a' : '#e0453a'}"></i></div></div><div class="vf"><span>⛽</span><div class="vh"><i style="width:${f * 100}%;background:${f > 0.25 ? '#ffd21e' : '#e0453a'}"></i></div></div>`;
   }
   drawGauge(G, kmh, f, V) {
     const x = G.c.getContext('2d'), W = 256, H = 128; x.fillStyle = '#07090c'; x.fillRect(0, 0, W, H);

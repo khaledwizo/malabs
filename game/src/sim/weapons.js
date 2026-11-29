@@ -76,6 +76,7 @@ export const NADES = {
   molotov: { name: 'مولوتوف', fuse: 2.2, radius: 2.6, life: 8, dps: 22, desc: 'تشعل الأرض 8 ثوانٍ.' },
   sticky: { name: 'عبوة لاصقة', fuse: 300, radius: 5.4, dmg: 210, blast: true, stick: true, desc: 'تلتصق بأوّل ما تصيبه (جدار أو سيارة) وتنفجر حين تضغط زرّ التفجير.' },
   mine: { name: 'لغم أرضي', fuse: 600, radius: 4.4, dmg: 240, blast: true, mine: true, arm: 1.6, trig: 1.5, desc: 'يُزرع على الأرض ويتسلّح بعد لحظة، وينفجر بمن يقترب منه من الأعداء أو بالسيارات.' },
+  zboom: { name: 'زومبي متفجّر', fuse: 0.25, radius: 4.2, dmg: 85, blast: true, hidden: true, desc: 'انفجار الزومبي المتفجّر.' },
   rocket: { name: 'قذيفة', fuse: 6, radius: 5.2, dmg: 230, blast: true, hidden: true, desc: 'قذيفة RPG-7.' },
 };
 export const BLAST = k => !!(NADES[k] && (k === 'frag' || NADES[k].blast));

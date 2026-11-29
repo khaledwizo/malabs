@@ -283,7 +283,7 @@ export class Sim {
   // ---------- طور الزومبي: موجات متصاعدة، والبشر يعودون للحياة بين الموجات ----------
   startWave() {
     const Z = this.zw, humans = [...this.players.values()].filter(q => !q.zombie).length;
-    Z.wave++; Z.queue = Math.round(5 + Z.wave * 4 + (humans - 1) * 3 + (Z.wave >= 5 ? Z.wave * 2 : 0)); Z.left = Z.queue; Z.spT = 1.5;
+    Z.wave++; Z.queue = Math.round(4 + Z.wave * 3 + (humans - 1) * 3 + (Z.wave >= 6 ? Z.wave : 0)); Z.left = Z.queue; Z.spT = 1.5;
     this.events.push({ t: 'zwave', n: Z.wave, count: Z.queue, max: Z.max });
   }
   zSpawnPoint() {
@@ -298,19 +298,23 @@ export class Sim {
   }
   spawnZombie() {
     const Z = this.zw, n = this.zSpawnPoint(); if (!n) return;
-    const r = this.rng(), kind = Z.wave >= 3 && r < 0.1 + Z.wave * 0.012 ? 'brute' : r < 0.18 + Z.wave * 0.035 ? 'runner' : 'walker', K = ZKINDS[kind];
+    // التوزيع حسب الموجة: الأنواع الصعبة تظهر تدريجياً، والعمالقة قليلون (حد أقصى حيّ)
+    const W = Z.wave, giants = [...this.players.values()].filter(q => q.alive && q.zombie === 'giant').length;
+    const w = { walker: 5, rotten: 3, runner: W >= 2 ? 1.5 + W * 0.35 : 0, bomber: W >= 3 ? 0.6 + W * 0.12 : 0, brute: W >= 3 ? 0.5 + W * 0.15 : 0, giant: W >= 4 && giants < Math.min(3, 1 + Math.floor((W - 4) / 2)) ? 0.35 + W * 0.06 : 0 };
+    let tot = 0; for (const k in w) tot += w[k]; let r = this.rng() * tot, kind = 'walker'; for (const k in w) { r -= w[k]; if (r <= 0) { kind = k; break; } }
+    const K = ZKINDS[kind];
     const p = this.addPlayer({ name: K.name, team: 1, bot: true, char: 'zombie' });
     p.zombie = kind; p.brain = new ZombieBrain(this, p);
     p.pos = [n[0] + (this.rng() - 0.5), n[1] + 0.05, n[2] + (this.rng() - 0.5)]; p.vel = [0, 0, 0]; p.yaw = this.rng() * 6.28; p.alive = true; p.onGround = true;
-    p.hp = p.maxHp = Math.round((55 + Z.wave * 11) * K.hp); p.armor = 0; p.helmet = 0; p.bodyMul = K.spd * (1 + Math.min(0.25, Z.wave * 0.02)); p.dmgMul = K.dmg * (1 + Z.wave * 0.06);
-    p.inv = { 1: null, 2: null, 3: { id: 'makhlab', wd: WEAPONS.makhlab, mag: 0, reserve: 0 }, 4: [] }; p.slot = 3; p.prevSlot = 3; p.switchT = 0.3; p.meds = { b: 0, s: 0 }; p.spawnProt = 0; p.dmgBy.clear();
+    p.hp = p.maxHp = Math.round((50 + Z.wave * 9) * K.hp); p.zs = K.scale || 1; p.armor = 0; p.helmet = 0; p.bodyMul = K.spd * (1 + Math.min(0.25, Z.wave * 0.02)); p.dmgMul = K.dmg * (1 + Z.wave * 0.06);
+    p.inv = { 1: null, 2: null, 3: { id: 'makhlab', wd: K.scale > 1.3 ? { ...WEAPONS.makhlab, range: 2.7, rpm: 45 } : WEAPONS.makhlab, mag: 0, reserve: 0 }, 4: [] }; p.slot = 3; p.prevSlot = 3; p.switchT = 0.3; p.meds = { b: 0, s: 0 }; p.spawnProt = 0; p.dmgBy.clear();
     p.brain.reset(); this.events.push({ t: 'zspawn', id: p.id, k: kind, p: p.pos.slice() });
   }
   tickZombie(dt) {
     const Z = this.zw;
     for (const q of [...this.players.values()]) if (q.zombie && !q.alive && q.rmT && this.t > q.rmT) this.players.delete(q.id);
     let alive = 0; for (const q of this.players.values()) if (q.zombie && q.alive) alive++;
-    Z.spT -= dt; if (Z.queue > 0 && Z.spT <= 0 && alive < 12 + Math.min(8, Z.wave)) { this.spawnZombie(); Z.queue--; Z.spT = Math.max(0.35, 1.4 - Z.wave * 0.08) * (0.6 + this.rng() * 0.8); }
+    Z.spT -= dt; if (Z.queue > 0 && Z.spT <= 0 && alive < 9 + Math.min(6, Z.wave)) { this.spawnZombie(); Z.queue--; Z.spT = Math.max(0.35, 1.4 - Z.wave * 0.08) * (0.6 + this.rng() * 0.8); }
     alive = 0; for (const q of this.players.values()) if (q.zombie && q.alive) alive++; Z.left = Z.queue + alive;
     const humansAlive = [...this.players.values()].some(q => !q.zombie && q.alive);
     if (!humansAlive) { this.zEnd(1, 'سقط الجميع أمام الموتى'); return; }
@@ -319,7 +323,7 @@ export class Sim {
       this.phase = 'buy'; this.phaseT = this.buyTime;
       for (const q of this.players.values()) if (!q.zombie) {
         if (!q.alive) { this.spawn(q); this.events.push({ t: 'respawn', id: q.id }); }
-        else { q.hp = Math.min(q.maxHp, q.hp + 50); for (const k of [1, 2]) { const w = q.inv[k]; if (!w) continue; if (!q.sup) w.reserve = Math.max(w.reserve, WEAPONS[w.id].reserve); else w.reserve += (w.wd && w.wd.mag || 10) * 2; } }
+        else { q.hp = q.maxHp; q.meds = { b: Math.max(q.meds ? q.meds.b : 0, 2), s: q.meds ? q.meds.s : 0 }; for (const k of [1, 2]) { const w = q.inv[k]; if (!w) continue; if (!q.sup) w.reserve = Math.max(w.reserve, WEAPONS[w.id].reserve); else w.reserve += (w.wd && w.wd.mag || 10) * 2; } }
       }
       this.events.push({ t: 'zclear', n: Z.wave, kills: Z.kills });
     }
@@ -552,6 +556,9 @@ export class Sim {
     return { end: [x, y, z], kind: 'none', n: [0, 0, 0], mat: -1 };
   }
   hitPlayer(q, ox, oy, oz, d, maxT, back = 0) {
+    // الكائنات المكبّرة (عملاق الزومبي): نصغّر الشعاع لحجم الإنسان ثم نرجّع المسافة
+    const S = q.zs || 1;
+    if (S !== 1) { const px = q.pos[0], py = q.pos[1], pz = q.pos[2]; q.zs = 1; const h = this.hitPlayer(q, px + (ox - px) / S, py + (oy - py) / S, pz + (oz - pz) / S, d, maxT / S, back); q.zs = S; if (h) h.t *= S; return h; }
     const rw = back > 0 ? this.posAt(q, back) : null;
     const crouch = rw ? rw[3] : q.crouch, lean = rw ? rw[4] : (q.lean || 0), yaw = rw ? rw[5] : q.yaw;
     const eh = eyeHeight({ crouch }), px = rw ? rw[0] : q.pos[0], py = rw ? rw[1] : q.pos[1], pz = rw ? rw[2] : q.pos[2];
@@ -602,7 +609,7 @@ export class Sim {
       if (killer && killer.team !== q.team) { if (q.bot) killer.kb = (killer.kb || 0) + 1; else killer.kh = (killer.kh || 0) + 1; killer.kills++; killer.streak = (killer.streak || 0) + 1; if (hs) killer.hs++; }
       for (const [aid, d] of q.dmgBy) if (killer && aid !== killer.id && d >= 40) { const a = this.players.get(aid); if (a && a.team !== q.team) a.assists++; }
       if (this.tdm && this.phase === 'live') { if (!this.dom) this.score[1 - q.team]++; q.respawnT = this.respawnDelay; }
-      if (this.zw && q.zombie) { this.zw.left = Math.max(0, this.zw.left - 1); this.zw.kills++; q.rmT = this.t + 6; }
+      if (this.zw && q.zombie) { this.zw.left = Math.max(0, this.zw.left - 1); this.zw.kills++; q.rmT = this.t + 6; if (q.zombie === 'bomber' && !q.blew) { q.blew = true; this.nades.push({ id: this.nid++, kind: 'zboom', owner: q.id, team: 1, pos: [q.pos[0], q.pos[1] + 0.8, q.pos[2]], vel: [0, 0, 0], t: 0, fuse: 0.25, rest: 1, stuck: true }); } }
       this.events.push({ t: 'kill', v: q.id, k: killer ? killer.id : -1, w: weapon, hs, wall, pos: q.pos.slice(), d: dir ? [dir[0], dir[1], dir[2]] : null, streak: killer ? killer.streak : 0 });
     }
   }

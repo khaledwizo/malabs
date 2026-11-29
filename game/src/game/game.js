@@ -536,7 +536,7 @@ export class Game {
         case 'det': if (e.id === this.me) { Audio.play('beep'); UI.toast('💥 تفجير!'); } break;
         case 'zspawn': if (Math.random() < 0.5) Sfx.groan(e.p, 1); break;
         case 'zwave': UI.banner('الموجة ' + e.n + ' من ' + e.max, `${e.count} من الموتى قادمون`, 'lose', 2.6); Audio.play('stinger'); break;
-        case 'zclear': UI.banner('صمدتم!', `انتهت الموجة ${e.n} · الموجة التالية بعد لحظات — من سقط يعود`, 'win', 3); Audio.play('roundWin'); break;
+        case 'zclear': { const bonus = sim.online ? 0 : Economy.earn(15000 * e.n); UI.banner('صمدتم!', `انتهت الموجة ${e.n} · مكافأة ${bonus.toLocaleString('en')} د.ع · ذخيرة وصحة كاملة`, 'win', 3); } Audio.play('roundWin'); break;
         case 'bounce': Audio.play('bounce', e.p); break;
         case 'break': {
           const set = this.meshes && this.meshes.userData.setProp; if (set) set(e.id, false);
@@ -632,7 +632,7 @@ export class Game {
     // القنابل الطائرة
     const nseen = new Set();
     for (const n of sim.nades) {
-      if (n.kind === 'gas') continue;
+      if (n.kind === 'gas' || n.kind === 'zboom') continue;
       nseen.add(n.id); let mesh = this.nadeMeshes.get(n.id);
       if (!mesh) { mesh = buildGun(n.kind).group; mesh.scale.setScalar(1.2); this.scene.add(mesh); this.nadeMeshes.set(n.id, mesh); }
       mesh.position.set(n.pos[0], n.pos[1], n.pos[2]);

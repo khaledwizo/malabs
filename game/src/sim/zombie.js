@@ -4,9 +4,12 @@ import { Bot } from './bot.js';
 
 const angTo = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 export const ZKINDS = {
-  walker: { name: 'زومبي', hp: 1, spd: 0.62, dmg: 1, col: 0 },
-  runner: { name: 'زومبي راكض', hp: 0.7, spd: 1.08, dmg: 0.8, col: 1 },
-  brute: { name: 'زومبي ضخم', hp: 2.8, spd: 0.5, dmg: 1.8, col: 2 },
+  walker: { name: 'زومبي', hp: 1, spd: 0.6, dmg: 1 },
+  rotten: { name: 'زومبي متعفّن', hp: 1.25, spd: 0.52, dmg: 1.1 },
+  runner: { name: 'زومبي راكض', hp: 0.65, spd: 1.05, dmg: 0.75 },
+  bomber: { name: 'زومبي متفجّر', hp: 0.6, spd: 0.8, dmg: 0.6 },
+  brute: { name: 'زومبي ضخم', hp: 2.6, spd: 0.5, dmg: 1.6, scale: 1.2 },
+  giant: { name: 'زومبي عملاق', hp: 9, spd: 0.4, dmg: 3, scale: 1.75 },
 };
 
 export class ZombieBrain extends Bot {
@@ -40,7 +43,9 @@ export class ZombieBrain extends Bot {
     const wantYaw = Math.atan2(-mx, -mz) + Math.sin(s.t * 1.7 + this.wob) * 0.12 * (dist > 4 ? 1 : 0);
     const turn = 7 * dt; this.yaw += Math.max(-turn, Math.min(turn, angTo(this.yaw, wantYaw)));
     const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw), rx = Math.cos(this.yaw), rz = -Math.sin(this.yaw);
-    const reach = 1.35;
+    const reach = 1.35 * (p.zs || 1);
+    // المتفجّر: ينفجر بنفسه حين يلتصق بالإنسان
+    if (p.zombie === 'bomber' && dist < 1.7 && Math.abs(dy) < 1.5 && p.alive) { s.damage(p, null, 9999, 'zboom', false); return cmd; }
     if (dist > reach * 0.8) { cmd.mz = (mx * fx + mz * fz) / md; cmd.mx = (mx * rx + mz * rz) / md; }
     // الهجوم: يواجه الهدف ويضرب
     if (dist < reach + 0.35 && Math.abs(dy) < 1.4) {

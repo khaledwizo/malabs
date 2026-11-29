@@ -99,7 +99,7 @@ export class Quests {
   setOffer(q) {
     this.offer = q; if (!q) return;
     if (q.spawn === 'fighters') this.spawnFighters();
-    Audio.play('questNew'); this.g.ui && this.g.ui.toast2 && this.g.ui.toast2('مهمّة جديدة: ' + q.title + ' — النقطة الخضراء على الخريطة');
+    Audio.play('questNew'); // لا إشعار على الشاشة: علامة ! صفراء على الخريطة فقط (مثل سان أندرياس)
   }
   spawnFighters() {
     if (this.fighters) return; const A = this.g.ambient; if (!A || !A.on) return;
@@ -505,14 +505,14 @@ export class Quests {
   updateHud() {
     const el = $('qTrack'); if (!el) return;
     const A = this.act, g = this.g;
-    el.classList.toggle('on', !!(this.on && (A || this.offer || this.flower)));
+    el.classList.toggle('on', !!(this.on && (A || this.flower))); // المهمّة المتاحة تظهر على الخريطة فقط (مثل سان أندرياس)
     if (!this.on) return;
     let h = '';
     if (A && A.q.steps[A.i]) {
       const st = A.q.steps[A.i], m = Math.max(0, Math.ceil(A.left)), mm = Math.floor(m / 60), ss = String(m % 60).padStart(2, '0');
       const d = g.wps && g.wps.dist ? Math.round(g.wps.dist) : null;
       h = `<b>${esc(A.q.title)}</b><span class="qt ${m < 30 ? 'low' : ''}">${mm}:${ss}</span><div class="qs">● ${esc(st ? st.label : '')}${d ? ` <small>${d} م</small>` : ''}</div>${A.item ? `<div class="qi">معك: ${esc(A.item)}</div>` : ''}`;
-    } else if (this.offer) h = `<b class="g">مهمّة متاحة</b><div class="qs">${esc(this.offer.title)} — اذهب إلى النقطة الخضراء</div>`;
+    }
     if (this.flower) h += `<div class="qi">🌹 وردة ×${this.flower}</div>`;
     if (el._h !== h) { el._h = h; el.innerHTML = h; }
   }
