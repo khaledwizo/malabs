@@ -28,8 +28,10 @@ export class Reflections {
     }
   }
   // يخفي الماي والمطر والأشياء الشفافة اللي ما لازم تبين بالانعكاس
-  hide(on) {
-    if (on) { this.hidden.length = 0; const add = o => { if (o && o.visible) { o.visible = false; this.hidden.push(o); } }; (this.waters || []).forEach(add); const w = this.weather; if (w) { add(w.rain); add(w.splash); add(w.mist); } }
+  hide(on, probe) {
+    if (on) { this.hidden.length = 0; const add = o => { if (o && o.visible) { o.visible = false; this.hidden.push(o); } }; (this.waters || []).forEach(add); const w = this.weather; if (w) { add(w.rain); add(w.splash); add(w.mist); }
+      // المسبار ما يلتقط المركبات وشظاياها: هيكل منبعج (مثلّثات منطبقة) كان يطلّع بكسل NaN بالالتقاط، والـPMREM ينشره بكل البيئة فيسودّ العالم كلّه عدا الماي والسماء
+      if (probe) for (const o of this.scene.children) if (o.userData.noProbe) add(o); }
     else { for (const o of this.hidden) o.visible = true; this.hidden.length = 0; }
   }
   resize(w, h) { if (this.rt) { const k = this.Q.reflRes || 0.3; this.rt.setSize(Math.max(64, Math.round(w * k)), Math.max(64, Math.round(h * k))); } }
@@ -72,7 +74,7 @@ export class Reflections {
       this.cube.position.set(cam.position.x, Math.max(cam.position.y, 1.6), cam.position.z); this.cube.updateMatrixWorld();
     }
     const r = this.r, prevRT = r.getRenderTarget(), sAuto = r.shadowMap.autoUpdate, env = this.scene.environment;
-    r.shadowMap.autoUpdate = false; this.scene.environment = (this.weather && this.weather.envRT && this.weather.envRT.texture) || null; this.hide(true); // بيئة الطقس الثابتة أثناء الالتقاط: الحلقة الراجعة (المسبار يلتقط نفسه) كانت تتضخّم لدقائق حتى تصير لا نهائية فيسودّ كل شي عدا الماي والسماء
+    r.shadowMap.autoUpdate = false; this.scene.environment = (this.weather && this.weather.envRT && this.weather.envRT.texture) || null; this.hide(true, true); // بيئة الطقس الثابتة أثناء الالتقاط: الحلقة الراجعة (المسبار يلتقط نفسه) كانت تتضخّم لدقائق حتى تصير لا نهائية فيسودّ كل شي عدا الماي والسماء
     const cams = this.cube.children, f = this.face;
     r.setRenderTarget(this.cubeRT, f); r.clear(); r.render(this.scene, cams[f]);
     this.hide(false); r.setRenderTarget(prevRT); r.shadowMap.autoUpdate = sAuto; this.scene.environment = env;

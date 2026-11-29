@@ -754,3 +754,6 @@ body:not(.android) .natslot{display:none}
 #adOffer i{font-style:normal;opacity:.6;padding:0 4px;cursor:pointer}
 .btn.adbtn{display:block;margin:0 auto 10px;background:#3ac46a;color:#06200f;font-weight:800}
 #monetPop button{white-space:nowrap}
+#vehHud .vseg{flex:1;display:flex;gap:2px;height:7px}#vehHud .vseg b{flex:1;font:0/0 a;height:100%;border-radius:2px;background:rgba(255,255,255,.13)}#vehHud .vseg b.g{background:#6fd06a}#vehHud .vseg b.o{background:#ffb43a}#vehHud .vseg b.r{background:#e0453a}
+/* نجوم المطاردة مثل سان أندرياس: ثابتة والشرطة تراك، وترمش لمّا تفقد أثرك */
+#wanted{font-size:19px}#wanted i.f{animation:none;opacity:1}#wanted.lost i.f{animation:wantB .45s ease-in-out infinite alternate}

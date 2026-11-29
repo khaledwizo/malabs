@@ -83,7 +83,7 @@ export class Combat {
     const g = this.g, C = g.city, out = [];
     const add = w => { if (w && !w.hidden && !w.dead && !w.ghost && w.c && w.c.alive !== false && !w.knock) out.push({ n: w.n, w, kind: 'ped' }); };
     if (g.ambient) for (const w of g.ambient.walkers) add(w);
-    if (C && C.on) { for (const p of C.peds) add(p.w); if (C.ev && C.ev.walkers) for (const w of C.ev.walkers) add(w); for (const w of C.beg) add(w); for (const u of C.units) for (const o of u.off) if (!o.dead) out.push({ n: o.p, o, u, kind: 'cop' }); }
+    if (C && C.on) { for (const p of C.peds) add(p.w); if (C.ev && C.ev.walkers) for (const w of C.ev.walkers) add(w); for (const w of C.beg) add(w); for (const o of C.cops()) if (!o.dead) out.push({ n: o.p, o, kind: 'cop' }); }
     if (g.animals) for (const a of g.animals.list || []) if (!a.dead && a.n && a.size) out.push({ n: a.n, a, kind: 'animal' });
     return out;
   }
@@ -108,6 +108,7 @@ export class Combat {
     if (!this.on) return null; const g = this.g; let best = null;
     for (const T of this.people()) { if (Math.abs(T.n.x - ox) > maxT + 2 && Math.abs(T.n.z - oz) > maxT + 2) continue; const h = this.hitPerson(T, ox, oy, oz, d, best ? best.t : maxT); if (h) best = { ...h, T }; }
     for (const V of g.vehicles.list) { if (V === g.vehicles.drive || V.dead && V.D.kind === 'boat') continue; if (Math.hypot(V.x - ox, V.z - oz) > maxT + 6) continue; const t = this.hitCar(V, ox, oy, oz, d, best ? best.t : maxT); if (t >= 0) best = { t, part: 'car', V }; }
+    const C = g.city, H = C && C.heli; if (H && !H.dead) { const t = raySphere(ox, oy, oz, d[0], d[1], d[2], H.x, H.y, H.z, 2.1); if (t >= 0 && t < (best ? best.t : maxT)) return { t, part: 'car', kind: 'wall', mat: 3, n: [-d[0], -d[1], -d[2]], fn: (dmg, dir, at, by) => C.heliHit(dmg * 0.5, by) }; }
     if (!best) return null;
     if (best.V) { const V = best.V; return { t: best.t, part: 'car', kind: 'wall', mat: 2, n: [-d[0], -d[1], -d[2]], fn: (dmg, dir, at, by) => this.hurtCar(V, dmg, at, by) }; }
     const T = best.T; return { t: best.t, part: best.part, fn: (dmg, dir, at, by, melee) => this.hurtPerson(T, dmg, dir, at, by, best.part, melee) };
@@ -116,7 +117,7 @@ export class Combat {
     if (V.dead) return; const g = this.g, VH = g.vehicles;
     V.hp -= dmg * 0.22; if (VH.dent && Math.random() < 0.35) VH.dent(V, at[0], at[2], 4 + dmg * 0.05);
     Audio.play('impact', at, { mat: 2 }); if (g.fx) g.fx.impact(at, [0, 1, 0], 2);
-    if (by && by.id === g.me) { V.hitByMe = g.city ? g.city.t : 0; if (V.npc && g.city && Math.random() < 0.3) g.city.crime(V.police ? 1 : 0, V.police ? 'أطلقتَ النار على سيارة الشرطة!' : 'أطلقتَ النار على سيارة', -1, true); }
+    if (by && by.id === g.me) { V.hitByMe = g.city ? g.city.t : 0; if (V.npc && g.city && Math.random() < 0.3) g.city.crime(V.police ? 1 : 0, V.police ? 'أطلقتَ النار على سيارة الشرطة!' : 'أطلقتَ النار على سيارة', -1, V.police ? 'cop' : true); }
     if (V.hp <= 0) VH.explode(V);
   }
   hurtPerson(T, dmg, dir, at, by, part, melee) {
@@ -125,13 +126,13 @@ export class Combat {
     if (g.fx && T.kind !== 'animal') g.fx.blood(at, dir, Math.min(40, dmg), part === 'head', g.world);
     Audio.play(melee ? 'punch' : 'flesh', at);
     if (hp > 0) {
-      if (T.kind === 'ped') { if (g.ambient) g.ambient.flee(at); if (mine && C && !this.crimed.has(key)) { this.crimed.add(key); C.crime(1, melee ? 'اعتديتَ على أحد المارّة!' : 'أطلقتَ النار على أحد المارّة!', -3, true); C.say && C.say('angry', at); } if (melee && T.w.c.die) { T.w.knock = C ? C.t : 1; T.w.path = null; T.w.c.die(dir); setTimeout(() => { if (!T.w.dead) { T.w.c.revive(); T.w.knock = 0; } }, 2200); } }
-      else if (T.kind === 'cop' && mine && C && !this.crimed.has(key)) { this.crimed.add(key); C.crime(2, 'هاجمتَ شرطياً!', -6, true); }
+      if (T.kind === 'ped') { if (g.ambient) g.ambient.flee(at); if (mine && C && !this.crimed.has(key)) { this.crimed.add(key); C.crime(1, melee ? 'اعتديتَ على أحد المارّة!' : 'أطلقتَ النار على أحد المارّة!', -3, true, [T.n.x, T.n.y || 0, T.n.z]); C.say && C.say('angry', at); } if (melee && T.w.c.die) { T.w.knock = C ? C.t : 1; T.w.path = null; T.w.c.die(dir); setTimeout(() => { if (!T.w.dead) { T.w.c.revive(); T.w.knock = 0; } }, 2200); } }
+      else if (T.kind === 'cop' && mine && C && !this.crimed.has(key)) { this.crimed.add(key); C.crime(2, 'هاجمتَ شرطياً!', -6, 'cop'); }
       return;
     }
     // قتل
-    if (T.kind === 'ped') { const w = T.w; w.knock = C ? C.t : 1; w.killed = true; w.path = null; w.dead = true; w.c.die(dir); setTimeout(() => { g.scene.remove(w.c.root); }, 45000); if (g.ambient) g.ambient.flee(at); if (mine && C) C.crime(this.crimed.has(key) ? 1 : 2, 'قتلتَ أحد المارّة!', -10, true); }
-    else if (T.kind === 'cop') { T.o.dead = true; T.o.m.die(dir); setTimeout(() => g.scene.remove(T.o.m.root), 40000); if (mine && C) C.crime(this.crimed.has(key) ? 1 : 3, 'قتلتَ شرطياً!', -15, true); }
+    if (T.kind === 'ped') { const w = T.w; w.knock = C ? C.t : 1; w.killed = true; w.path = null; w.dead = true; w.c.die(dir); setTimeout(() => { g.scene.remove(w.c.root); }, 45000); if (g.ambient) g.ambient.flee(at); if (mine && C) C.crime(this.crimed.has(key) ? 1 : 2, 'قتلتَ أحد المارّة!', -10, true, [T.n.x, T.n.y || 0, T.n.z]); }
+    else if (T.kind === 'cop') { T.o.dead = true; T.o.dT = 0; T.o.m.deadT = -1; T.o.dieYaw = Math.atan2(dir[0], dir[2]); setTimeout(() => g.scene.remove(T.o.m.root), 40000); if (mine && C) C.crime(this.crimed.has(key) ? 1 : 3, 'قتلتَ شرطياً!', -15, 'cop'); }
     else if (T.kind === 'animal') { T.a.dead = true; if (T.a.m) T.a.m.rotation.z = Math.PI / 2; if (mine && C) C.crime(0, 'قتلتَ حيواناً بريئاً', -2); }
     if (g.fx && g.fx.bloodPool && T.kind !== 'animal') setTimeout(() => g.fx.bloodPool([T.n.x, T.n.y || 0, T.n.z], g.world, 0.6), 600);
     Audio.play('bodyFall', [T.n.x, 0.3, T.n.z]);
@@ -148,6 +149,7 @@ export class Combat {
       if (V === VH.drive) { const me = g.mp; if (me && V.hp <= 0) { VH.exit(true); } }
       if (V.hp <= 0) VH.explode(V);
     }
+    { const H = g.city && g.city.heli; if (H && !H.dead) { const d = Math.hypot(H.x - x, H.y - y, H.z - z); if (d < r + 2) g.city.heliHit(dmg * (1 - Math.min(1, Math.max(0, d - 2) / r)) * 1.5, o); } }
     for (const T of this.people()) { const d = Math.hypot(T.n.x - x, (T.n.y || 0) + 1 - y, T.n.z - z); if (d > r) continue; if (!g.world.los(x, y + 0.2, z, T.n.x, (T.n.y || 0) + 1, T.n.z)) continue; const dd = d || 1; this.hurtPerson(T, dmg * Math.pow(1 - d / r, 1.2), [(T.n.x - x) / dd, 0.5, (T.n.z - z) / dd], [T.n.x, (T.n.y || 0) + 1, T.n.z], o, 'chest'); }
     if (mine && g.city && g.city.on) { if (g.city.copNear(60)) g.city.crime(1, 'فجّرتَ أمام الشرطة!', -4, true); else g.city.crime(0, 'انفجار في المدينة', -2); }
   }
@@ -171,8 +173,8 @@ export class Combat {
   }
   // أهداف الإيم التلقائي في طور القصة: الشرطة حين تطاردك
   assistList() {
-    const C = this.g.city; if (!this.on || !C || !C.on || C.stars < 2) return [];
-    const out = []; for (const u of C.units) for (const o of u.off) if (!o.dead) out.push({ alive: true, team: -1, crouch: 0, pos: [o.p.x, o.p.y || 0, o.p.z], vel: [0, 0, 0] }); return out;
+    const C = this.g.city; if (!this.on || !C || !C.on || !C.stars) return [];
+    const out = []; for (const o of C.cops()) if (!o.dead) out.push({ alive: true, team: -1, crouch: 0, pos: [o.p.x, o.p.y || 0, o.p.z], vel: [0, 0, 0] }); return out;
   }
   // ===== محلّ السلاح =====
   findShop() { return ((this.g.info && this.g.info.pois) || []).filter(p => ['gun', 'ammo', 'armor', 'blade'].includes(p.kind)); }
@@ -197,15 +199,15 @@ export class Combat {
     this.blinkT = (this.blinkT || 0) + dt; if (this.blinkT > 1) { this.blinkT = 0; for (const n of g.sim.nades) if ((n.kind === 'sticky' && n.stuck) || (n.kind === 'mine' && n.t > NADES.mine.arm)) { const m = g.nadeMeshes.get(n.id); if (m && Math.hypot(n.pos[0] - me.pos[0], n.pos[2] - me.pos[2]) < 12) Audio.play('beep', n.pos); } }
   }
   copFire(dt) {
-    const g = this.g, C = g.city, me = g.mp; if (!C || !C.on || C.stars < 2 || !me.alive) return;
-    const tx = me.pos[0], ty = me.pos[1] + 1.2, tz = me.pos[2];
-    for (const u of C.units) for (const o of u.off) {
+    const g = this.g, C = g.city, me = g.mp; if (!C || !C.on || !C.mayShoot() || !me.alive) return;
+    const tx = me.pos[0], ty = me.pos[1] + 1.2, tz = me.pos[2], pw = { cop: 1, swat: 1.25, fbi: 1.35, army: 1.6 };
+    for (const o of C.cops()) {
       if (o.dead) continue; const P = o.p, d = Math.hypot(P.x - tx, P.z - tz); if (d > 32) continue;
       if ((o.fT = (o.fT ?? 1 + Math.random()) - dt) > 0) continue; o.fT = 0.55 + Math.random() * 0.9;
       const from = [P.x, (P.y || 0) + 1.45, P.z]; if (!g.world.los(from[0], from[1], from[2], tx, ty, tz)) continue;
       const hit = Math.random() < 0.42 * (1 - d / 40) * (g.drive ? 0.5 : 1), to = hit ? [tx, ty, tz] : [tx + (Math.random() - 0.5) * 2.5, ty + (Math.random() - 0.3) * 1.5, tz + (Math.random() - 0.5) * 2.5];
-      Audio.play('pistolHeavy', from); if (g.fx) { g.fx.tracer(from, to, 450); g.fx.muzzle(from, [(to[0] - from[0]) / d, 0, (to[2] - from[2]) / d], 1); }
-      if (hit) { if (g.drive) { g.drive.hp -= 3; } else g.sim.damage(me, null, 8 + Math.random() * 7, 'nisr', false, false, false, 0.3, 'chest', [(tx - P.x) / d, 0, (tz - P.z) / d]); }
+      Audio.play(o.kind && o.kind !== 'cop' ? 'rifle' : 'pistolHeavy', from); if (g.fx) { g.fx.tracer(from, to, 450); g.fx.muzzle(from, [(to[0] - from[0]) / d, 0, (to[2] - from[2]) / d], 1); }
+      if (hit) { if (g.drive) { g.drive.hp -= 3; } else g.sim.damage(me, null, (8 + Math.random() * 7) * (pw[o.kind] || 1), o.kind && o.kind !== 'cop' ? 'rafid' : 'nisr', false, false, false, 0.3, 'chest', [(tx - P.x) / d, 0, (tz - P.z) / d]); }
     }
   }
   // ===== عجلة الأسلحة =====

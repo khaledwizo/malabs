@@ -380,3 +380,27 @@ SECTION 10 (Nov 2026) — الأرباح ← وين وصلنا: القسم 10 خ
   pause menu + end screen; body.android class). game/monet.js Monet (game.monet): daily 7-day streak (rafidain.daily.v1),
   offer bar #adOffer (quest ×2, hospital refund, zombie revive once per wave), matchEnd button + rewarded interstitial with
   5 s intro & skip (≥ 6 min apart, not within 3 min of another ad).
+
+SECTION 10 fixes (Nov 2026) — مركبات صلبة، تكسّر 10 درجات، شرطة سان أندرياس، جبال ← وين وصلنا: بانتظار ملاحظات المستخدم، بعدها القسم 11
+- Black world (again): a dented car (computeVertexNormals on collapsed triangles → zero normals → NaN pixels) captured by
+  the env probe; PMREM spread the NaN over the whole environment. Fix: vehicles/debris roots carry userData.noProbe and
+  reflect.hide(true, true) hides them during probe capture; fixNormals() after denting; blackWatch first drops the probe
+  (scene.environment = weather.envRT) and now also runs without post-processing.
+- world/collide.js: World.dyn oriented boxes {x,z,fx,fz,hl,hw,y0,y1,br,ref,off} used by overlap (skip with F.DYN=64),
+  move (step-up / block / stand on top → res.dyn), groundBelow, dynPush(pos,r,h), ray (opt-in with F.DYN in skipFlags).
+  sim/move.js: p.standOn = res.dyn; findLedge rays use 70 (climb onto cars).
+- vehicles.js: mkBoxes (lower body + cabin; truck 3, bike/tuk 1, boats none), syncBoxes every frame (driver's own car off),
+  carry() moves/rotates the player standing on a car (also when citylife moves it). 10 damage stages STAGES/POWER/stageOf,
+  onStage(k): 2 dent · 3 bumper · 4 headlight · 5 glass · 6 smoke · 7 hood flies · 8 heavy smoke+sputter · 9 black smoke,
+  tail lights · 10 fire → explode (~5.5 s). HUD: 10-segment bar. Crash damage once per 0.45 s ((imp−6)×1.15). Stuck-inside
+  escape, rotate-off-wall. repair() rebuilds + re-applies the glb model. Garage = Pay 'n' Spray when wanted.
+- citylife.js police (GTA SA): crimes only give stars when witness(P) (foot cop 45 m / police car 75 m / heli 95 m with LOS);
+  'cop' as 4th crime arg = victim is police (always counts). 6 stars; force(): ★1-3 police, ★4 SWAT (black SUV), ★5 FBI,
+  ★6 army (green pickup); units [0,1,2,3,4,4,5]; nearby patrol converts to a chase unit; mayShoot() ★2+ or ★1 when armed;
+  ★3+ ramming + police helicopter (heliOn/updHeli/heliHit, searchlight, shoots from ★5, can be shot down, crashes).
+  Guards (2 at the station, 2 at the checkpoint), 2 parked police cars (lockpick → onTheft), 2 patrol cars in traffic
+  (carjack). Stars flash when unseen; lost after 8 + 5×stars s. cops() feeds combat.people / copFire / pushBodies (solid).
+  CharModel has no die(): dead cops animate via m.update({alive:false}).
+- Civilians killed by the sim (npcDie) now count as a witnessed-check crime in the lobby.
+- gfx/mountains.js buildMountains(bounds, extra): ridged-noise rock strips (vertex colours, flat shading) around the map edge
+  + low hills across the Tigris; added in Game constructor when info.bounds is wide.

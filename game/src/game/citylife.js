@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { HW, roadPt } from '../world/maps/highway.js';
 import { CharModel } from './chars.js';
 import { Walker, walkStep, freeSpot } from './ambient.js';
+import { VT } from './vehicles.js';
 import { Economy, fmtIQD } from './economy.js';
 import { Audio } from '../core/audio.js';
 import { Voices, voiceId } from '../core/voices.js';
@@ -87,12 +88,12 @@ export class CityLife {
     this.buildLights();
     // المتسوّلون
     for (const [x0, z0, yaw] of BEGGARS) { const [x, z] = freeSpot(g.world, x0, z0); const w = new Walker(g, 'elder2', x, z, { yaw, pose: 'sit', stool: false, name: 'شيخ فقير', seed: 4100 + this.beg.length * 7 }); w.home = [x, z]; this.beg.push(w); }
-    this.evT = 70 + Math.random() * 60; this.hud();
+    this.startPolice(); this.evT = 70 + Math.random() * 60; this.hud();
   }
   stop() {
     const g = this.g; this.on = false;
     for (const c of this.cars) this.VH.remove(c.V); this.cars = [];
-    this.clearUnits(); for (const p of this.peds) p.w.remove(); this.peds = []; for (const b of this.beg) b.remove(); this.beg = [];
+    this.clearUnits(); this.stopPolice(); for (const p of this.peds) p.w.remove(); this.peds = []; for (const b of this.beg) b.remove(); this.beg = [];
     if (this.ev) this.endEvent(true); if (this.lightG) { g.scene.remove(this.lightG); this.lightG = null; }
     this.stars = 0; this.hud();
   }
@@ -197,102 +198,186 @@ export class CityLife {
   // تُستدعى من vehicles عند صدم مركبة ثانية
   onCarHit(O, imp) {
     if (!this.on || !O || !O.npc) return; O.hitByMe = this.t;
-    if (O.police) { if (imp > 4) this.crime(1, 'صدمتَ سيارة الشرطة!', -4, true); return; }
+    if (O.police) { if (imp > 4) this.crime(1, 'صدمتَ سيارة الشرطة!', -4, 'cop'); return; }
     const c = this.cars.find(c => c.V === O); if (!c) return;
-    if (imp > 6 && (this.cd.hit || 0) < this.t) { this.cd.hit = this.t + 6; this.say('angry', [O.x, 0, O.z]); this.rep(-1); if (this.copNear(70)) this.crime(1, 'صدمتَ سيارة أمام الشرطة', -2); }
+    if (imp > 6 && (this.cd.hit || 0) < this.t) { this.cd.hit = this.t + 6; this.say('angry', [O.x, 0, O.z]); this.rep(-1); this.crime(1, 'صدمتَ سيارة', -1); }
   }
-  onExplode(V) { if (!this.on) return; if (V === this.VH.drive || (V.hitByMe && this.t - V.hitByMe < 8)) this.crime(V.police ? 3 : 2, 'فجّرتَ سيارة!', -6, true); }
-  copNear(r) { const me = this.g.mp; if (!me) return false; if (Math.hypot(me.pos[0] - HW.police[0], me.pos[2] - HW.police[1]) < r) return true; if (me.pos[0] > HW.check.x0 - 30 && me.pos[0] < HW.check.x1 + 30 && Math.abs(me.pos[2] - 21) < 25) return true; return this.units.some(u => Math.hypot(u.V.x - me.pos[0], u.V.z - me.pos[2]) < r); }
-  // جريمة: نجوم + سمعة (السمعة العالية تشفع بالمخالفة الصغيرة الأولى)
-  crime(n, why, dRep, witnessed) {
+  onExplode(V) { if (!this.on) return; if (V === this.VH.drive || (V.hitByMe && this.t - V.hitByMe < 8)) this.crime(V.police ? 3 : 2, 'فجّرتَ سيارة!', -6, V.police ? 'cop' : true, [V.x, V.y, V.z]); }
+  // ===== الشرطة (مثل سان أندرياس): ما تجي إلا إذا شافتك =====
+  // دوريتان تمشيان ويّا المرور، حرّاس بمركز الشرطة وبالسيطرة، وسيارتان واقفتان بالمركز (تنسرقان)
+  // ★ يعتقلونك (ما يرمون إلا إذا كنت مسلّحاً) · ★★ يرمون · ★★★ طيّارة الشرطة · ★★★★ القوات الخاصة · ★★★★★ مكافحة الإرهاب · ★★★★★★ الجيش
+  cops() { const L = []; for (const o of this.guards || []) L.push(o); for (const u of this.units) for (const o of u.off) L.push(o); return L; }
+  mkCop(x, z, kind = 'cop') {
+    const m = new CharModel(Math.random() < 0.5 ? 'mohammed' : 'ibrahim', 1); m.setWeapon(kind === 'cop' ? 'nisr' : kind === 'army' ? 'rafid' : 'battar'); this.g.scene.add(m.root);
+    if (kind !== 'cop') m.root.traverse(o => { if (o.isMesh && o.material && o.material.color && !o.userData.skin) { o.material = o.material.clone(); o.material.color.multiplyScalar(kind === 'army' ? 0.55 : 0.3); if (kind === 'army') o.material.color.lerp(new THREE.Color(0x4a5a2a), 0.5); } });
+    return { m, p: { x, y: 0, z, id: 0 }, shT: Math.random() * 4, kind, yaw: 0 };
+  }
+  // هل يشوف أحد من الشرطة النقطة P؟ (شرطي على قدميه 45م، سيارة شرطة 75م، الطيّارة 95م — وبخط نظر)
+  witness(P, cap = 999) {
+    const W = this.g.world, y = (P[1] || 0) + 1.2, los = (x, yy, z) => W.los(x, yy, z, P[0], y, P[2]);
+    for (const o of this.cops()) { if (o.dead) continue; const d = Math.hypot(o.p.x - P[0], o.p.z - P[2]); if (d < Math.min(cap, 45) && los(o.p.x, (o.p.y || 0) + 1.6, o.p.z)) return true; }
+    const cars = [...this.units.map(u => u.V), ...this.cars.filter(c => c.patrol).map(c => c.V)];
+    for (const V of cars) { if (!V || V.dead) continue; const d = Math.hypot(V.x - P[0], V.z - P[2]); if (d < Math.min(cap, 75) && los(V.x, V.y + 1.5, V.z)) return true; }
+    const H = this.heli; if (H && !H.dead && Math.hypot(H.x - P[0], H.z - P[2]) < Math.min(cap, 95) && los(H.x, H.y - 1.5, H.z)) return true;
+    return false;
+  }
+  copNear(r) { const me = this.g.mp; return !!me && this.witness(me.pos, r); }
+  mayShoot() { return this.stars >= 2 || (this.stars === 1 && this.g.mp && this.g.mp.armed); }
+  // جريمة: إذا ما شافك شرطي ما تاخذ نجوم (بس تنزل سمعتك) — والاعتداء على الشرطة نفسها يُحسب دائماً
+  crime(n, why, dRep, witnessed, at) {
     if (!this.on) return; if (dRep) this.rep(dRep); if (!n) { this.toast('⚠ ' + why); return; }
+    const me = this.g.mp, P = at || me.pos, seen = witnessed === 'cop' || (this.stars > 0 && this.seen) || this.witness(P) || (at && this.witness(me.pos));
+    if (!seen) { if ((this.cd.nw || 0) < this.t) { this.cd.nw = this.t + 6; this.toast('⚠ ' + why + ' — لم يرَك أحد من الشرطة'); } return; }
     if (this.stars === 0 && n === 1 && this.S.rep >= 40 && (this.cd.pardon || 0) < this.t) { this.cd.pardon = this.t + 90; this.toast('⚠ ' + why + ' — سمعتك الطيّبة شفعت لك هذه المرّة'); return; }
-    const was = this.stars; this.stars = Math.min(5, this.stars + n); this.lostT = 0; this.wantT = this.t; this.lastSeen = [...this.g.mp.pos];
-    if (this.stars > was) { this.toast('🚨 ' + why + ' — ' + '★'.repeat(this.stars)); Audio.play('alarm', null); }
+    const was = this.stars; this.stars = Math.min(6, this.stars + n); this.lostT = 0; this.seen = true; this.wantT = this.t; this.lastSeen = [...me.pos];
+    if (this.stars > was) { this.toast('🚨 ' + why + ' — ' + '★'.repeat(this.stars)); Audio.play('alarm', null); if (this.stars >= 3 && was < 3) setTimeout(() => this.on && this.stars >= 3 && this.toast('🚁 طيّارة الشرطة في الجوّ!'), 2500); }
     this.hud();
   }
-  // ===== الشرطة =====
-  clearUnits() { for (const u of this.units) { this.VH.remove(u.V); for (const o of u.off) this.g.scene.remove(o.m.root); } this.units = []; }
+  // سرقة سيارة واقفة (كسر القفل): جريمة إذا شافك أحد
+  onTheft(V) { if (V.police || (this.parked || []).includes(V)) this.crime(2, 'سرقتَ سيارة شرطة!', -6); else this.crime(1, 'سرقتَ سيارة', -2); }
+  clearUnits() { for (const u of this.units) { if (u.V.m && u.V !== this.VH.drive) this.VH.remove(u.V); for (const o of u.off) this.g.scene.remove(o.m.root); } this.units = []; }
+  // نجوم ← نوع القوّة
+  force() { const s = this.stars; return s >= 6 ? { type: 'pickup', color: 0x4a5a2a, kind: 'army', n: 3 } : s >= 5 ? { type: 'suv', color: 0x0c0d10, kind: 'fbi', n: 3 } : s >= 4 ? { type: 'suv', color: 0x15171c, kind: 'swat', n: 3 } : { type: 'police', kind: 'cop', n: 2 }; }
   spawnUnit(me) {
-    // نختار نقطة على مسارات المرور بعيدة 90-160م عن اللاعب، وإلا قرب المركز
+    // النجدة تجي من بعيد (80-170م) على شوارع المرور، مو تطلع قدّامك
     let best = null; for (const P of LOOPS) for (let i = 0; i < P.length; i += 3) { const d = Math.hypot(P[i][0] - me.pos[0], P[i][1] - me.pos[2]); if (d > 80 && d < 170 && (!best || Math.abs(d - 110) < Math.abs(best.d - 110))) best = { P, i, d }; }
     let x, z, yaw; if (best) { [x, z] = best.P[best.i]; const n = best.P[(best.i + 1) % best.P.length]; yaw = Math.atan2(-(n[0] - x), -(n[1] - z)); } else { x = HW.police[0]; z = 9; yaw = -Math.PI / 2; }
-    const V = this.VH.spawn('police', x, z, yaw, { fuel: 1 }); V.npc = true; V.police = true; V.locked = true; V.siren = true;
-    this.units.push({ V, off: [], st: 'chase', stuck: 0, rev: 0, nearT: 0, sirenT: 0 });
+    const F = this.force(), V = this.VH.spawn(F.type, x, z, yaw, { fuel: 1, color: F.color }); V.npc = true; V.police = true; V.locked = true; V.siren = true; if (F.kind !== 'cop') V.maxHp = V.hp = V.hp * 1.6;
+    this.units.push({ V, off: [], st: 'chase', stuck: 0, rev: 0, nearT: 0, sirenT: 0, kind: F.kind, n: F.n });
   }
+  // ===== البداية: الحرّاس والدوريات والسيارتان الواقفتان =====
+  startPolice() {
+    const g = this.g; this.guards = []; this.parked = [];
+    const [px, pz] = HW.police, G = [[px - 2, pz + 7, 0], [px + 2.5, pz + 7, 0], [...roadPt(279, -9.5), Math.PI / 2], [...roadPt(318, 9.5), -Math.PI / 2]];
+    for (const [x0, z0, yaw] of G) { const [x, z] = freeSpot(g.world, x0, z0); const o = this.mkCop(x, z); o.home = [x, z]; o.yaw = yaw; o.guard = true; this.guards.push(o); }
+    for (const [dx, dz] of [[-7, 3], [7, 3]]) { for (let k = 0; k < 6; k++) { const x = px + dx + k * 1.5 * Math.sign(dx), z = pz + dz, D0 = { D: VT.police, y: 0 }; if (!this.VH.blocked({ ...D0, x, z, yaw: 0 }, x, z, 0)) { const V = this.VH.spawn('police', x, z, 0, { fuel: 1 }); V.police = true; V.locked = true; this.parked.push(V); break; } } }
+    this.patrols();
+  }
+  patrols() { const n = this.cars.filter(c => c.patrol).length, me = this.g.mp; for (let k = n; k < 2; k++) { const li = k % 2, P = LOOPS[li]; for (let t = 0; t < 30; t++) { const i = Math.floor(Math.random() * P.length), [x, z] = P[i]; if (me && Math.hypot(me.pos[0] - x, me.pos[2] - z) < 70) continue; if (this.cars.some(c => Math.hypot(c.V.x - x, c.V.z - z) < 14)) continue; const c = this.addCar('police', li, i); c.patrol = true; c.V.police = true; break; } } }
+  stopPolice() { for (const o of this.guards || []) this.g.scene.remove(o.m.root); this.guards = []; for (const V of this.parked || []) if (V !== this.VH.drive) this.VH.remove(V); this.parked = []; this.heliOff(); }
   police(dt, me) {
     const VH = this.VH, drv = VH.drive;
+    if (!me.alive && this.stars) { this.stars = 0; this.hud(); }
+    for (const o of this.cops()) if (o.dead && (o.dT = (o.dT || 0) + dt) < 3) o.m.update({ alive: false, yaw: o.dieYaw || 0 }, dt); // الشرطي يطيح
+    if ((this.cd.pat = (this.cd.pat || 0) - dt) <= 0) { this.cd.pat = 45; if (!this.stars) this.patrols(); }
     if (this.stars > 0) {
-      const want = Math.min(4, this.stars); if (this.units.length < want && (this.cd.spawn || 0) < this.t) { this.cd.spawn = this.t + 6; this.spawnUnit(me); }
-      // هل تراك الشرطة؟
-      const P = drv ? [drv.x, drv.y + 1, drv.z] : [me.pos[0], me.pos[1] + 1.5, me.pos[2]]; let seen = false;
-      for (const u of this.units) { const s = [u.V.x, u.V.y + 1.6, u.V.z]; if (Math.hypot(s[0] - P[0], s[2] - P[2]) < 80 && this.g.world.los(s[0], s[1], s[2], P[0], P[1], P[2])) seen = true; for (const o of u.off) if (!o.dead && Math.hypot(o.p.x - P[0], o.p.z - P[2]) < 45) seen = true; }
-      if (this.copNear(25)) seen = true;
-      if (seen) { this.lostT = 0; this.lastSeen = [...P]; } else { this.lostT = (this.lostT || 0) + dt; if (this.lostT > 9 + this.stars * 4) { this.stars = 0; this.toast('😮‍💨 أفلتَّ من الشرطة'); this.hud(); } }
-      this.seen = seen;
+      const want = [0, 1, 2, 3, 4, 4, 5][this.stars]; if (this.units.length < want && (this.cd.spawn || 0) < this.t) { this.cd.spawn = this.t + 6;
+        // دورية قريبة تتحوّل لمطاردة قبل ما نجيب نجدة من بعيد
+        const c = this.cars.find(c => c.patrol && !c.V.dead && Math.hypot(c.V.x - me.pos[0], c.V.z - me.pos[2]) < 160);
+        if (c) { this.cars.splice(this.cars.indexOf(c), 1); c.V.siren = true; this.units.push({ V: c.V, off: [], st: 'chase', stuck: 0, rev: 0, nearT: 0, sirenT: 0, kind: 'cop', n: 2 }); } else this.spawnUnit(me); }
+      if (this.stars >= 3 && !this.heli && (this.cd.heli || 0) < this.t) this.heliOn(me);
+      // هل تراك الشرطة الآن؟
+      const P = drv ? [drv.x, drv.y, drv.z] : me.pos, seen = this.witness(P);
+      if (seen) { this.lostT = 0; this.lastSeen = [P[0], P[1], P[2]]; } else { this.lostT = (this.lostT || 0) + dt; if (this.lostT > 8 + this.stars * 5) { this.stars = 0; this.toast('😮‍💨 أفلتَّ من الشرطة'); } }
+      if (seen !== this.seen) { this.seen = seen; this.hud(); }
     }
-    if (this.stars === 0 && this.units.length) { for (const u of this.units.slice()) { const d = Math.hypot(u.V.x - me.pos[0], u.V.z - me.pos[2]); u.V.siren = false; for (const o of u.off) this.g.scene.remove(o.m.root); u.off = []; if (d > 60 || (u.leaveT = (u.leaveT || 0) + dt) > 20) { VH.remove(u.V); this.units.splice(this.units.indexOf(u), 1); } else VH.physics(u.V, dt, { thr: 0.5, steer: 0.3, brake: false }); } return; }
-    if (!this.stars) return;
+    this.updHeli(dt, me);
+    const chase = this.stars > 0;
+    // الحرّاس: يحرسون مكانهم، ويطاردونك إذا عليك نجوم وأنت قريب
+    for (const o of this.guards || []) { if (o.dead) { if (!chase && (o.deadT = (o.deadT || 0) + dt) > 90 && Math.hypot(o.home[0] - me.pos[0], o.home[1] - me.pos[2]) > 90) { this.g.scene.remove(o.m.root); Object.assign(o, this.mkCop(o.home[0], o.home[1]), { dead: false, deadT: 0, home: o.home, guard: true }); } continue; }
+      const far = Math.hypot(o.p.x - me.pos[0], o.p.z - me.pos[2]); if (far > 130) { o.m.root.visible = false; continue; } o.m.root.visible = true;
+      if (this.stepCop(o, dt, me, drv, chase && far < 70)) return this.bust(); }
+    if (!chase && this.units.length) { for (const u of this.units.slice()) { const d = Math.hypot(u.V.x - me.pos[0], u.V.z - me.pos[2]); u.V.siren = false; for (const o of u.off) this.g.scene.remove(o.m.root); u.off = []; if (!u.V.m || d > 60 || (u.leaveT = (u.leaveT || 0) + dt) > 20) { if (u.V.m && u.V !== drv) VH.remove(u.V); this.units.splice(this.units.indexOf(u), 1); } else if (u.V !== drv) VH.physics(u.V, dt, { thr: 0.5, steer: 0.3, brake: false }); } return; }
+    if (!chase) return;
     const tgt = this.lastSeen || [me.pos[0], 0, me.pos[2]];
     for (const u of this.units.slice()) {
-      const V = u.V; if (V.dead) { if ((u.deadT = (u.deadT || 0) + dt) > 15) { VH.remove(V); this.units.splice(this.units.indexOf(u), 1); } continue; }
+      const V = u.V; if (V.dead || V === drv) { if (V === drv || (u.deadT = (u.deadT || 0) + dt) > 15) { if (V !== drv && V.m) VH.remove(V); this.units.splice(this.units.indexOf(u), 1); } for (const o of u.off) if (this.stepCop(o, dt, me, drv, true)) return this.bust(); continue; }
       // صفّارة
       if ((u.sirenT -= dt) <= 0 && Audio.ctx) { u.sirenT = 1.0; const o = Audio.out([V.x, V.y + 1.5, V.z], 0.5, 8, 170), t = Audio.ctx.currentTime; Audio.osc(o, t, 0.5, 640, 1180, 'sawtooth', 0.09); Audio.osc(o, t + 0.5, 0.5, 1180, 640, 'sawtooth', 0.09); }
       const D0 = Math.hypot(tgt[0] - V.x, tgt[2] - V.z); let gx = tgt[0], gz = tgt[2];
       // بعيد: يمشي على شوارع المرور (بالاتجاه الأقصر، حتى لو بعكس السير) لحد ما يقترب
-      if (D0 > 35) { const P = LOOPS[u.li ?? (u.li = this.nearLoop(V.x, V.z))], N = P.length; const ni = (x, z, h) => { let b = h ?? 0, bd = 1e9; for (let k = 0; k < N; k += (h == null ? 1 : 1)) { const j = h == null ? k : (h + k - 20 + N) % N; if (h != null && k > 40) break; const d = Math.hypot(P[j][0] - x, P[j][1] - z); if (d < bd) { bd = d; b = j; } } return [b, bd]; };
+      if (D0 > 35) { const P = LOOPS[u.li ?? (u.li = this.nearLoop(V.x, V.z))], N = P.length; const ni = (x, z, h) => { let b = h ?? 0, bd = 1e9; for (let k = 0; k < N; k++) { const j = h == null ? k : (h + k - 20 + N) % N; if (h != null && k > 40) break; const d = Math.hypot(P[j][0] - x, P[j][1] - z); if (d < bd) { bd = d; b = j; } } return [b, bd]; };
         const [ci] = ni(V.x, V.z, u.ci); u.ci = ci; if ((u.pT = (u.pT || 0) - dt) <= 0) { u.pT = 1; u.pi = ni(tgt[0], tgt[2])[0]; } const fwd = (u.pi - ci + N) % N, dir = fwd <= N / 2 ? 1 : -1, ahead = P[(ci + dir * 4 + N) % N]; gx = ahead[0]; gz = ahead[1];
         if (Math.min(fwd, N - fwd) < 4 && !u.off.length && !drv) this.deploy(u); }
       const dx = gx - V.x, dz = gz - V.z, d = D0, want = Math.atan2(-dx, -dz), err = angTo(V.yaw, want);
       if (u.rev > 0) { u.rev -= dt; VH.physics(V, dt, { thr: -0.8, steer: -Math.sign(err) || 1 }); }
       else {
         const onFoot = !drv, close = d < (onFoot ? 12 : 6);
-        let thr = close && onFoot ? -0.6 : clamp(d / 15, 0.35, 1) * (Math.abs(err) > 1.2 ? 0.45 : 1); if (onFoot && d < 14 && V.speed < 1) thr = 0;
+        let thr = close && onFoot ? -0.6 : drv && this.stars >= 3 ? 1 : clamp(d / 15, 0.35, 1) * (Math.abs(err) > 1.2 ? 0.45 : 1); // من 3 نجوم يصدمونك بسيارتهم if (onFoot && d < 14 && V.speed < 1) thr = 0;
         if (thr > 0.3 && Math.abs(V.speed) < 0.4) { u.stuck += dt; if (u.stuck > 1.8) { u.stuck = 0; u.rev = 1.2; u.revN = (u.revN || 0) + 1; } } else { u.stuck = 0; if (V.speed > 4) u.revN = 0; }
         if (u.revN >= 2 && Math.hypot(V.x - me.pos[0], V.z - me.pos[2]) > 30 && u.ci != null) { u.revN = 0; this.snap(V, LOOPS[u.li], u.ci); }
         VH.physics(V, dt, { thr, steer: clamp(-err * 2.6, -1, 1), brake: onFoot && d < 10, boost: d > 60 && V.x > 256 });
-        // ينزلون على الأقدام
         if (onFoot && (d < 16 || (d < 45 && u.stuckT > 2.5)) && Math.abs(V.speed) < 1.5 && !u.off.length) this.deploy(u);
         u.stuckT = Math.abs(V.speed) < 0.6 ? (u.stuckT || 0) + dt : 0;
       }
       // الاعتقال وانت بالسيارة: إذا وقفت والشرطة لاصقة بيك
       if (drv && Math.hypot(V.x - drv.x, V.z - drv.z) < 7 && Math.abs(drv.speed) < 1.5) { u.nearT += dt; if (u.nearT > 2.5) return this.bust(); } else u.nearT = Math.max(0, u.nearT - dt);
-      // الشرطة على الأقدام
-      for (const o of u.off) {
-        if (o.dead) continue;
-        const P = o.p, tx = drv ? drv.x : me.pos[0], tz = drv ? drv.z : me.pos[2], dd = Math.hypot(tx - P.x, tz - P.z);
-        // يمشي على شبكة الطرق (الأزقّة) ويعيد الحساب كل ثانية ونص
-        if ((o.rT = (o.rT || 0) - dt) <= 0) { o.rT = 1.5; o.path = dd > 6 ? findPath(this.g.world, [P.x, 0, P.z], [tx, 0, tz], true) : null; o.pi = 1; }
-        let wx = tx, wz = tz; if (o.path && o.pi < o.path.length) { const q = o.path[o.pi]; if (Math.hypot(q[0] - P.x, q[1] - P.z) < 0.8) o.pi++; if (o.pi < o.path.length) { wx = o.path[o.pi][0]; wz = o.path[o.pi][1]; } }
-        const ddx = wx - P.x, ddz = wz - P.z, dw = Math.hypot(ddx, ddz) || 1, sp = dd > 1.4 ? 5.3 : 0;
-        if (sp) walkStep(this.g.world, P, ddx / dw, ddz / dw, sp * dt, true);
-        const yaw = Math.atan2(-ddx, -ddz); o.m.root.position.set(P.x, P.y || 0, P.z);
-        o.m.update({ alive: true, yaw, pitch: -0.05, speed: sp, vx: ddx / dw * sp, vz: ddz / dw * sp, crouch: 0, onGround: true, lean: 0, hurt: 9, ads: dd < 10 ? 1 : 0, reloading: false, fireT: 0 }, dt);
-        if ((o.shT -= dt) <= 0 && dd < 20) { o.shT = 6 + Math.random() * 4; this.say('policeShout', [P.x, 0, P.z]); }
-        if (!drv && dd < 1.5) { o.nT = (o.nT || 0) + dt; if (o.nT > 1.0) return this.bust(); } else o.nT = 0;
-      }
+      for (const o of u.off) if (!o.dead && this.stepCop(o, dt, me, drv, true)) return this.bust();
     }
+  }
+  // شرطي على قدميه: يطارد (أو يرجع لمكانه)، يصيح، ويعتقلك إذا لزمك ثانية
+  stepCop(o, dt, me, drv, chase) {
+    if (o.dead) return false; const P = o.p; let tx, tz;
+    if (chase) { tx = drv ? drv.x : me.pos[0]; tz = drv ? drv.z : me.pos[2]; } else if (o.home) { tx = o.home[0]; tz = o.home[1]; } else return false;
+    const dd = Math.hypot(tx - P.x, tz - P.z), stopAt = chase ? (this.mayShoot() && dd < 14 && this.g.world.los(P.x, 1.5, P.z, tx, 1.2, tz) ? 99 : 1.4) : 0.5;
+    if ((o.rT = (o.rT || 0) - dt) <= 0) { o.rT = 1.5; o.path = dd > 6 ? findPath(this.g.world, [P.x, 0, P.z], [tx, 0, tz], true) : null; o.pi = 1; }
+    let wx = tx, wz = tz; if (o.path && o.pi < o.path.length) { const q = o.path[o.pi]; if (Math.hypot(q[0] - P.x, q[1] - P.z) < 0.8) o.pi++; if (o.pi < o.path.length) { wx = o.path[o.pi][0]; wz = o.path[o.pi][1]; } }
+    const ddx = wx - P.x, ddz = wz - P.z, dw = Math.hypot(ddx, ddz) || 1, sp = dd > stopAt && dd > 0.5 ? (chase ? 5.3 : 2.2) : 0;
+    if (sp) walkStep(this.g.world, P, ddx / dw, ddz / dw, sp * dt, true);
+    const yaw = sp ? Math.atan2(-ddx, -ddz) : chase ? Math.atan2(-(tx - P.x), -(tz - P.z)) : o.yaw; o.m.root.position.set(P.x, P.y || 0, P.z);
+    o.m.update({ alive: true, yaw, pitch: -0.05, speed: sp, vx: ddx / dw * sp, vz: ddz / dw * sp, crouch: 0, onGround: true, lean: 0, hurt: 9, ads: chase && dd < 14 ? 1 : 0, reloading: false, fireT: 0 }, dt);
+    if (!chase) return false;
+    if ((o.shT -= dt) <= 0 && dd < 20) { o.shT = 6 + Math.random() * 4; this.say('policeShout', [P.x, 0, P.z]); }
+    if (!drv && dd < 1.5) { o.nT = (o.nT || 0) + dt; if (o.nT > 1.0) return true; } else o.nT = 0;
+    return false;
   }
   snap(V, P, i) { const [x, z] = P[i], [nx, nz] = P[(i + 1) % P.length]; V.x = x; V.z = z; V.y = 0; V.yaw = Math.atan2(-(nx - x), -(nz - z)); V.speed = 0; V.side = 0; V.pitch = V.roll = 0; this.VH.place(V); }
   nearLoop(x, z) { let b = 0, bd = 1e9; LOOPS.forEach((P, k) => { for (const q of P) { const d = Math.hypot(q[0] - x, q[1] - z); if (d < bd) { bd = d; b = k; } } }); return b; }
   deploy(u) {
-    const V = u.V, sx = Math.cos(V.yaw), sz = -Math.sin(V.yaw);
-    for (const s of [-1, 1]) { const m = new CharModel(s < 0 ? 'mohammed' : 'ibrahim', 1); m.setWeapon('nisr'); this.g.scene.add(m.root); const p = { x: V.x + sx * s * 1.6, y: V.y, z: V.z + sz * s * 1.6, id: 0 }; u.off.push({ m, p, shT: s < 0 ? 0 : 3 }); }
+    const V = u.V, sx = Math.cos(V.yaw), sz = -Math.sin(V.yaw), fx = -Math.sin(V.yaw), fz = -Math.cos(V.yaw), n = u.n || 2;
+    for (let k = 0; k < n; k++) { const s = k % 2 ? 1 : -1, b = k < 2 ? 0 : -1.6, o = this.mkCop(V.x + sx * s * (V.D.W / 2 + 0.7) + fx * b, V.z + sz * s * (V.D.W / 2 + 0.7) + fz * b, u.kind || 'cop'); o.p.y = V.y; o.shT = k * 2; u.off.push(o); }
     this.say('policeShout', [V.x, 0, V.z]);
   }
+  // ===== طيّارة الشرطة (من 3 نجوم): تحوم فوگك وتكشفك، ومن 5 نجوم ترمي — وتنضرب وتطيح =====
+  heliOn(me) {
+    const G = new THREE.Group(), M = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.5, metalness: 0.3 }), blue = M(0x1a3a8a), white = M(0xf0f0f0), dark = M(0x15171a), glass = new THREE.MeshStandardMaterial({ color: 0x1a232c, roughness: 0.1, metalness: 0.6 });
+    const add = (g, m, x, y, z, p = G) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); p.add(o); return o; };
+    add(new THREE.SphereGeometry(1.25, 14, 10), blue, 0, 0, 0).scale.set(1, 0.95, 1.6); add(new THREE.SphereGeometry(1.05, 12, 8), glass, 0, 0.15, -1.1).scale.set(0.95, 0.8, 0.9);
+    add(new THREE.BoxGeometry(2.55, 0.2, 2.4), white, 0, -0.35, 0.1); add(new THREE.CylinderGeometry(0.22, 0.12, 4.6, 8), blue, 0, 0.25, 3.4).rotation.x = Math.PI / 2;
+    add(new THREE.BoxGeometry(0.08, 1.2, 0.7), blue, 0, 0.8, 5.5); const tr = add(new THREE.BoxGeometry(0.06, 1.5, 0.12), dark, 0.18, 0.75, 5.6);
+    for (const s of [-1, 1]) { add(new THREE.BoxGeometry(0.08, 0.08, 3.2), dark, s * 0.95, -1.35, 0); for (const z of [-0.7, 0.7]) add(new THREE.BoxGeometry(0.06, 0.5, 0.06), dark, s * 0.85, -1.1, z); }
+    add(new THREE.CylinderGeometry(0.12, 0.12, 0.5, 8), dark, 0, 1.3, 0); const rot = new THREE.Group(); rot.position.y = 1.55; G.add(rot);
+    for (const a of [0, Math.PI / 2]) add(new THREE.BoxGeometry(0.28, 0.04, 10.5), dark, 0, 0, 0, rot).rotation.y = a;
+    const lightM = new THREE.MeshBasicMaterial({ color: 0xfff2c0, transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(4, 30, 20, 1, true), lightM); cone.geometry.translate(0, -15, 0); G.add(cone);
+    G.userData.noProbe = true; this.g.scene.add(G);
+    const a = Math.random() * 6.28; this.heli = { G, rot, tr, cone, x: me.pos[0] + Math.cos(a) * 140, z: me.pos[2] + Math.sin(a) * 140, y: 40, vy: 0, yaw: 0, hp: 320, dead: false, fT: 3, a, sT: 0 };
+  }
+  heliOff() { if (this.heli) { this.g.scene.remove(this.heli.G); this.heli = null; } }
+  heliHit(dmg, by) { const H = this.heli; if (!H || H.dead) return; H.hp -= dmg; if (this.g.fx) this.g.fx.impact([H.x, H.y, H.z], [0, -1, 0], 3); Audio.play('impact', [H.x, H.y, H.z], { mat: 3 }); if (by && by.id === this.g.me) this.crime(1, 'أطلقتَ النار على طيّارة الشرطة!', -4, 'cop');
+    if (H.hp <= 0) { H.dead = true; H.vy = 0; this.toast('🚁💥 أسقطتَ طيّارة الشرطة!'); this.crime(2, 'أسقطتَ طيّارة الشرطة!', -10, 'cop'); if (this.g.fx) this.g.fx.explosion([H.x, H.y, H.z], 'frag'); Audio.play('boom', [H.x, H.y, H.z]); } }
+  updHeli(dt, me) {
+    const H = this.heli; if (!H) return; const G = H.G;
+    if (H.dead) { H.vy -= 12 * dt; H.y += H.vy * dt; H.yaw += dt * 4; H.rot.rotation.y += dt * 8; const gy = 0.5; if (H.y <= gy + 1.3) { if (!H.crashed) { H.crashed = true; if (this.g.fx) this.g.fx.explosion([H.x, gy + 1, H.z], 'frag'); Audio.play('boom', [H.x, gy + 1, H.z]); const d = Math.hypot(me.pos[0] - H.x, me.pos[2] - H.z); if (d < 8 && me.alive) this.g.sim.damage(me, null, (8 - d) * 25, 'frag', false); G.traverse(o => { if (o.isMesh && o !== H.cone) o.material = new THREE.MeshStandardMaterial({ color: 0x1a1612, roughness: 1 }); }); H.cone.visible = false; this.cd.heli = this.t + 40; setTimeout(() => { if (this.heli === H) this.heliOff(); }, 20000); } H.y = gy + 1.3; } G.position.set(H.x, H.y, H.z); G.rotation.set(0.2, H.yaw, 0.3); return; }
+    const leave = this.stars < 3, tg = this.lastSeen || me.pos; H.a += dt * 0.25;
+    const tx = leave ? H.x + Math.cos(H.a) * 300 : tg[0] + Math.cos(H.a) * 16, tz = leave ? H.z + Math.sin(H.a) * 300 : tg[2] + Math.sin(H.a) * 16, ty = leave ? 60 : 22;
+    const dx = tx - H.x, dz = tz - H.z, d = Math.hypot(dx, dz), sp = Math.min(leave ? 30 : 24, d * 0.8);
+    if (d > 0.1) { H.x += dx / d * sp * dt; H.z += dz / d * sp * dt; } H.y += (ty - H.y) * Math.min(1, dt * 0.8);
+    const want = Math.atan2(-(me.pos[0] - H.x), -(me.pos[2] - H.z)); H.yaw += angTo(H.yaw, want) * Math.min(1, dt * 1.5);
+    G.position.set(H.x, H.y, H.z); G.rotation.set(Math.min(0.25, sp / 100), H.yaw, 0); H.rot.rotation.y += dt * 38; H.tr.rotation.x += dt * 50;
+    // الكشّاف على اللاعب
+    const lx = me.pos[0] - H.x, ly = me.pos[1] - H.y, lz = me.pos[2] - H.z; H.cone.visible = !leave; H.cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(lx, ly, lz).normalize()); H.cone.quaternion.premultiply(G.quaternion.clone().invert());
+    // صوت المراوح
+    if ((H.sT -= dt) <= 0 && Audio.ctx) { H.sT = 0.14; const o = Audio.out([H.x, H.y, H.z], 0.35, 10, 220), t = Audio.ctx.currentTime; Audio.osc(o, t, 0.09, 70, 45, 'sawtooth', 0.12); }
+    if (leave) { if (Math.hypot(H.x - me.pos[0], H.z - me.pos[2]) > 260) this.heliOff(); return; }
+    // ترمي من 5 نجوم
+    if (this.stars >= 5 && me.alive && (H.fT -= dt) <= 0) { H.fT = 1.1 + Math.random(); const from = [H.x, H.y - 1.2, H.z], to = [me.pos[0], me.pos[1] + 1, me.pos[2]]; if (this.g.world.los(from[0], from[1], from[2], to[0], to[1], to[2])) { const hit = Math.random() < 0.28; Audio.play('rifle', from); if (this.g.fx) this.g.fx.tracer(from, hit ? to : [to[0] + (Math.random() - 0.5) * 3, to[1], to[2] + (Math.random() - 0.5) * 3], 500); if (hit) { if (this.VH.drive) this.VH.drive.hp -= 5; else this.g.sim.damage(me, null, 7 + Math.random() * 6, 'rafid', false); } } }
+  }
+  // صبغ سريع بكراج أبو جاسم يمحو المطاردة (مثل Pay 'n' Spray) — بشرط ما تكون الشرطة شايفتك
+  respray(V) { if (!this.stars) return 'لا أحد يطاردك'; if (this.seen) return 'الشرطة تراك الآن — اهرب منها أوّلاً'; const p = 50000 * this.stars; if (!Economy.spend(p)) return 'تحتاج ' + fmtIQD(p); this.stars = 0; this.lostT = 0; this.hud(); Audio.play('ui'); return '🎨 صُبِغت السيارة — الشرطة فقدت أثرك'; }
   bust() {
-    const g = this.g, me = g.mp, fine = Math.min(Economy.money, Math.max(25000, Math.round(Economy.money * 0.05 / 250) * 250));
+    const g = this.g, me = g.mp, fine = Math.min(Economy.money, Math.max(25000, Math.round(Economy.money * 0.05 * Math.max(1, this.stars) / 250) * 250));
     this.say('policeBust', [me.pos[0], 0, me.pos[2]]);
     if (this.VH.drive) this.VH.exit(true);
     let f = $('fadeFx'); if (!f) { f = document.createElement('div'); f.id = 'fadeFx'; document.body.appendChild(f); }
     f.textContent = '🚓 اعتُقِلتَ… غرامة ' + fmtIQD(fine); f.classList.add('on'); this.stars = 0; this.lostT = 0; this.hud();
-    setTimeout(() => { this.clearUnits(); Economy.spend(fine); me.pos[0] = HW.police[0]; me.pos[2] = HW.police[1] + 4; me.pos[1] = 0.32; me.vel[0] = me.vel[1] = me.vel[2] = 0; g.yaw = Math.PI; }, 900);
+    setTimeout(() => { this.clearUnits(); this.heliOff(); Economy.spend(fine); me.pos[0] = HW.police[0]; me.pos[2] = HW.police[1] + 4; me.pos[1] = 0.32; me.vel[0] = me.vel[1] = me.vel[2] = 0; g.yaw = Math.PI; }, 900);
     setTimeout(() => { f.classList.remove('on'); this.S.busted++; this.save(); this.rep(-5, 'اعتُقِلتَ وأُفرِج عنك من مركز الشرطة'); }, 2400);
   }
   hud() {
     let el = $('wanted'); if (!el) { el = document.createElement('div'); el.id = 'wanted'; document.body.appendChild(el); }
     el.classList.toggle('on', this.on && this.stars > 0); el.classList.toggle('lost', !this.seen);
-    el.innerHTML = [1, 2, 3, 4, 5].map(i => `<i class="${i <= this.stars ? 'f' : ''}">★</i>`).join('');
+    el.innerHTML = [1, 2, 3, 4, 5, 6].map(i => `<i class="${i <= this.stars ? 'f' : ''}">★</i>`).join('');
   }
   // ===== زر الاستعمال: المتسوّلون والأحداث =====
   interact(me) {
@@ -370,13 +455,13 @@ export class CityLife {
   // سرقة سيارة من سائقها (مثل GTA): السائق ينسحب ويطيح ويقوم يهرب أو يعصّب
   carjack(V) {
     const g = this.g, me = g.mp, c = this.cars.find(c => c.V === V), u = this.units.find(u => u.V === V), sx = Math.cos(V.yaw), sz = -Math.sin(V.yaw);
-    const w = new Walker(g, u ? 'youth' : pick(['citizen', 'youth', 'elder2']), V.x - sx * (V.D.W / 2 + 0.8), V.z - sz * (V.D.W / 2 + 0.8), { seed: 6600 + Math.floor(Math.random() * 300), sp: 3.6 });
+    const w = new Walker(g, u || (c && c.patrol) ? 'youth' : pick(['citizen', 'youth', 'elder2']), V.x - sx * (V.D.W / 2 + 0.8), V.z - sz * (V.D.W / 2 + 0.8), { seed: 6600 + Math.floor(Math.random() * 300), sp: 3.6 });
     w.ghost = true; w.c.die([-sx, 0, -sz]); this.peds.push({ w, t: -10 }); Audio.play('bodyFall', [w.n.x, 0.3, w.n.z]); Audio.play('flesh', [V.x, 1.2, V.z]);
     setTimeout(() => { if (!w.dead) { w.c.revive(); const n = this.node(me, 30, 60); if (n) w.goTo(n[0], n[2], () => { w.done = true; }); this.say('angry', [w.n.x, 0, w.n.z]); } }, 2200);
-    if (c) this.cars.splice(this.cars.indexOf(c), 1); if (u) { for (const o of u.off) g.scene.remove(o.m.root); this.units.splice(this.units.indexOf(u), 1); }
+    if (c) this.cars.splice(this.cars.indexOf(c), 1); if (u) { this.units.splice(this.units.indexOf(u), 1); if (u.off.length) this.units.push({ V: { dead: true, x: V.x, z: V.z, y: V.y, D: V.D }, off: u.off, deadT: -60, kind: u.kind }); }
     V.npc = false; V.locked = false; V.siren = false; V.stolen = true; V.speed = 0; this.VH.enter(V);
     this.S.thefts = (this.S.thefts || 0) + 1; this.save();
-    if (V.police) this.crime(2, 'سرقتَ سيارة شرطة!', -6); else this.crime(this.copNear(70) || Math.random() < 0.35 ? 1 : 0, 'سرقتَ سيارة من سائقها', -3);
+    if (V.police) this.crime(2, 'سرقتَ سيارة شرطة!', -6, 'cop'); else this.crime(1, 'سرقتَ سيارة من سائقها', -3);
   }
   repLine() { const r = this.S.rep, k = repRank(r); return { r, name: k[1], col: k[2] }; }
 }

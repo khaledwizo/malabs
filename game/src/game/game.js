@@ -29,6 +29,7 @@ import { Drone } from './drone.js';
 import { Waypoints } from './waypoint.js';
 import { Body } from './body.js';
 import { Vehicles } from './vehicles.js';
+import { buildMountains } from '../gfx/mountains.js';
 import { RoadTrip } from './roadtrip.js';
 import { CityLife } from './citylife.js';
 import { Animals } from './animals.js';
@@ -81,6 +82,8 @@ export class Game {
     this.buildLineup();
     // أهل السوق
     this.civs = (this.world.npcs || []).map(n => { const c = new Civilian(n); this.scene.add(c.root); return c; });
+    // نهاية العالم جبال (حول حدود الخريطة الكبيرة)، وتلال على الضفّة الثانية من دجلة
+    { const B = this.info && this.info.bounds; if (B && B[2] - B[0] > 400 && this.Q) { this.mountains = buildMountains([B[0] - 14, B[1] - 4, B[2] + 4, B[3] + 4], [[B[0] - 170, 66, 268, 66, 0, 1, 86, 26]]); this.scene.add(this.mountains); } }
     this.talk = new TalkManager(this, this.civs); this.folk = new ShrineFolk(this);
     // المرحلة 2: الأبواب، التأشير، المهام، وحياة السوق
     this.ui = UI; this.lobby = false; this.cine = false;
@@ -557,7 +560,7 @@ export class Game {
         }
         case 'reset': this.resetWorldVis(); break;
         case 'npcHit': { const c = this.civs && this.civs[e.id]; if (c && e.p && !c.away) { const d = me ? [e.p[0] - me.pos[0], 0, e.p[2] - me.pos[2]] : [0, 0, 1]; this.fx.blood(e.p, d, 25, false, this.world); Audio.play('flesh', e.p); } break; }
-        case 'npcDie': { const c = this.civs && this.civs[e.id]; if (!c) break; c.die(e.d); if (!e.silent) { setTimeout(() => { this.fx.bloodPool([c.n.x, c.n.y, c.n.z], this.world, 0.55 + Math.random() * 0.25); Audio.play('bodyFall', [c.n.x, 0.3, c.n.z]); }, 650); if (e.k === this.me) UI.toast('قتلتَ أحد أهل السوق!'); } break; }
+        case 'npcDie': { const c = this.civs && this.civs[e.id]; if (!c) break; c.die(e.d); if (!e.silent) { setTimeout(() => { this.fx.bloodPool([c.n.x, c.n.y, c.n.z], this.world, 0.55 + Math.random() * 0.25); Audio.play('bodyFall', [c.n.x, 0.3, c.n.z]); }, 650); if (e.k === this.me) { UI.toast('قتلتَ أحد أهل السوق!'); if (this.lobby && this.city && this.city.on) this.city.crime(2, 'قتلتَ أحد أهل السوق!', -10, true, [c.n.x, 0, c.n.z]); } } break; }
         case 'heal': if (e.k >= 3) { if (e.id === this.me && !this.lobby) { const pr = FOOD_PRICE[e.k === 3 ? 'lablabi' : 'tea']; Economy.spend(pr); } if (e.id === this.me) { const pr = this.lobby ? 'مجّاناً' : `${fmtIQD(FOOD_PRICE[e.k === 3 ? 'lablabi' : 'tea'])} · باقٍ ${e.left ?? '?'}`; UI.toast(e.k === 3 ? `تأكل لبلبي حارّاً… (${pr})` : `تشرب كوب شاي… (${pr})`); } Audio.play('ui'); break; } if (e.id === this.me) this.vm.healT = e.k === 2 ? 4 : 2.4; Audio.play(e.k === 2 ? 'syringe' : 'bandage', e.id === this.me ? null : this.posOf(e.id)); break;
         case 'foodOut': if (e.id === this.me) UI.toast(e.k === 'lablabi' ? 'انتهت حصّتك من اللبلبي في هذه المعركة' : 'انتهت حصّتك من الشاي في هذه المعركة'); break;
         case 'foodFull': if (e.id === this.me) UI.toast('صحّتك كاملة، لا تحتاج'); break;
@@ -741,13 +744,13 @@ export class Game {
     const W = this.weather && this.weather.S; if (W && W.night > 0.5) return; if (document.body.classList.contains('uw')) return;
     const gl = this.renderer.getContext(), c = this.renderer.domElement, px = this._bwPx || (this._bwPx = new Uint8Array(4)); let black = 0;
     for (const [fx, fy] of [[0.2, 0.25], [0.5, 0.15], [0.8, 0.3], [0.35, 0.4]]) { gl.readPixels(Math.floor(c.width * fx), Math.floor(c.height * fy), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (px[0] + px[1] + px[2] < 2) black++; }
-    if (black >= 4) { this.bwHits = (this.bwHits || 0) + 1; if (this.bwHits === 2 && this.post.fx) { this.post.fx.ao = false; this.post.fx.ssr = false; console.warn('blackWatch: AO/SSR off'); } if (this.bwHits >= 4) { this.post.enabled = false; console.warn('blackWatch: post off'); } }
+    if (black >= 4) { this.bwHits = (this.bwHits || 0) + 1; if (this.bwHits === 1 && this.refl && this.refl.cube && this.weather && this.weather.envRT) { this.refl.cube = null; this.scene.environment = this.weather.envRT.texture; console.warn('blackWatch: probe off'); } if (this.bwHits === 2 && this.post && this.post.fx) { this.post.fx.ao = false; this.post.fx.ssr = false; console.warn('blackWatch: AO/SSR off'); } if (this.bwHits >= 4 && this.post) { this.post.enabled = false; console.warn('blackWatch: post off'); } }
     else if ((this.bwHits || 0) < 2) this.bwHits = 0;
   }
   draw(withVM) {
     const r = this.renderer; if (this.preDraw) this.preDraw(this.camera, 1 / 60); if (this.lobby && this.vehicles) this.vehicles.camHide(this.camera);
     if (this.post && this.post.enabled) { this.post.render(this.scene, this.camera, withVM ? this.vm : null); this.blackWatch(); if (UI.screen === 'loadout' || UI.screen === 'shop') this.renderShowcase(1 / 60); return; }
-    r.autoClear = true; r.render(this.scene, this.camera);
+    r.autoClear = true; r.render(this.scene, this.camera); this.blackWatch();
     if (withVM) { r.autoClear = false; r.clearDepth(); r.render(this.vm.scene, this.vm.cam); r.autoClear = true; }
     if (UI.screen === 'loadout' || UI.screen === 'shop') this.renderShowcase(1 / 60);
   }
@@ -842,8 +845,10 @@ export class Game {
   // الناس أجسام صلبة: اللاعب ما يعبر من خلال المارّة ولا اللي يركضون (ينزاح لبرّا بهدوء)
   pushBodies(me) {
     if (!me.alive || this.cine) return; const W = this.world, B = [];
+    if (!this.drive && !me.climb && W.dyn && W.dyn.length) W.dynPush(me.pos, 0.33, 1.7); // سيارة تحرّكت عليك: تنزاح لبرّا
     if (this.lobby && this.ambient) for (const w of this.ambient.walkers) if (!w.hidden && !w.dead && !w.ghost) B.push([w.n.x, w.n.z, w.n.y || 0, w.n.pose === 'sit' ? 0.3 : 0.27]);
     for (const c of this.civs || []) if (c.alive && !c.away && (c.fl || c.tour)) B.push([c.root.position.x, c.root.position.z, c.root.position.y, 0.27]);
+    if (this.lobby && this.city && this.city.on) for (const o of this.city.cops()) if (!o.dead) B.push([o.p.x, o.p.z, o.p.y || 0, 0.3]); // الشرطة أجسام صلبة
     for (const [x, z, y, r] of B) {
       if (Math.abs(y - me.pos[1]) > 1.4) continue; const dx = me.pos[0] - x, dz = me.pos[2] - z, d = Math.hypot(dx, dz), R = r + 0.33; if (d >= R) continue;
       const ux = d > 0.001 ? dx / d : 1, uz = d > 0.001 ? dz / d : 0, nx = x + ux * R, nz = z + uz * R;

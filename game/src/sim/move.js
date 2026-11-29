@@ -11,10 +11,10 @@ export function waterAt(world, x, z) { const W = world.waters; if (!W) return nu
 function findLedge(p, world, fx, fz, fromY, maxUp) {
   const r = PH.r, y0 = p.pos[1];
   // لازم جدار قريب بمستوى الصدر
-  const h = world.ray(p.pos[0], y0 + (p.swim ? 1.25 : 0.5), p.pos[2], fx, 0, fz, r + 0.55, 6);
+  const h = world.ray(p.pos[0], y0 + (p.swim ? 1.25 : 0.5), p.pos[2], fx, 0, fz, r + 0.55, 70); // 70 = 6 + المركبات (نتسلّق فوگ السيارة)
   if (!h) return null;
   const d = h.t + r + 0.12, tx = p.pos[0] + fx * d, tz = p.pos[2] + fz * d;
-  const top0 = fromY + maxUp + 0.25, down = world.ray(tx, top0, tz, 0, -1, 0, maxUp + 0.6, 6);
+  const top0 = fromY + maxUp + 0.25, down = world.ray(tx, top0, tz, 0, -1, 0, maxUp + 0.6, 70);
   if (!down) return null;
   const top = top0 - down.t, dh = top - fromY;
   if (dh < PH.climbMin - 0.25 || dh > maxUp) return null;
@@ -107,7 +107,7 @@ export function stepMove(p, cmd, dt, world, speedMul = 1) {
   const res = world.move(p.pos, v, dt, PH.r, height, wy !== null ? 0.65 : PH.step, p.onGround);
   p.edgeT = wy !== null && cmd.mz > 0.5 ? Math.max(0, (p.edgeT || 0) + ((res.hitX || res.hitZ) ? dt : -dt * 0.5)) : 0; // بالماي الضحل: يطلع تلقائياً على الحافة
   const wasAir = !p.onGround;
-  p.onGround = res.ground;
+  p.onGround = res.ground; p.standOn = res.ground ? res.dyn || null : null;
   p.landed = wasAir && res.ground ? -fallV : 0;
   // أعلى نقطة بالسقوط (للحركة والضرر)
   if (res.ground) p.fallTop = p.pos[1]; else p.fallTop = Math.max(p.fallTop ?? p.pos[1], p.pos[1]);

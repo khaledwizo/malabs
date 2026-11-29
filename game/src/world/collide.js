@@ -2,7 +2,10 @@
 // (رياضيات خالصة بلا رسوميات — يعمل في المتصفح وفي تطبيق السيرفر)
 
 export const MAT = { stone: 0, brick: 1, wood: 2, metal: 3, plaster: 4, sand: 5, cloth: 6, tile: 7, water: 8, glass: 9 };
-export const F = { THIN: 1, NOBULLET: 2, NOPLAYER: 4, LADDER: 8 };
+export const F = { THIN: 1, NOBULLET: 2, NOPLAYER: 4, LADDER: 8, DYN: 64 };
+// صناديق متحرّكة مائلة (المركبات): { x, z, fx, fz (اتجاه الطول), hl, hw (نصف الطول والعرض), y0, y1, ref }
+// تدخل بالتصادم والوقوف فوگها؛ والأشعة تفحصها بس إذا طُلب (F.DYN بعلم الطلب) حتى ما تحجب الرصاص (الرصاص يصيب السيارة بطريقته)
+function dynHit(D, px, pz, r) { if (D.off) return null; const dx = px - D.x, dz = pz - D.z; if (dx * dx + dz * dz > (D.br + r) * (D.br + r)) return null; const a = dx * D.fx + dz * D.fz, b = -dx * D.fz + dz * D.fx, ca = Math.max(-D.hl, Math.min(D.hl, a)), cb = Math.max(-D.hw, Math.min(D.hw, b)), ea = a - ca, eb = b - cb, d2 = ea * ea + eb * eb; if (d2 >= r * r) return null; return { a, b, d2 }; }
 
 export class World {
   constructor() {
@@ -11,6 +14,16 @@ export class World {
     this.cell = 4; this.grid = null; this.stamp = null; this.st = 1;
     this.bounds = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
     this.spawns = [[], []]; this.nav = null; this.name = '';
+    this.dyn = [];
+  }
+  // يدفع جسماً (دائرة r وارتفاع h) لبرّا الصناديق المتحرّكة؛ يرجع الصندوق اللي دفعه
+  dynPush(pos, r, h) {
+    let hit = null;
+    for (const D of this.dyn) { if (pos[1] + h <= D.y0 + 1e-3 || pos[1] >= D.y1 - 0.05) continue; const q = dynHit(D, pos[0], pos[2], r); if (!q) continue;
+      const pa = D.hl + r - Math.abs(q.a), pb = D.hw + r - Math.abs(q.b);
+      if (pa < pb) { const s = q.a >= 0 ? 1 : -1; pos[0] += D.fx * s * pa; pos[2] += D.fz * s * pa; } else { const s = q.b >= 0 ? 1 : -1; pos[0] += -D.fz * s * pb; pos[2] += D.fx * s * pb; }
+      hit = D; }
+    return hit;
   }
   add(minx, miny, minz, maxx, maxy, maxz, mat = 0, flags = 0) {
     if (maxx - minx < 1e-4 || maxy - miny < 1e-4 || maxz - minz < 1e-4) return -1;
@@ -50,6 +63,7 @@ export class World {
   // هل يتقاطع صندوق الجسم مع العالم؟
   overlap(px, py, pz, r, h, ignoreFlags = F.NOPLAYER) {
     const b = this.bf, e = 1e-4;
+    if (!(ignoreFlags & F.DYN)) for (const D of this.dyn) if (D.y0 < py + h - e && D.y1 > py + e && dynHit(D, px, pz, r)) return true;
     return this.query(px - r, pz - r, px + r, pz + r, i => {
       if (this.flags[i] & ignoreFlags) return false;
       const o = i * 6;
@@ -81,6 +95,9 @@ export class World {
           if (d > 0) pos[ax] = Math.min(pos[ax], b[o + ax] - r - e); else pos[ax] = Math.max(pos[ax], b[o + 3 + ax] + r + e);
           return false;
         });
+        // المركبات: نفس قاعدة الصعود (درجة) أو الصدّ، وإذا كان داخلها قبل الخطوة نخلّيه يطلع
+        for (const D of this.dyn) { if (D.y0 >= py + h - e || D.y1 <= py + e) continue; if (!dynHit(D, px, pz, r)) continue; if (dynHit(D, ax === 0 ? px - d : px, ax === 2 ? pz - d : pz, r)) continue;
+          if (onGround && D.y1 - py <= stepH && D.y1 > py) { stepTo = Math.max(stepTo, D.y1); continue; } blocked = true; pos[ax] -= d; }
         if (!blocked && stepTo > -1e8) { // (يشمل الأرضيات تحت الصفر: قاع البحيرة ودرجات المقلع)
           if (!this.overlap(pos[0], stepTo + e, pos[2], r, h)) { res.stepped += stepTo + e - pos[1]; pos[1] = stepTo + e; }
           else { pos[ax] -= d; blocked = true; }
@@ -104,25 +121,28 @@ export class World {
         else { pos[1] = Math.min(pos[1], b[o + 1] - h - e); res.ceil = true; }
         return false;
       });
+      for (const D of this.dyn) { if (D.y0 >= pos[1] + h - e || D.y1 <= pos[1] + e) continue; if (!dynHit(D, px, pz, r)) continue; hit = true;
+        if (dy <= 0) { pos[1] = Math.max(pos[1], D.y1 + e); res.ground = true; res.dyn = D; } else { pos[1] = Math.min(pos[1], D.y0 - h - e); res.ceil = true; } }
       if (hit) { vel[1] = 0; break; }
     }
     // التصاق بالأرض (للنزول على الدرج دون قفزات)
     if (!res.ground && onGround && vel[1] <= 0) {
       const snap = this.groundBelow(pos[0], pos[1], pos[2], r, stepH + 0.05);
-      if (snap !== null) { pos[1] = snap + e; res.ground = true; vel[1] = 0; }
+      if (snap !== null) { pos[1] = snap + e; res.ground = true; vel[1] = 0; if (this.gbDyn) res.dyn = this.gbDyn; }
     }
     if (!res.ground && vel[1] <= 0 && this.groundBelow(pos[0], pos[1], pos[2], r, 0.01) !== null) res.ground = true;
     return res;
   }
   // أعلى سطح تحت القدمين ضمن مسافة maxD
   groundBelow(px, py, pz, r, maxD) {
-    const b = this.bf; let best = null; const e = 1e-3;
+    const b = this.bf; let best = null; const e = 1e-3; this.gbDyn = null;
+    for (const D of this.dyn) { const top = D.y1; if (top <= py + e * 2 && top >= py - maxD && (best === null || top > best) && dynHit(D, px, pz, r)) { best = top; this.gbDyn = D; } }
     this.query(px - r, pz - r, px + r, pz + r, i => {
       if (this.flags[i] & F.NOPLAYER) return false;
       const o = i * 6;
       if (!(b[o] < px + r - e && b[o + 3] > px - r + e && b[o + 2] < pz + r - e && b[o + 5] > pz - r + e)) return false;
       const top = b[o + 4];
-      if (top <= py + e * 2 && top >= py - maxD && (best === null || top > best)) best = top;
+      if (top <= py + e * 2 && top >= py - maxD && (best === null || top > best)) { best = top; this.gbDyn = null; }
       return false;
     });
     return best;
@@ -157,6 +177,18 @@ export class World {
       else if ((cx < 0 && sx < 0) || (cz < 0 && sz < 0) || (cx >= this.gw && sx > 0) || (cz >= this.gh && sz > 0)) break;
       if (tmx < tmz) { t = tmx; tmx += tdx; cx += sx; } else { t = tmz; tmz += tdz; cz += sz; }
     }
+    let dynD = null;
+    if (skipFlags & F.DYN) for (const D of this.dyn) { // شعاع ضد صندوق مائل: نحوّل للإحداثيات المحلية
+      const rx = ox - D.x, rz = oz - D.z, la = rx * D.fx + rz * D.fz, lb = -rx * D.fz + rz * D.fx, da = dx * D.fx + dz * D.fz, db = -dx * D.fz + dz * D.fx;
+      let t0 = 0, t1 = best, nA = -1, ok = true;
+      for (const [o, d, lo, hi, k] of [[la, da, -D.hl, D.hl, 0], [oy, dy, D.y0, D.y1, 1], [lb, db, -D.hw, D.hw, 2]]) {
+        if (Math.abs(d) < 1e-9) { if (o < lo || o > hi) { ok = false; break; } continue; }
+        let u0 = (lo - o) / d, u1 = (hi - o) / d; if (u0 > u1) [u0, u1] = [u1, u0]; if (u0 > t0) { t0 = u0; nA = k; } if (u1 < t1) t1 = u1; if (t0 > t1) { ok = false; break; } }
+      if (ok && nA >= 0 && t0 < best) { best = t0; bi = -2; dynD = D; bn = nA; }
+    }
+    if (bi === -2) { const D = dynD; out.t = best; out.i = -1; out.mat = 3; out.flags = F.DYN; out.dyn = D; out.x = ox + dx * best; out.y = oy + dy * best; out.z = oz + dz * best;
+      if (bn === 1) { out.nx = 0; out.ny = -Math.sign(dy); out.nz = 0; } else { const rx = out.x - D.x, rz = out.z - D.z, la = rx * D.fx + rz * D.fz, lb = -rx * D.fz + rz * D.fx; if (bn === 0) { const s = Math.sign(la); out.nx = D.fx * s; out.nz = D.fz * s; } else { const s = Math.sign(lb); out.nx = -D.fz * s; out.nz = D.fx * s; } out.ny = 0; }
+      return out; }
     if (bi < 0) return null;
     out.t = best; out.i = bi; out.mat = this.mat[bi]; out.flags = this.flags[bi];
     out.nx = bn === 0 ? -Math.sign(dx) : 0; out.ny = bn === 1 ? -Math.sign(dy) : 0; out.nz = bn === 2 ? -Math.sign(dz) : 0;
