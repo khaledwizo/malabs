@@ -6,7 +6,7 @@ import { Settings } from './settings.js';
 const KEYMAP = {
   KeyW: 'fwd', ArrowUp: 'fwd', KeyS: 'back', ArrowDown: 'back', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
   Space: 'jump', ControlLeft: 'crouch', KeyC: 'crouch', ShiftLeft: 'walk', KeyR: 'reload', KeyG: 'grenade', KeyQ: 'leanL', KeyE: 'leanR',
-  Digit1: 'slot1', Digit2: 'slot2', Digit3: 'slot3', Digit4: 'slot4', KeyX: 'swap', Tab: 'score', Escape: 'pause', KeyF: 'use', KeyI: 'inspect', KeyV: 'drone', KeyB: 'loadout', KeyM: 'map', KeyH: 'horn', KeyT: 'vCam', KeyZ: 'det',
+  Digit1: 'slot1', Digit2: 'slot2', Digit3: 'slot3', Digit4: 'slot4', KeyX: 'swap', Tab: 'score', Escape: 'pause', KeyF: 'use', KeyI: 'inspect', KeyV: 'drone', KeyB: 'loadout', KeyM: 'map', KeyH: 'horn', KeyT: 'vCam', KeyZ: 'det', KeyJ: 'job',
 };
 const TOUCH_K = 0.0046, MOUSE_K = 0.0021; // راديان لكل بكسل قبل الحساسية
 
@@ -89,7 +89,7 @@ export const Input = {
     layer.addEventListener('contextmenu', e => e.preventDefault());
   },
   hit(c, x, y) {
-    if (!c.el || c.hidden || c.el.offsetParent === null) return false;
+    if (!c.el || c.hidden || !c.el.getClientRects().length) return false; // offsetParent يكون null للعناصر الثابتة (أزرار السياقة) فما ينفع
     const r = c.el.getBoundingClientRect(); if (!r.width) return false;
     const pad = c.pad ?? 8;
     if (c.round) { const cx = r.left + r.width / 2, cy = r.top + r.height / 2; return Math.hypot(x - cx, y - cy) <= r.width / 2 + pad; }

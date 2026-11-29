@@ -30,7 +30,7 @@ export class ZombieModel {
       if (this.gone) return;
       const s = SCALE[this.kind] || 1; scene.scale.setScalar(s); scene.rotation.y = Math.PI;
       const tint = GLB_TINT[this.kind] ? new THREE.Color(GLB_TINT[this.kind]) : null;
-      scene.traverse(o => { if (o.isMesh || o.isSkinnedMesh) { o.castShadow = true; o.frustumCulled = false; if (tint && o.material) { o.material = o.material.clone(); o.material.color.multiply(tint); } } });
+      scene.traverse(o => { if (o.isMesh || o.isSkinnedMesh) { o.castShadow = false; o.frustumCulled = false; /* الظل يضاعف كلفة الهيكل العظمي على الهاتف */ if (tint && o.material) { o.material = o.material.clone(); o.material.color.multiply(tint); } } });
       this.inner.add(scene); this.root.remove(this.fb.root); this.fb = null;
       this.mix = new THREE.AnimationMixer(scene); this.acts = {};
       for (const c of clips) this.acts[c.name] = this.mix.clipAction(c);

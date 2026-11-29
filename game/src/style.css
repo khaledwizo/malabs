@@ -721,3 +721,14 @@ body.driving #bWheel,body.driving #bDet{display:none!important}
 /* عدّاد صحة المركبة والوقود: صغير بالأسفل فوق شريط الصحة حتى لا يحجب المشهد */
 #vehHud{top:auto!important;bottom:calc(var(--sab,0px) + 44px)!important;left:50%!important;transform:translateX(-50%)!important;width:120px!important;min-width:0!important;padding:3px 8px!important;gap:2px!important;border-radius:8px!important;background:rgba(10,12,16,.45)!important;box-shadow:none!important}
 #vehHud .vf span{font-size:9px!important;width:12px}#vehHud .vh{height:4px!important}
+/* القسم 8: الوظائف والنادي */
+#jobBtn{position:fixed;display:none;z-index:31;top:calc(var(--sat,0px) + 88px);left:50%;transform:translateX(-50%);background:rgba(20,22,26,.78);color:#ffd76a;border:1.5px solid #ffd76a;border-radius:12px;padding:6px 14px;font:800 13px var(--fb);cursor:pointer;touch-action:none}
+#jobBtn.on{display:block}
+#jobHud{position:fixed;display:none;z-index:30;top:calc(var(--sat,0px) + 124px);left:50%;transform:translateX(-50%);background:rgba(10,12,16,.62);color:#fff;border-radius:10px;padding:5px 12px;font:700 12px var(--fb);text-align:center;pointer-events:none;min-width:180px}
+#jobHud.on{display:flex;flex-direction:column;gap:2px}#jobHud b{color:#ffd76a}#jobHud small{opacity:.8}
+#gymUI{position:fixed;inset:0;z-index:62;display:none;place-items:center;align-content:center;gap:10px;background:rgba(0,0,0,.6);color:#fff;font-family:var(--fb);text-align:center}
+#gymUI.on{display:grid}#gymUI b{font-size:20px;color:#ffd76a}
+#gymUI .gbar{position:relative;width:min(70vw,420px);height:22px;border-radius:11px;background:rgba(255,255,255,.12);overflow:hidden}
+#gymUI .gz{position:absolute;top:0;bottom:0;width:24%;background:rgba(90,200,90,.55)}#gymUI .gm{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2px;background:#fff;box-shadow:0 0 8px #fff}
+#gymUI .gbtn{font:900 20px var(--fb);padding:12px 36px;border-radius:14px;border:0;background:#f0b04a;color:#1d1306}
+#gymUI .gx{position:absolute;top:calc(var(--sat,0px) + 14px);right:calc(var(--sar,0px) + 14px);font-size:18px;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:10px;padding:6px 12px}

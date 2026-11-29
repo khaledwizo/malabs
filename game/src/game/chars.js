@@ -327,3 +327,30 @@ export class CharModel {
 
 // صورة مصغّرة للشخصية (لشاشة الاختيار)
 export function prewarmChars() { for (const id of Object.keys(CHARS)) charMats(id); }
+// القسم 8: لبس اللاعب من محل الأزياء والحلاق — مواد جديدة لنموذج واحد بس (ما تأثّر على الآخرين)
+// look = { jacket:'#hex', pants:'#hex', shirt:'#hex', hair:'#hex', face:'keep'|'clean'|'stubble'|'beard'|'mustache' }
+const dressCache = new Map();
+export function dressModel(model, charId, look) {
+  if (!model || !look || !CHARS[charId]) return;
+  const d = CHARS[charId], M = charMats(charId), key = charId + JSON.stringify(look);
+  let N = dressCache.get(key);
+  if (!N) {
+    const std = (o) => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.85, metalness: 0 }, o));
+    N = new Map();
+    if (look.jacket) { const jt = TX.fabric(256, { base: hexRgb(look.jacket) }); N.set(M.jacket, std({ map: jt.map, normalMap: jt.normalMap, roughness: 0.9 })); }
+    if (look.pants) { const pt = TX.fabric(256, { base: hexRgb(look.pants) }); N.set(M.pants, std({ map: pt.map, normalMap: pt.normalMap, roughness: 0.92 })); }
+    if (look.shirt) N.set(M.shirt, std({ color: look.shirt, roughness: 0.9 }));
+    if (look.hair) { const ht = TX.fabric(128, { base: hexRgb(look.hair) }); N.set(M.hair, std({ color: look.hair, map: ht.map, roughness: 0.75 })); }
+    if (look.face && look.face !== 'keep') {
+      const f = Object.assign({}, d.faceOpt || {}), hc = look.hair || d.hair;
+      delete f.beard; delete f.beardA; delete f.beardTex; delete f.stubble; delete f.mustache;
+      if (look.face === 'stubble') f.stubble = 'rgba(30,20,14,0.42)';
+      if (look.face === 'beard') { f.beard = hc; f.beardA = 0.92; f.beardTex = true; f.mustache = hc; }
+      if (look.face === 'mustache') f.mustache = hc;
+      N.set(M.face, std({ map: TX.face(256, Object.assign({ skin: d.skin }, f)), roughness: 0.6 }));
+    }
+    dressCache.set(key, N);
+  }
+  const swap = m0 => N.get(m0) || m0;
+  model.root.traverse(o => { if (!o.isMesh) return; if (!o.userData.dress0) o.userData.dress0 = o.material; const b = o.userData.dress0; o.material = Array.isArray(b) ? b.map(swap) : swap(b); });
+}

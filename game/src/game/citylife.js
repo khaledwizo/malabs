@@ -68,7 +68,7 @@ export class CityLife {
   say(group, pos, who) {
     const t = pick(CITY_LINES[group]), P = CITY_PER[who || LINE_WHO[group]], id = voiceId(P, t, false), me = this.g.mp;
     const d = pos && me ? Math.hypot(pos[0] - me.pos[0], pos[2] - me.pos[2]) : 2; if (d > 40) return;
-    if (Voices.has(id)) Voices.play(id, Math.max(0.15, Math.min(1, 1.25 - d / 30)) * Settings.volume * (Settings.talk ?? 0.9), () => { });
+    if (Voices.has(id)) Voices.amb(id, Math.max(0.15, Math.min(1, 1.25 - d / 30)) * Settings.volume * (Settings.talk ?? 0.9), () => { });
     this.g.ui.toast(`${P.name}: ${lite(t)}`);
   }
   rep(n, why) { const a = this.S.rep; this.S.rep = clamp(a + n, -100, 100); this.save(); if (why) this.toast(`${n > 0 ? '⬆' : '⬇'} السمعة ${n > 0 ? '+' : ''}${n} — ${why}`); const r0 = repRank(a)[1], r1 = repRank(this.S.rep)[1]; if (r0 !== r1) setTimeout(() => this.toast('صرتَ: ' + r1), 1500); }
@@ -162,7 +162,7 @@ export class CityLife {
     if (Math.hypot(P[c.i][0] - V.x, P[c.i][1] - V.z) > 10) { let best = c.i, bd = 1e9; for (let k = -15; k < 25; k++) { const j = (c.i + k + N) % N, d = Math.hypot(P[j][0] - V.x, P[j][1] - V.z); if (d < bd) { bd = d; best = j; } } c.i = (best + 1) % N; }
     const look = Math.min(6, 2 + Math.floor(Math.abs(V.speed) / 4)), T = P[(c.i + look - 2 + N) % N], fx = -Math.sin(V.yaw), fz = -Math.cos(V.yaw);
     const want = Math.atan2(-(T[0] - V.x), -(T[1] - V.z)), err = angTo(V.yaw, want);
-    let vt = c.broken ? 0 : P.lim[c.i];
+    let vt = c.broken ? 0 : P.lim[c.i] * (c.wanted ? 1.45 : 1); // المشتبه الهارب أسرع
     // الإشارات أمامه
     for (let k = 0; k < 14; k++) { const j = (c.i + k) % N, s = P.stop[j]; if (s < 0) continue; const st = this.lightState(s); if (st === 'g') break; const d = k * 2; if (st === 'y' && d < 6 && V.speed > 6) break; vt = Math.min(vt, Math.max(0, (d - 1.5) * 0.7)); break; }
     // عوائق: اللاعب، سياراته، السيارات الثانية، المارّة

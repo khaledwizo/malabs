@@ -48,8 +48,8 @@ export function buildEastRoad(B, C) {
     if (sign) signs.push({ text: sign, x: (x0 + x1) / 2, y: 3.75, z: 8.06, ry: 0, w: Math.min(7, x1 - x0 - 1.2), opt: { bg: sbg || '#16324a', border: '#d8b44a', fg: '#ffffff' } });
   };
   bld(94, 106, -6, 10.2, 'brickPale', 'مطعم الكورنيش', '#5a1a14'); bld(106, 120, -10, 13.6, 'plasterWhite', 'فندق دجلة', '#1d3d5a');
-  bld(138, 148, -4, 6.8, 'plasterOchre', 'أدوات احتياطية', '#3a3a3a');
-  bld(172, 186, -14, 17, 'concrete', null); bld(188, 196, -6, 10.2, 'brickPale', 'حلويات بغداد', '#7a2a4a');
+  bld(138, 148, -4, 6.8, 'plasterOchre', 'نادي الرافدين للحديد', '#2a2a2a');
+  bld(172, 179, -14, 17, 'concrete', 'أزياء الرافدين', '#4a2a5a'); bld(179, 186, -14, 17, 'concrete', 'حلاق أبو كرار', '#1a3a4a'); bld(188, 196, -6, 10.2, 'brickPale', 'حلويات بغداد', '#7a2a4a');
   bld(240, 250, -10, 13.6, 'plaster', 'صيدلية الكورنيش', '#0f5a3a');
   // ===== كراج أبو جاسم (x 122..136, z -5..7.5) =====
   B.box(121.6, 0, -5.6, 136.4, 6, -5, 'brickRed'); B.box(121, 0, -5.6, 122, 6, 8, 'brickRed'); B.box(136, 0, -5.6, 137, 6, 8, 'brickRed');

@@ -28,7 +28,7 @@ export class RoadTrip {
   say(group, pos) {
     const t = pick(TRIP_LINES[group]), P = TRIP_PER[LINE_PER[group]], id = voiceId(P, t, false);
     if ((this.cd['say'] || 0) > this.t) return; this.cd['say'] = this.t + 1.2;
-    if (Voices.has(id)) { const me = this.g.mp, d = pos && me ? Math.hypot(pos[0] - me.pos[0], pos[2] - me.pos[2]) : 2; Voices.play(id, Math.max(0.15, Math.min(1, 1.2 - d / 25)) * Settings.volume * (Settings.talk ?? 0.9), () => { }); }
+    if (Voices.has(id)) { const me = this.g.mp, d = pos && me ? Math.hypot(pos[0] - me.pos[0], pos[2] - me.pos[2]) : 2; Voices.amb(id, Math.max(0.15, Math.min(1, 1.2 - d / 25)) * Settings.volume * (Settings.talk ?? 0.9), () => { }); }
     this.g.ui.toast(`${P.name}: ${lite(t)}`);
   }
   // ===== لوحة خيارات عامة =====

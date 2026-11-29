@@ -335,3 +335,18 @@ SECTION 6 edits + SECTION 7 (Nov 2026) — الأسلحة والقتال وال�
   CharModel fallback). HUD top bar shows wave/kills/left. tools/fbx2glb.mjs + assets.mjs kind fbx7z build the zombie glb.
 - Fix: hitPlayer/hitNpc no longer reject rays that start inside the quick bounding sphere (point-blank knife/shots).
 - resprops.js shopProps() uses souq SHOP_SPOTS to place ph_ weapons/tools in the souq weapon shops.
+
+SECTION 7 fixes + SECTION 8 (Nov 2026) — المحلات والوظائف ← وين وصلنا: القسم 8 خلص، بانتظار ملاحظات المستخدم
+- Input.hit uses getClientRects (fixed-position #drv buttons have no offsetParent → driving buttons were dead on touch).
+- Voices.amb(id, vol, onEnd): street voices (talk.js, citylife.say, roadtrip.say, jobs.say) — one clear, others ×0.22,
+  overall ×0.7, ×0.2 while Voices.mainUntil (quest/mudhif dialogue). Vehicles: fpvLook() shows only cockpit in fpv,
+  self-healing body.driving, exit ≤ 9 m/s. Map: icon-only (no area names in lobby), declutter. Quest offer only on map.
+- Zombies: ZKINDS walker/rotten(CharModel)/runner/bomber(zboom nade on death)/brute/giant (p.zs hitbox scaling in
+  hitPlayer); zombie_city simplified (manifest simplify 0.2), no shadows.
+- game/services.js Services (game.services): POIs clothes/barber/gym/food/food2/bread/tea; dressModel() in chars.js
+  (per-model material swap, look saved in rafidain.look.v1); disguise clears stars if no cop within 40 m; gym rhythm UI.
+- game/jobs.js Jobs (game.jobs): #jobBtn (also KeyJ, registered as a touch control) and #jobHud; taxi/police/deliv
+  flows, citylife car .wanted (faster), sellFish to FISHER civ ×1.5. Lines in jobdata.js (voice_lines.mjs).
+- Quests: new step fields r (radius), drive (must arrive by car; auto exit), car {type,x,z,yaw} (spawnTemp tag 'quest'),
+  fight {foes:[{x,z,gun,pistol,hp,dmg}], msg} → sim bots (holdPos, noRespawn, armed, dmgOut). 8 city quests (city:true).
+- eastroad.js: buildings «أزياء الرافدين», «حلاق أبو كرار», «نادي الرافدين للحديد» (pois.js kinds clothes/barber/gym).

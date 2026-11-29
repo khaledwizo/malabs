@@ -53,6 +53,7 @@ export class Bot {
   pathBias(i) { if (!this.biasSeed) this.biasSeed = Math.random() * 1000; const x = Math.sin(i * 12.9898 + this.biasSeed) * 43758.5; return (x - Math.floor(x)) * 0.6; }
   pickPlan() {
     const s = this.s, p = this.p, enemyTeam = 1 - p.team;
+    if (p.holdPos) return { kind: 'hold', pos: p.holdPos, until: s.t + 4 }; // خصوم المهمّات يثبتون بمكانهم
     // طور الزومبي: الحلفاء يبقون قرب اللاعب ويحمون ظهره
     if (s.zomb) { const L = [...s.players.values()].find(q => !q.bot && q.alive) || p, a = (p.id * 2.1 + s.t * 0.05) % 6.28; return { kind: 'hold', pos: [L.pos[0] + Math.cos(a) * 3, L.pos[1], L.pos[2] + Math.sin(a) * 3], until: s.t + 3 }; }
     const enemySpawn = s.w.spawns[enemyTeam][0];

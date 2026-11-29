@@ -138,6 +138,7 @@ export class Mudhif {
     const id = voiceId(per, text, false), rec = Voices.has(id), readT = Math.max(2.2, 0.9 + text.length * 0.07);
     const dur = rec ? Math.max(Voices.dur(id) + 0.3, readT * 0.7) : readT;
     let el = null;
+    if (rec) Voices.mainUntil = performance.now() + Voices.dur(id) * 1000 + 300;
     if (rec) el = Voices.play(id, Math.min(1, Math.max(0.6, Settings.volume) * (Settings.talk ?? 0.9) * 1.25), () => { });
     else Audio.babble([civ ? civ.n.x : this.g.camera.position.x, 1.2, civ ? civ.n.z : this.g.camera.position.z], Math.max(0.8, readT - 0.6), 1 + (per.p || 0) / 100, Math.min(1, (Settings.talk ?? 0.9) * 1.1));
     if (civ) civ.c.say ? civ.c.say(dur) : (civ.c.talkT = dur);

@@ -137,7 +137,10 @@ export class Quests {
         if (st.hit || st.confront) this.updateHit(st, dt, me);
         else if (st.kill) this.updateTargets(st, dt, p);
         else if (st.find && me && !A.picked) { this.findObj(st.find); this.findMesh.visible = true; this.findMesh.rotation.y += dt; const near = Math.hypot(st.find.x - me.pos[0], st.find.z - me.pos[2]); if (p && Math.hypot(p[0] - me.pos[0], p[1] - me.pos[2]) < 7) g.wps.quest = null; this.findNear = near < 1.9; }
-        else if (me && p && !this.cine && !this.mg && Math.hypot(p[0] - me.pos[0], p[1] - me.pos[2]) < (typeof st.to === 'object' ? 2.0 : 2.6)) this.runStep();
+        else if (st.fight) this.updFight(st, dt, me);
+        else if (me && p && !this.cine && !this.mg && Math.hypot(p[0] - me.pos[0], p[1] - me.pos[2]) < (st.r || (g.drive ? 6 : typeof st.to === 'object' ? 2.0 : 2.6)) && (!st.drive || g.drive) && (!g.drive || Math.abs(g.drive.speed) < 3)) { if (g.drive) g.vehicles.exit(true); this.runStep(); }
+        else if (st.drive && !g.drive && me && p && Math.hypot(p[0] - me.pos[0], p[1] - me.pos[2]) < 6 && (this.dmsgT = (this.dmsgT || 0) - dt) <= 0) { this.dmsgT = 4; g.ui.toast('يجب أن تصلَ بالسيارة'); }
+        if (st.car && A.carI !== A.i) { A.carI = A.i; const c = st.car; g.vehicles.removeTemp('quest'); const V = g.vehicles.spawnTemp(c.type, c.x, c.z, c.yaw || 0, 'quest'); if (c.cargo) V.cargo = true; g.ui.toast('🚗 سيارة المهمّة جاهزة — ' + (c.hint || 'اركبها')); }
       }
     }
     this.updateHud();
@@ -186,6 +189,7 @@ export class Quests {
     const babble = () => { const p = c ? [c.n.x, c.n.y + 1.5, c.n.z] : null; Audio.babble(p || [this.g.camera.position.x, this.g.camera.position.y, this.g.camera.position.z], Math.max(0.8, readT - 0.6), 1 + (per.p || 0) / 100, Math.min(1, (Settings.talk ?? 0.9) * 1.1)); };
     const line = C.i;
     // إذا الملف الصوتي فشل بسرعة: نرجع لوقت القراءة والهمهمة (حتى ما يطفر السطر)
+    if (rec) Voices.mainUntil = performance.now() + Voices.dur(id) * 1000 + 300;
     C.el = rec ? Voices.play(id, Math.min(1, Math.max(0.6, Settings.volume) * (Settings.talk ?? 0.9) * 1.25), () => { if (this.cine !== C || C.i !== line) return; if (C.t < 0.4) { C.failed = true; C.dur = readT; babble(); } else { C.voiceDone = true; C.vEnd = C.t; } }) : null;
     if (!rec && !stage) babble();
     const me = this.g.mp;
@@ -281,10 +285,24 @@ export class Quests {
   }
   ignore(q) { this.cd[q.id] = this.t + 180; this.offer = null; this.offerT = 6; this.lastId = q.id; this.lastPos = this.giverPos(q) || this.lastPos; if (q.spawn === 'fighters') this.dropFighters(); }
   fail(why) {
-    const q = this.act.q; this.act = null; this.saveCur(); this.dropTargets(); this.dropHits(); this.kc = null; this.stab = 0; this.dropCarry(); if (this.mg) { this.mg.close(); this.mg = this.g.mg = null; } if (this.findMesh) this.findMesh.visible = false; this.lastPos = this.giverPos(q) || this.lastPos; this.g.wps.clearQuest(); this.cd[q.id] = this.t + 90; this.offerT = 6; this.endCine(true);
+    const q = this.act.q; this.dropFight(); this.g.vehicles.removeTemp('quest'); this.act = null; this.saveCur(); this.dropTargets(); this.dropHits(); this.kc = null; this.stab = 0; this.dropCarry(); if (this.mg) { this.mg.close(); this.mg = this.g.mg = null; } if (this.findMesh) this.findMesh.visible = false; this.lastPos = this.giverPos(q) || this.lastPos; this.g.wps.clearQuest(); this.cd[q.id] = this.t + 90; this.offerT = 6; this.endCine(true);
     if (q.spawn === 'fighters') this.dropFighters();
     Audio.play('questFail'); this.g.ui && this.g.ui.toast2 && this.g.ui.toast2(`فشلت المهمّة «${q.title}» — ${why} ستُعرَض عليك لاحقاً.`);
   }
+  // ---------- قتال بالمهمّة: خصوم مسلّحون (بوتات المحاكاة) يثبتون بمكانهم ويشتبكون ----------
+  // st.fight = { foes: [{ x, z, name, gun }], msg }
+  updFight(st, dt, me) {
+    const g = this.g, sim = g.sim, A = this.act; if (!sim || !me) return;
+    if (!this.foes) {
+      const f0 = st.fight.foes[0]; if (Math.hypot(f0.x - me.pos[0], f0.z - me.pos[2]) > 90) return;
+      this.foes = st.fight.foes.map((f, i) => { const p = sim.addPlayer({ name: f.name || 'مسلّح', team: 1 - (me.team || 0), bot: true, char: f.char || (i % 2 ? 'saif' : 'mohammed'), diff: 'easy', loadout: { primary: f.gun || null, secondary: f.pistol || 'dijla', nades: [] } });
+        sim.spawn(p, false); if (f.gun) { p.loadout.primary = f.gun; sim.equip(p); p.slot = 1; } p.pos = [f.x, f.y || 0.05, f.z]; p.holdPos = [f.x, f.y || 0, f.z]; p.armed = true; p.noRespawn = true; p.spawnProt = 0; p.dmgOut = f.dmg || 0.4; p.hp = p.maxHp = f.hp || 90; p.armor = 30; return p; });
+      g.ui.toast('⚠️ ' + (st.fight.msg || 'مسلّحون أمامك — احذر!'));
+    }
+    const alive = this.foes.filter(p => p.alive);
+    if (this.foes.length && !alive.length) { this.dropFight(true); this.runStep(); }
+  }
+  dropFight(keep) { const sim = this.g.sim; if (this.foes && sim) { const F = this.foes; this.foes = null; setTimeout(() => { for (const p of F) sim.players.delete(p.id); }, keep ? 8000 : 0); } }
   runStep() {
     const A = this.act, q = A.q, st = q.steps[A.i];
     // التسلسل: حوار الوصول ← اللعبة اللي تسوّيها بإيدك ← حوار بعدها ← الخطوة الجاية
@@ -314,7 +332,7 @@ export class Quests {
     else Audio.play('ui');
   }
   finish() {
-    const A = this.act, q = A.q; this.dropCarry(); this.lastPos = this.giverPos(q) || this.lastPos; if (q.cool) { this.coolUntil = this.coolUntil || {}; this.coolUntil[q.id] = this.t + q.cool; } let amt = (q.reward || 0) + (q.tip || 0) + (A.extra || 0);
+    const A = this.act, q = A.q; this.dropFight(); setTimeout(() => this.g.vehicles.removeTemp('quest'), 30000); this.dropCarry(); this.lastPos = this.giverPos(q) || this.lastPos; if (q.cool) { this.coolUntil = this.coolUntil || {}; this.coolUntil[q.id] = this.t + q.cool; } let amt = (q.reward || 0) + (q.tip || 0) + (A.extra || 0);
     if (q.id === 'tourist' && A.quiz !== undefined) amt = A.quiz >= 2 ? amt : A.quiz === 1 ? r250(amt * 0.6) : r250(amt * 0.35);
     this.play(q.outro, { q, done: () => {
       const got = Economy.earn(amt); this.S.done[q.id] = (this.S.done[q.id] || 0) + 1; this.save(); Progress.syncQuests();

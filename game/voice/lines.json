@@ -8960,6 +8960,1446 @@
   "shown": "انتهى، لم يبقَ أحدٌ يأخذُ الإتاوة."
  },
  {
+  "id": "3f229730",
+  "tag": "quest:cAmbulance",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+1%",
+  "rate": "+5%",
+  "volume": "+0%",
+  "text": "أسرِعْ يا بُنيّ! اتّصلوا من المقلع، عاملٌ سقطَ من المدرّجاتِ وانكسرَت رجلُه.",
+  "shown": "أسرِعْ يا بُنيّ! اتّصلوا من المقلع، عاملٌ سقطَ من المدرّجاتِ وانكسرَت رجلُه."
+ },
+ {
+  "id": "f8375f91",
+  "tag": "quest:cAmbulance",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+1%",
+  "rate": "+5%",
+  "volume": "+0%",
+  "text": "سيّارةُ الصيدليّةِ عندَ بابِ السوقِ في شارعِ أبي نؤاس. أحضِرْهُ إلى صيدليّةِ الكورنيش، وأنا أسبقُكَ إليها.",
+  "shown": "سيّارةُ الصيدليّةِ عندَ بابِ السوقِ في شارعِ أبي نؤاس. أحضِرْهُ إلى صيدليّةِ الكورنيش، وأنا أسبقُكَ إليها."
+ },
+ {
+  "id": "3cc80561",
+  "tag": "quest:cAmbulance:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "توكَّلْنا على اللَّه، لن أتأخّر.",
+  "shown": "توكَّلْنا على الله، لن أتأخّر."
+ },
+ {
+  "id": "4e1da241",
+  "tag": "quest:cAmbulance:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "توكَّلْنا على اللَّه، لن أتأخّر.",
+  "shown": "توكَّلْنا على الله، لن أتأخّر."
+ },
+ {
+  "id": "5c1f39b4",
+  "tag": "quest:cAmbulance:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "توكَّلْنا على اللَّه، لن أتأخّر.",
+  "shown": "توكَّلْنا على الله، لن أتأخّر."
+ },
+ {
+  "id": "f4a898aa",
+  "tag": "quest:cAmbulance:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "توكَّلْنا على اللَّه، لن أتأخّر.",
+  "shown": "توكَّلْنا على الله، لن أتأخّر."
+ },
+ {
+  "id": "31e0fe21",
+  "tag": "quest:cAmbulance",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+1%",
+  "rate": "+5%",
+  "volume": "+0%",
+  "text": "الحمدُ لِلَّه، جبَّرْناها في الوقت. لولاكَ لضاعَتْ رجلُه. هذا أجرُكَ يا بطل.",
+  "shown": "الحمدُ لله، جبَّرْناها في الوقت. لولاكَ لضاعَتْ رجلُه. هذا أجرُكَ يا بطل."
+ },
+ {
+  "id": "3fdec871",
+  "tag": "quest:cAmbulance:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "أينَ المصاب؟",
+  "shown": "أينَ المصاب؟"
+ },
+ {
+  "id": "3fe1d7d1",
+  "tag": "quest:cAmbulance:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "أينَ المصاب؟",
+  "shown": "أينَ المصاب؟"
+ },
+ {
+  "id": "bbd843ce",
+  "tag": "quest:cAmbulance:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "أينَ المصاب؟",
+  "shown": "أينَ المصاب؟"
+ },
+ {
+  "id": "d43ba62c",
+  "tag": "quest:cAmbulance:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "أينَ المصاب؟",
+  "shown": "أينَ المصاب؟"
+ },
+ {
+  "id": "52485687",
+  "tag": "quest:cAmbulance:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "تحمَّلْ يا أخي، سنصلُ الصيدليّةَ بسرعة. اصعَدْ معي.",
+  "shown": "تحمَّلْ يا أخي، سنصلُ الصيدليّةَ بسرعة. اصعَدْ معي."
+ },
+ {
+  "id": "7ae26d67",
+  "tag": "quest:cAmbulance:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "تحمَّلْ يا أخي، سنصلُ الصيدليّةَ بسرعة. اصعَدْ معي.",
+  "shown": "تحمَّلْ يا أخي، سنصلُ الصيدليّةَ بسرعة. اصعَدْ معي."
+ },
+ {
+  "id": "11886d78",
+  "tag": "quest:cAmbulance:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "تحمَّلْ يا أخي، سنصلُ الصيدليّةَ بسرعة. اصعَدْ معي.",
+  "shown": "تحمَّلْ يا أخي، سنصلُ الصيدليّةَ بسرعة. اصعَدْ معي."
+ },
+ {
+  "id": "336bb00a",
+  "tag": "quest:cAmbulance:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "تحمَّلْ يا أخي، سنصلُ الصيدليّةَ بسرعة. اصعَدْ معي.",
+  "shown": "تحمَّلْ يا أخي، سنصلُ الصيدليّةَ بسرعة. اصعَدْ معي."
+ },
+ {
+  "id": "a49ebde2",
+  "tag": "quest:cAmbulance:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "وصلنا! ساعِدوني في إنزالِه.",
+  "shown": "وصلنا! ساعِدوني في إنزالِه."
+ },
+ {
+  "id": "811121c2",
+  "tag": "quest:cAmbulance:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "وصلنا! ساعِدوني في إنزالِه.",
+  "shown": "وصلنا! ساعِدوني في إنزالِه."
+ },
+ {
+  "id": "cbae3171",
+  "tag": "quest:cAmbulance:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "وصلنا! ساعِدوني في إنزالِه.",
+  "shown": "وصلنا! ساعِدوني في إنزالِه."
+ },
+ {
+  "id": "8cbce10f",
+  "tag": "quest:cAmbulance:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "وصلنا! ساعِدوني في إنزالِه.",
+  "shown": "وصلنا! ساعِدوني في إنزالِه."
+ },
+ {
+  "id": "7112a0f5",
+  "tag": "quest:cFish",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-7%",
+  "rate": "-4%",
+  "volume": "+0%",
+  "text": "يا بُنيّ، صاحبُ مطعمِ الطريقِ طلبَ منّي صندوقَينِ من السمكِ للمسگوف.",
+  "shown": "يا بُنيّ، صاحبُ مطعمِ الطريقِ طلبَ منّي صندوقَينِ من السمكِ للمسگوف."
+ },
+ {
+  "id": "863ee8d8",
+  "tag": "quest:cFish",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-7%",
+  "rate": "-4%",
+  "volume": "+0%",
+  "text": "الصناديقُ في السيّارةِ عندَ بابِ السوق. أوصِلْها قبلَ أن يفسدَ السمكُ في الحرّ.",
+  "shown": "الصناديقُ في السيّارةِ عندَ بابِ السوق. أوصِلْها قبلَ أن يفسدَ السمكُ في الحرّ."
+ },
+ {
+  "id": "3ada05cd",
+  "tag": "quest:cFish:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "أبشِرْ يا حاجّ، الطريقُ أعرفُه.",
+  "shown": "أبشِرْ يا حاجّ، الطريقُ أعرفُه."
+ },
+ {
+  "id": "5fcb0ded",
+  "tag": "quest:cFish:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "أبشِرْ يا حاجّ، الطريقُ أعرفُه.",
+  "shown": "أبشِرْ يا حاجّ، الطريقُ أعرفُه."
+ },
+ {
+  "id": "e2aedafe",
+  "tag": "quest:cFish:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "أبشِرْ يا حاجّ، الطريقُ أعرفُه.",
+  "shown": "أبشِرْ يا حاجّ، الطريقُ أعرفُه."
+ },
+ {
+  "id": "44c5ae10",
+  "tag": "quest:cFish:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "أبشِرْ يا حاجّ، الطريقُ أعرفُه.",
+  "shown": "أبشِرْ يا حاجّ، الطريقُ أعرفُه."
+ },
+ {
+  "id": "d927ca58",
+  "tag": "quest:cFish",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-7%",
+  "rate": "-4%",
+  "volume": "+0%",
+  "text": "هذا ما أرسلَهُ صاحبُ المطعم، ونصيبُكَ منه. كُلْ عندَهُ مسگوفاً على حسابي.",
+  "shown": "هذا ما أرسلَهُ صاحبُ المطعم، ونصيبُكَ منه. كُلْ عندَهُ مسگوفاً على حسابي."
+ },
+ {
+  "id": "ded43b62",
+  "tag": "quest:cFish:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "السلامُ عليكم، سمكُ أبي حيدرٍ وصل.",
+  "shown": "السلامُ عليكم، سمكُ أبي حيدرٍ وصل."
+ },
+ {
+  "id": "b9601742",
+  "tag": "quest:cFish:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "السلامُ عليكم، سمكُ أبي حيدرٍ وصل.",
+  "shown": "السلامُ عليكم، سمكُ أبي حيدرٍ وصل."
+ },
+ {
+  "id": "4dc9948f",
+  "tag": "quest:cFish:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "السلامُ عليكم، سمكُ أبي حيدرٍ وصل.",
+  "shown": "السلامُ عليكم، سمكُ أبي حيدرٍ وصل."
+ },
+ {
+  "id": "5d9a48dd",
+  "tag": "quest:cFish:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "السلامُ عليكم، سمكُ أبي حيدرٍ وصل.",
+  "shown": "السلامُ عليكم، سمكُ أبي حيدرٍ وصل."
+ },
+ {
+  "id": "6e87f42b",
+  "tag": "quest:cFish:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "طازجٌ من دجلة، ما زالَ يلمع!",
+  "shown": "طازجٌ من دجلة، ما زالَ يلمع!"
+ },
+ {
+  "id": "7e03420b",
+  "tag": "quest:cFish:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "طازجٌ من دجلة، ما زالَ يلمع!",
+  "shown": "طازجٌ من دجلة، ما زالَ يلمع!"
+ },
+ {
+  "id": "b24d21c2",
+  "tag": "quest:cFish:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "طازجٌ من دجلة، ما زالَ يلمع!",
+  "shown": "طازجٌ من دجلة، ما زالَ يلمع!"
+ },
+ {
+  "id": "9d617550",
+  "tag": "quest:cFish:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "طازجٌ من دجلة، ما زالَ يلمع!",
+  "shown": "طازجٌ من دجلة، ما زالَ يلمع!"
+ },
+ {
+  "id": "49b3b379",
+  "tag": "quest:cFish:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "وصلَ السمكُ يا حاجّ، والرجلُ مسرورٌ جدّاً.",
+  "shown": "وصلَ السمكُ يا حاجّ، والرجلُ مسرورٌ جدّاً."
+ },
+ {
+  "id": "bbee6a99",
+  "tag": "quest:cFish:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "وصلَ السمكُ يا حاجّ، والرجلُ مسرورٌ جدّاً.",
+  "shown": "وصلَ السمكُ يا حاجّ، والرجلُ مسرورٌ جدّاً."
+ },
+ {
+  "id": "ff0d668e",
+  "tag": "quest:cFish:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "وصلَ السمكُ يا حاجّ، والرجلُ مسرورٌ جدّاً.",
+  "shown": "وصلَ السمكُ يا حاجّ، والرجلُ مسرورٌ جدّاً."
+ },
+ {
+  "id": "806e90c4",
+  "tag": "quest:cFish:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "وصلَ السمكُ يا حاجّ، والرجلُ مسرورٌ جدّاً.",
+  "shown": "وصلَ السمكُ يا حاجّ، والرجلُ مسرورٌ جدّاً."
+ },
+ {
+  "id": "30ed14a8",
+  "tag": "quest:cFish",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-7%",
+  "rate": "-4%",
+  "volume": "+0%",
+  "text": "باركَ اللَّهُ فيك.",
+  "shown": "باركَ اللهُ فيك."
+ },
+ {
+  "id": "08680e07",
+  "tag": "quest:cQuarry",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+0%",
+  "rate": "+7%",
+  "volume": "+0%",
+  "text": "يا بُنيّ، عصابةٌ مسلّحةٌ تسرقُ قطعَ السيّاراتِ وتخبّئُها في المقلع.",
+  "shown": "يا بُنيّ، عصابةٌ مسلّحةٌ تسرقُ قطعَ السيّاراتِ وتخبّئُها في المقلع."
+ },
+ {
+  "id": "263a8bcb",
+  "tag": "quest:cQuarry",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+0%",
+  "rate": "+7%",
+  "volume": "+0%",
+  "text": "سرقوا محرّكاتِ نصفِ زبائني، والشرطةُ تقولُ: لا نقدرُ عليهم.",
+  "shown": "سرقوا محرّكاتِ نصفِ زبائني، والشرطةُ تقولُ: لا نقدرُ عليهم."
+ },
+ {
+  "id": "ca2bf11b",
+  "tag": "quest:cQuarry:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "أعطِني مكانَهم، وسأتكفّلُ بالأمر.",
+  "shown": "أعطِني مكانَهم، وسأتكفّلُ بالأمر."
+ },
+ {
+  "id": "8b1f2e7b",
+  "tag": "quest:cQuarry:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "أعطِني مكانَهم، وسأتكفّلُ بالأمر.",
+  "shown": "أعطِني مكانَهم، وسأتكفّلُ بالأمر."
+ },
+ {
+  "id": "59b97cf2",
+  "tag": "quest:cQuarry:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "أعطِني مكانَهم، وسأتكفّلُ بالأمر.",
+  "shown": "أعطِني مكانَهم، وسأتكفّلُ بالأمر."
+ },
+ {
+  "id": "1bc092fc",
+  "tag": "quest:cQuarry:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "أعطِني مكانَهم، وسأتكفّلُ بالأمر.",
+  "shown": "أعطِني مكانَهم، وسأتكفّلُ بالأمر."
+ },
+ {
+  "id": "2876ea71",
+  "tag": "quest:cQuarry",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+0%",
+  "rate": "+7%",
+  "volume": "+0%",
+  "text": "احذَرْ، معهم بنادق. خُذْ سلاحَكَ من العجلة، ولا تذهَبْ بيدٍ فارغة.",
+  "shown": "احذَرْ، معهم بنادق. خُذْ سلاحَكَ من العجلة، ولا تذهَبْ بيدٍ فارغة."
+ },
+ {
+  "id": "972d5c65",
+  "tag": "quest:cQuarry",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+0%",
+  "rate": "+7%",
+  "volume": "+0%",
+  "text": "هذه الجائزةُ التي جمعَها أصحابُ المحلّات، وأنتَ تستحقُّ أكثر.",
+  "shown": "هذه الجائزةُ التي جمعَها أصحابُ المحلّات، وأنتَ تستحقُّ أكثر."
+ },
+ {
+  "id": "7d31f67c",
+  "tag": "quest:cQuarry:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "انتهى أمرُهم، وهذه قطعُ السيّاراتِ المسروقةُ مكدّسة.",
+  "shown": "انتهى أمرُهم... وهذه قطعُ السيّاراتِ المسروقةُ مكدّسة."
+ },
+ {
+  "id": "c01ec01c",
+  "tag": "quest:cQuarry:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "انتهى أمرُهم، وهذه قطعُ السيّاراتِ المسروقةُ مكدّسة.",
+  "shown": "انتهى أمرُهم... وهذه قطعُ السيّاراتِ المسروقةُ مكدّسة."
+ },
+ {
+  "id": "230aa9f1",
+  "tag": "quest:cQuarry:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "انتهى أمرُهم، وهذه قطعُ السيّاراتِ المسروقةُ مكدّسة.",
+  "shown": "انتهى أمرُهم... وهذه قطعُ السيّاراتِ المسروقةُ مكدّسة."
+ },
+ {
+  "id": "043d6df3",
+  "tag": "quest:cQuarry:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "انتهى أمرُهم، وهذه قطعُ السيّاراتِ المسروقةُ مكدّسة.",
+  "shown": "انتهى أمرُهم... وهذه قطعُ السيّاراتِ المسروقةُ مكدّسة."
+ },
+ {
+  "id": "c3c8c5fc",
+  "tag": "quest:cQuarry:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "المقلعُ صارَ نظيفاً، وقطعُ زبائنِكَ هناكَ تنتظرُ مَن يجمعُها.",
+  "shown": "المقلعُ صارَ نظيفاً، وقطعُ زبائنِكَ هناكَ تنتظرُ مَن يجمعُها."
+ },
+ {
+  "id": "59e5bd5c",
+  "tag": "quest:cQuarry:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "المقلعُ صارَ نظيفاً، وقطعُ زبائنِكَ هناكَ تنتظرُ مَن يجمعُها.",
+  "shown": "المقلعُ صارَ نظيفاً، وقطعُ زبائنِكَ هناكَ تنتظرُ مَن يجمعُها."
+ },
+ {
+  "id": "d11e10f3",
+  "tag": "quest:cQuarry:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "المقلعُ صارَ نظيفاً، وقطعُ زبائنِكَ هناكَ تنتظرُ مَن يجمعُها.",
+  "shown": "المقلعُ صارَ نظيفاً، وقطعُ زبائنِكَ هناكَ تنتظرُ مَن يجمعُها."
+ },
+ {
+  "id": "cb2c3965",
+  "tag": "quest:cQuarry:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "المقلعُ صارَ نظيفاً، وقطعُ زبائنِكَ هناكَ تنتظرُ مَن يجمعُها.",
+  "shown": "المقلعُ صارَ نظيفاً، وقطعُ زبائنِكَ هناكَ تنتظرُ مَن يجمعُها."
+ },
+ {
+  "id": "9e797173",
+  "tag": "quest:cQuarry",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+0%",
+  "rate": "+7%",
+  "volume": "+0%",
+  "text": "رفعتَ رأسي أمامَ الناس.",
+  "shown": "رفعتَ رأسي أمامَ الناس."
+ },
+ {
+  "id": "9b44df97",
+  "tag": "quest:cWedding",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-3%",
+  "rate": "+2%",
+  "volume": "+0%",
+  "text": "يا مجاهد! اليومَ عرسُ ابني، والعروسُ في قريةِ أمِّ النخيل.",
+  "shown": "يا مجاهد! اليومَ عرسُ ابني، والعروسُ في قريةِ أمِّ النخيل."
+ },
+ {
+  "id": "75315379",
+  "tag": "quest:cWedding",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-3%",
+  "rate": "+2%",
+  "volume": "+0%",
+  "text": "زيَّنّا السيّارةَ البيضاء، ونريدُ سائقاً عاقلاً. أحضِرِ العروسَ إلى فندقِ دجلة.",
+  "shown": "زيَّنّا السيّارةَ البيضاء، ونريدُ سائقاً عاقلاً. أحضِرِ العروسَ إلى فندقِ دجلة."
+ },
+ {
+  "id": "23b2b40d",
+  "tag": "quest:cWedding",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-3%",
+  "rate": "+2%",
+  "volume": "+0%",
+  "text": "ولا تخدشِ السيّارة! هي أمانةٌ من الجيران.",
+  "shown": "ولا تخدشِ السيّارة! هي أمانةٌ من الجيران."
+ },
+ {
+  "id": "0e1ec128",
+  "tag": "quest:cWedding:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "على راسي، العروسُ تصلُ كالأميرة.",
+  "shown": "على راسي، العروسُ تصلُ كالأميرة."
+ },
+ {
+  "id": "c7f6ea48",
+  "tag": "quest:cWedding:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "على راسي، العروسُ تصلُ كالأميرة.",
+  "shown": "على راسي، العروسُ تصلُ كالأميرة."
+ },
+ {
+  "id": "67f85cab",
+  "tag": "quest:cWedding:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "على راسي، العروسُ تصلُ كالأميرة.",
+  "shown": "على راسي، العروسُ تصلُ كالأميرة."
+ },
+ {
+  "id": "af8db469",
+  "tag": "quest:cWedding:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "على راسي، العروسُ تصلُ كالأميرة.",
+  "shown": "على راسي، العروسُ تصلُ كالأميرة."
+ },
+ {
+  "id": "fc127ccb",
+  "tag": "quest:cWedding",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-3%",
+  "rate": "+2%",
+  "volume": "+0%",
+  "text": "الحمدُ لِلَّه، فرَّحتَنا! هذه هديّةُ العرس، وعشاؤكَ الليلةَ عندنا.",
+  "shown": "الحمدُ لله، فرَّحتَنا! هذه هديّةُ العرس، وعشاؤكَ الليلةَ عندنا."
+ },
+ {
+  "id": "a75057e0",
+  "tag": "quest:cWedding:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "السلامُ عليكم يا أهلَ الخير، جئتُ لأخذِ العروس.",
+  "shown": "السلامُ عليكم يا أهلَ الخير، جئتُ لأخذِ العروس."
+ },
+ {
+  "id": "29610cc0",
+  "tag": "quest:cWedding:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "السلامُ عليكم يا أهلَ الخير، جئتُ لأخذِ العروس.",
+  "shown": "السلامُ عليكم يا أهلَ الخير، جئتُ لأخذِ العروس."
+ },
+ {
+  "id": "7fb6b681",
+  "tag": "quest:cWedding:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "السلامُ عليكم يا أهلَ الخير، جئتُ لأخذِ العروس.",
+  "shown": "السلامُ عليكم يا أهلَ الخير، جئتُ لأخذِ العروس."
+ },
+ {
+  "id": "fe5e94a7",
+  "tag": "quest:cWedding:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "السلامُ عليكم يا أهلَ الخير، جئتُ لأخذِ العروس.",
+  "shown": "السلامُ عليكم يا أهلَ الخير، جئتُ لأخذِ العروس."
+ },
+ {
+  "id": "07492039",
+  "tag": "quest:cWedding:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "تفضّلوا، والزغاريدُ على طولِ الطريق!",
+  "shown": "تفضّلوا، والزغاريدُ على طولِ الطريق!"
+ },
+ {
+  "id": "2475ff59",
+  "tag": "quest:cWedding:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "تفضّلوا، والزغاريدُ على طولِ الطريق!",
+  "shown": "تفضّلوا، والزغاريدُ على طولِ الطريق!"
+ },
+ {
+  "id": "16f17ea2",
+  "tag": "quest:cWedding:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "تفضّلوا، والزغاريدُ على طولِ الطريق!",
+  "shown": "تفضّلوا، والزغاريدُ على طولِ الطريق!"
+ },
+ {
+  "id": "5d5711c0",
+  "tag": "quest:cWedding:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "تفضّلوا، والزغاريدُ على طولِ الطريق!",
+  "shown": "تفضّلوا، والزغاريدُ على طولِ الطريق!"
+ },
+ {
+  "id": "6c023c11",
+  "tag": "quest:cWedding:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "وصلنا بالسلامة، مبروكٌ للعروسين!",
+  "shown": "وصلنا بالسلامة، مبروكٌ للعروسين!"
+ },
+ {
+  "id": "ab0503b1",
+  "tag": "quest:cWedding:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "وصلنا بالسلامة، مبروكٌ للعروسين!",
+  "shown": "وصلنا بالسلامة، مبروكٌ للعروسين!"
+ },
+ {
+  "id": "48f08400",
+  "tag": "quest:cWedding:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "وصلنا بالسلامة، مبروكٌ للعروسين!",
+  "shown": "وصلنا بالسلامة، مبروكٌ للعروسين!"
+ },
+ {
+  "id": "41bdb39a",
+  "tag": "quest:cWedding:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "وصلنا بالسلامة، مبروكٌ للعروسين!",
+  "shown": "وصلنا بالسلامة، مبروكٌ للعروسين!"
+ },
+ {
+  "id": "545f0530",
+  "tag": "quest:cParking",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-3%",
+  "rate": "+2%",
+  "volume": "+0%",
+  "text": "يا أخي، في موقفِ السيّاراتِ بشارعِ أبي نؤاس ثلاثةُ لصوصٍ يكسرونَ زجاجَ السيّارات.",
+  "shown": "يا أخي، في موقفِ السيّاراتِ بشارعِ أبي نؤاس ثلاثةُ لصوصٍ يكسرونَ زجاجَ السيّارات."
+ },
+ {
+  "id": "13452f2f",
+  "tag": "quest:cParking",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-3%",
+  "rate": "+2%",
+  "volume": "+0%",
+  "text": "سيّارتي هناك، وفيها أوراقُ عملي. وهم مسلّحون بالمسدّسات.",
+  "shown": "سيّارتي هناك، وفيها أوراقُ عملي. وهم مسلّحون بالمسدّسات."
+ },
+ {
+  "id": "a8f28ad0",
+  "tag": "quest:cParking:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "سأذهبُ الآن، انتظِرْني هنا.",
+  "shown": "سأذهبُ الآن، انتظِرْني هنا."
+ },
+ {
+  "id": "71db9530",
+  "tag": "quest:cParking:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "سأذهبُ الآن، انتظِرْني هنا.",
+  "shown": "سأذهبُ الآن، انتظِرْني هنا."
+ },
+ {
+  "id": "0ac53351",
+  "tag": "quest:cParking:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "سأذهبُ الآن، انتظِرْني هنا.",
+  "shown": "سأذهبُ الآن، انتظِرْني هنا."
+ },
+ {
+  "id": "860c0943",
+  "tag": "quest:cParking:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "سأذهبُ الآن، انتظِرْني هنا.",
+  "shown": "سأذهبُ الآن، انتظِرْني هنا."
+ },
+ {
+  "id": "89b8b022",
+  "tag": "quest:cParking",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-3%",
+  "rate": "+2%",
+  "volume": "+0%",
+  "text": "خُذْ هذه، وإن احتجتَ شيئاً في يومٍ من الأيّام فأنا أخوك.",
+  "shown": "خُذْ هذه، وإن احتجتَ شيئاً في يومٍ من الأيّام فأنا أخوك."
+ },
+ {
+  "id": "a687deb9",
+  "tag": "quest:cParking:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "انتهى عهدُ اللصوصِ في هذا الموقف.",
+  "shown": "انتهى عهدُ اللصوصِ في هذا الموقف."
+ },
+ {
+  "id": "4ce96059",
+  "tag": "quest:cParking:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "انتهى عهدُ اللصوصِ في هذا الموقف.",
+  "shown": "انتهى عهدُ اللصوصِ في هذا الموقف."
+ },
+ {
+  "id": "c5feb060",
+  "tag": "quest:cParking:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "انتهى عهدُ اللصوصِ في هذا الموقف.",
+  "shown": "انتهى عهدُ اللصوصِ في هذا الموقف."
+ },
+ {
+  "id": "e07d9ace",
+  "tag": "quest:cParking:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "انتهى عهدُ اللصوصِ في هذا الموقف.",
+  "shown": "انتهى عهدُ اللصوصِ في هذا الموقف."
+ },
+ {
+  "id": "299c0708",
+  "tag": "quest:cParking:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "سيّارتُكَ سالمة، وأوراقُكَ فيها.",
+  "shown": "سيّارتُكَ سالمة، وأوراقُكَ فيها."
+ },
+ {
+  "id": "66e7ec68",
+  "tag": "quest:cParking:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "سيّارتُكَ سالمة، وأوراقُكَ فيها.",
+  "shown": "سيّارتُكَ سالمة، وأوراقُكَ فيها."
+ },
+ {
+  "id": "b972080d",
+  "tag": "quest:cParking:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "سيّارتُكَ سالمة، وأوراقُكَ فيها.",
+  "shown": "سيّارتُكَ سالمة، وأوراقُكَ فيها."
+ },
+ {
+  "id": "0c8d8057",
+  "tag": "quest:cParking:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "سيّارتُكَ سالمة، وأوراقُكَ فيها.",
+  "shown": "سيّارتُكَ سالمة، وأوراقُكَ فيها."
+ },
+ {
+  "id": "7d9b5d28",
+  "tag": "quest:cParking",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-3%",
+  "rate": "+2%",
+  "volume": "+0%",
+  "text": "سلِمَتْ يداك، أنقذتَ عملي.",
+  "shown": "سلِمَتْ يداك، أنقذتَ عملي."
+ },
+ {
+  "id": "5be3d3e8",
+  "tag": "quest:cGas",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-18%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "يا بُنيّ، وكيلُ الغازِ في السوقِ أغلقَ اليوم، والبيتُ بلا طبخ.",
+  "shown": "يا بُنيّ، وكيلُ الغازِ في السوقِ أغلقَ اليوم، والبيتُ بلا طبخ."
+ },
+ {
+  "id": "8362f683",
+  "tag": "quest:cGas",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-18%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "محطّةُ الوقودِ على الطريقِ السريعِ تبيعُ الجِرار. خُذْ سيّارتي القديمةَ وأحضِرْ واحدة.",
+  "shown": "محطّةُ الوقودِ على الطريقِ السريعِ تبيعُ الجِرار. خُذْ سيّارتي القديمةَ وأحضِرْ واحدة."
+ },
+ {
+  "id": "e8f1fda3",
+  "tag": "quest:cGas:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "حاضر يا حاجّ، ساعةٌ وأعود.",
+  "shown": "حاضر يا حاجّ، ساعةٌ وأعود."
+ },
+ {
+  "id": "98ef4e83",
+  "tag": "quest:cGas:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "حاضر يا حاجّ، ساعةٌ وأعود.",
+  "shown": "حاضر يا حاجّ، ساعةٌ وأعود."
+ },
+ {
+  "id": "426e1f64",
+  "tag": "quest:cGas:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "حاضر يا حاجّ، ساعةٌ وأعود.",
+  "shown": "حاضر يا حاجّ، ساعةٌ وأعود."
+ },
+ {
+  "id": "1d07e18e",
+  "tag": "quest:cGas:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "حاضر يا حاجّ، ساعةٌ وأعود.",
+  "shown": "حاضر يا حاجّ، ساعةٌ وأعود."
+ },
+ {
+  "id": "bfc771bf",
+  "tag": "quest:cGas",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-18%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "هذا ثمنُ الجرّة، وهذا لتعبِك. وتعالَ تعشَّ معنا.",
+  "shown": "هذا ثمنُ الجرّة، وهذا لتعبِك. وتعالَ تعشَّ معنا."
+ },
+ {
+  "id": "39d13768",
+  "tag": "quest:cGas:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "السلامُ عليكم، جرّةُ غازٍ ممتلئةٌ من فضلك.",
+  "shown": "السلامُ عليكم، جرّةُ غازٍ ممتلئةٌ من فضلك."
+ },
+ {
+  "id": "f7f99508",
+  "tag": "quest:cGas:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "السلامُ عليكم، جرّةُ غازٍ ممتلئةٌ من فضلك.",
+  "shown": "السلامُ عليكم، جرّةُ غازٍ ممتلئةٌ من فضلك."
+ },
+ {
+  "id": "0a837b87",
+  "tag": "quest:cGas:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "السلامُ عليكم، جرّةُ غازٍ ممتلئةٌ من فضلك.",
+  "shown": "السلامُ عليكم، جرّةُ غازٍ ممتلئةٌ من فضلك."
+ },
+ {
+  "id": "fc767539",
+  "tag": "quest:cGas:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "السلامُ عليكم، جرّةُ غازٍ ممتلئةٌ من فضلك.",
+  "shown": "السلامُ عليكم، جرّةُ غازٍ ممتلئةٌ من فضلك."
+ },
+ {
+  "id": "d59e7f73",
+  "tag": "quest:cGas:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "سأضعُها في الصندوقِ وأربطُها جيّداً.",
+  "shown": "سأضعُها في الصندوقِ وأربطُها جيّداً."
+ },
+ {
+  "id": "7cbdee93",
+  "tag": "quest:cGas:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "سأضعُها في الصندوقِ وأربطُها جيّداً.",
+  "shown": "سأضعُها في الصندوقِ وأربطُها جيّداً."
+ },
+ {
+  "id": "fe093c64",
+  "tag": "quest:cGas:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "سأضعُها في الصندوقِ وأربطُها جيّداً.",
+  "shown": "سأضعُها في الصندوقِ وأربطُها جيّداً."
+ },
+ {
+  "id": "6d4b6e22",
+  "tag": "quest:cGas:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "سأضعُها في الصندوقِ وأربطُها جيّداً.",
+  "shown": "سأضعُها في الصندوقِ وأربطُها جيّداً."
+ },
+ {
+  "id": "3213f5f5",
+  "tag": "quest:cGas:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "تفضَّلْ يا حاجّ، الجرّةُ ممتلئة.",
+  "shown": "تفضَّلْ يا حاجّ، الجرّةُ ممتلئة."
+ },
+ {
+  "id": "84d656d5",
+  "tag": "quest:cGas:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "تفضَّلْ يا حاجّ، الجرّةُ ممتلئة.",
+  "shown": "تفضَّلْ يا حاجّ، الجرّةُ ممتلئة."
+ },
+ {
+  "id": "29dd15aa",
+  "tag": "quest:cGas:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "تفضَّلْ يا حاجّ، الجرّةُ ممتلئة.",
+  "shown": "تفضَّلْ يا حاجّ، الجرّةُ ممتلئة."
+ },
+ {
+  "id": "dd36b31c",
+  "tag": "quest:cGas:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "تفضَّلْ يا حاجّ، الجرّةُ ممتلئة.",
+  "shown": "تفضَّلْ يا حاجّ، الجرّةُ ممتلئة."
+ },
+ {
+  "id": "a55698c8",
+  "tag": "quest:cGas",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-18%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "الحمدُ لِلَّه، الليلةَ نطبخُ الدولمة!",
+  "shown": "الحمدُ لله، الليلةَ نطبخُ الدولمة!"
+ },
+ {
+  "id": "6b10c82e",
+  "tag": "quest:cPoachers",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-7%",
+  "rate": "-4%",
+  "volume": "+0%",
+  "text": "يا بُنيّ، تذكُرُ ما قلتُهُ لكَ عن الصيدِ بالكهرباء؟",
+  "shown": "يا بُنيّ، تذكُرُ ما قلتُهُ لكَ عن الصيدِ بالكهرباء؟"
+ },
+ {
+  "id": "bcbf572c",
+  "tag": "quest:cPoachers",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-7%",
+  "rate": "-4%",
+  "volume": "+0%",
+  "text": "وصلَني أنّهم الآنَ في بحيرةِ السمّاكة، يقتلونَ السمكَ الكبيرَ والصغير.",
+  "shown": "وصلَني أنّهم الآنَ في بحيرةِ السمّاكة، يقتلونَ السمكَ الكبيرَ والصغير."
+ },
+ {
+  "id": "5c8d3288",
+  "tag": "quest:cPoachers",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-7%",
+  "rate": "-4%",
+  "volume": "+0%",
+  "text": "ومعهم سلاح، ولا يخافونَ أحداً.",
+  "shown": "ومعهم سلاح، ولا يخافونَ أحداً."
+ },
+ {
+  "id": "ad2c9594",
+  "tag": "quest:cPoachers:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "البحيرةُ رزقُ الناسِ كلِّهم، سأوقفُهم.",
+  "shown": "البحيرةُ رزقُ الناسِ كلِّهم... سأوقفُهم."
+ },
+ {
+  "id": "b47f78b4",
+  "tag": "quest:cPoachers:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "البحيرةُ رزقُ الناسِ كلِّهم، سأوقفُهم.",
+  "shown": "البحيرةُ رزقُ الناسِ كلِّهم... سأوقفُهم."
+ },
+ {
+  "id": "2cbd4769",
+  "tag": "quest:cPoachers:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "البحيرةُ رزقُ الناسِ كلِّهم، سأوقفُهم.",
+  "shown": "البحيرةُ رزقُ الناسِ كلِّهم... سأوقفُهم."
+ },
+ {
+  "id": "6cdc9883",
+  "tag": "quest:cPoachers:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "البحيرةُ رزقُ الناسِ كلِّهم، سأوقفُهم.",
+  "shown": "البحيرةُ رزقُ الناسِ كلِّهم... سأوقفُهم."
+ },
+ {
+  "id": "4ffa5833",
+  "tag": "quest:cPoachers",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-7%",
+  "rate": "-4%",
+  "volume": "+0%",
+  "text": "هذا من صيّادي السوقِ كلِّهم، جمعوهُ لك. البحيرةُ تشكرُك.",
+  "shown": "هذا من صيّادي السوقِ كلِّهم، جمعوهُ لك. البحيرةُ تشكرُك."
+ },
+ {
+  "id": "f79409f1",
+  "tag": "quest:cPoachers:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "وهذه مولّدةُ الكهرباءِ والأسلاك، سأرميها بعيداً عن الماء.",
+  "shown": "وهذه مولّدةُ الكهرباءِ والأسلاك... سأرميها بعيداً عن الماء."
+ },
+ {
+  "id": "ea5d7211",
+  "tag": "quest:cPoachers:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "وهذه مولّدةُ الكهرباءِ والأسلاك، سأرميها بعيداً عن الماء.",
+  "shown": "وهذه مولّدةُ الكهرباءِ والأسلاك... سأرميها بعيداً عن الماء."
+ },
+ {
+  "id": "9e11711e",
+  "tag": "quest:cPoachers:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "وهذه مولّدةُ الكهرباءِ والأسلاك، سأرميها بعيداً عن الماء.",
+  "shown": "وهذه مولّدةُ الكهرباءِ والأسلاك... سأرميها بعيداً عن الماء."
+ },
+ {
+  "id": "a2686314",
+  "tag": "quest:cPoachers:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "وهذه مولّدةُ الكهرباءِ والأسلاك، سأرميها بعيداً عن الماء.",
+  "shown": "وهذه مولّدةُ الكهرباءِ والأسلاك... سأرميها بعيداً عن الماء."
+ },
+ {
+  "id": "ec1b53b7",
+  "tag": "quest:cPoachers:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "يا حاجّ، لن يصطادَ أحدٌ بالكهرباءِ في البحيرةِ بعدَ اليوم.",
+  "shown": "يا حاجّ، لن يصطادَ أحدٌ بالكهرباءِ في البحيرةِ بعدَ اليوم."
+ },
+ {
+  "id": "79353557",
+  "tag": "quest:cPoachers:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "يا حاجّ، لن يصطادَ أحدٌ بالكهرباءِ في البحيرةِ بعدَ اليوم.",
+  "shown": "يا حاجّ، لن يصطادَ أحدٌ بالكهرباءِ في البحيرةِ بعدَ اليوم."
+ },
+ {
+  "id": "660f4852",
+  "tag": "quest:cPoachers:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "يا حاجّ، لن يصطادَ أحدٌ بالكهرباءِ في البحيرةِ بعدَ اليوم.",
+  "shown": "يا حاجّ، لن يصطادَ أحدٌ بالكهرباءِ في البحيرةِ بعدَ اليوم."
+ },
+ {
+  "id": "f39c5a2c",
+  "tag": "quest:cPoachers:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "يا حاجّ، لن يصطادَ أحدٌ بالكهرباءِ في البحيرةِ بعدَ اليوم.",
+  "shown": "يا حاجّ، لن يصطادَ أحدٌ بالكهرباءِ في البحيرةِ بعدَ اليوم."
+ },
+ {
+  "id": "4fd8c0fc",
+  "tag": "quest:cPoachers",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-7%",
+  "rate": "-4%",
+  "volume": "+0%",
+  "text": "رحمَ اللَّهُ والدَيك، السمكُ سيكبرُ ويبيضُ من جديد.",
+  "shown": "رحمَ اللهُ والدَيك... السمكُ سيكبرُ ويبيضُ من جديد."
+ },
+ {
+  "id": "8334e4bf",
+  "tag": "quest:cBus",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-2%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "يا مجاهد، سائقُ حافلةِ الطلّابِ مريضٌ اليوم، والأولادُ عالقونَ في كراجِ النقلِ الخارجي.",
+  "shown": "يا مجاهد، سائقُ حافلةِ الطلّابِ مريضٌ اليوم، والأولادُ عالقونَ في كراجِ النقلِ الخارجي."
+ },
+ {
+  "id": "f15f5117",
+  "tag": "quest:cBus",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-2%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "فيهم ابني. اذهَبْ إلى الكراج، وأحضِرْهم بالحافلةِ إلى موقفِ النقلِ في شارعِ أبي نؤاس.",
+  "shown": "فيهم ابني. اذهَبْ إلى الكراج، وأحضِرْهم بالحافلةِ إلى موقفِ النقلِ في شارعِ أبي نؤاس."
+ },
+ {
+  "id": "616dd3d7",
+  "tag": "quest:cBus:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "لا تقلَقْ، سأعيدُهم سالمين.",
+  "shown": "لا تقلَقْ، سأعيدُهم سالمين."
+ },
+ {
+  "id": "11e124f7",
+  "tag": "quest:cBus:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "لا تقلَقْ، سأعيدُهم سالمين.",
+  "shown": "لا تقلَقْ، سأعيدُهم سالمين."
+ },
+ {
+  "id": "e5b1a006",
+  "tag": "quest:cBus:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "لا تقلَقْ، سأعيدُهم سالمين.",
+  "shown": "لا تقلَقْ، سأعيدُهم سالمين."
+ },
+ {
+  "id": "9daeea60",
+  "tag": "quest:cBus:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "لا تقلَقْ، سأعيدُهم سالمين.",
+  "shown": "لا تقلَقْ، سأعيدُهم سالمين."
+ },
+ {
+  "id": "f76aa910",
+  "tag": "quest:cBus",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-2%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "ابني وصلَ يضحك! يقولُ إنّكَ أحسنُ سائق. هذه أجرتُكَ وزيادة.",
+  "shown": "ابني وصلَ يضحك! يقولُ إنّكَ أحسنُ سائق. هذه أجرتُكَ وزيادة."
+ },
+ {
+  "id": "c32a1f0f",
+  "tag": "quest:cBus:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "يا أولاد! أنا مَن سيوصلُكم اليوم. اصعدوا بهدوء.",
+  "shown": "يا أولاد! أنا مَن سيوصلُكم اليوم. اصعدوا بهدوء."
+ },
+ {
+  "id": "0e47f7ef",
+  "tag": "quest:cBus:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "يا أولاد! أنا مَن سيوصلُكم اليوم. اصعدوا بهدوء.",
+  "shown": "يا أولاد! أنا مَن سيوصلُكم اليوم. اصعدوا بهدوء."
+ },
+ {
+  "id": "557b178e",
+  "tag": "quest:cBus:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "يا أولاد! أنا مَن سيوصلُكم اليوم. اصعدوا بهدوء.",
+  "shown": "يا أولاد! أنا مَن سيوصلُكم اليوم. اصعدوا بهدوء."
+ },
+ {
+  "id": "090fe0b0",
+  "tag": "quest:cBus:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "يا أولاد! أنا مَن سيوصلُكم اليوم. اصعدوا بهدوء.",
+  "shown": "يا أولاد! أنا مَن سيوصلُكم اليوم. اصعدوا بهدوء."
+ },
+ {
+  "id": "a6d3fd81",
+  "tag": "quest:cBus:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-3%",
+  "volume": "+0%",
+  "text": "وصلنا يا شباب، انزلوا واحداً واحداً، وانتبهوا للسيّارات.",
+  "shown": "وصلنا يا شباب، انزلوا واحداً واحداً، وانتبهوا للسيّارات."
+ },
+ {
+  "id": "db3207e1",
+  "tag": "quest:cBus:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+8%",
+  "rate": "+9%",
+  "volume": "+0%",
+  "text": "وصلنا يا شباب، انزلوا واحداً واحداً، وانتبهوا للسيّارات.",
+  "shown": "وصلنا يا شباب، انزلوا واحداً واحداً، وانتبهوا للسيّارات."
+ },
+ {
+  "id": "d0556afc",
+  "tag": "quest:cBus:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-5%",
+  "volume": "+0%",
+  "text": "وصلنا يا شباب، انزلوا واحداً واحداً، وانتبهوا للسيّارات.",
+  "shown": "وصلنا يا شباب، انزلوا واحداً واحداً، وانتبهوا للسيّارات."
+ },
+ {
+  "id": "bd1cf8a2",
+  "tag": "quest:cBus:me",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-9%",
+  "rate": "-14%",
+  "volume": "+0%",
+  "text": "وصلنا يا شباب، انزلوا واحداً واحداً، وانتبهوا للسيّارات.",
+  "shown": "وصلنا يا شباب، انزلوا واحداً واحداً، وانتبهوا للسيّارات."
+ },
+ {
   "id": "3e6f868e",
   "tag": "quest:bakery",
   "voice": "ar-IQ-BasselNeural",
@@ -11028,6 +12468,176 @@
   "volume": "+0%",
   "text": "آخ! انتبِهْ يا رجل!",
   "shown": "آخ! انتبِهْ يا رجل!"
+ },
+ {
+  "id": "2423c292",
+  "tag": "job:taxiHail",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+2%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "تكسي! تكسي! قِفْ من فضلك.",
+  "shown": "تكسي! تكسي! قِفْ من فضلك."
+ },
+ {
+  "id": "d9c8fd5c",
+  "tag": "job:taxiHail",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+2%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "أخي، هل أنتَ فارغ؟",
+  "shown": "أخي، هل أنتَ فارغ؟"
+ },
+ {
+  "id": "c6ba22a0",
+  "tag": "job:taxiIn",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+2%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "السلامُ عليكم، خُذْني إلى هناك من فضلك.",
+  "shown": "السلامُ عليكم، خُذْني إلى هناك من فضلك."
+ },
+ {
+  "id": "f85f0a1f",
+  "tag": "job:taxiIn",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+2%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "أسرِعْ قليلاً، عندي موعد.",
+  "shown": "أسرِعْ قليلاً، عندي موعد."
+ },
+ {
+  "id": "9874f90b",
+  "tag": "job:taxiIn",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+2%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "على مَهلِكَ يا أخي، لستُ مستعجلاً.",
+  "shown": "على مَهلِكَ يا أخي، لستُ مستعجلاً."
+ },
+ {
+  "id": "e79fc450",
+  "tag": "job:taxiFast",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+2%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "ما شاءَ اللَّه! وصلنا بسرعة، هذا حقُّكَ وزيادة.",
+  "shown": "ما شاءَ الله! وصلنا بسرعة، هذا حقُّكَ وزيادة."
+ },
+ {
+  "id": "2a9941b9",
+  "tag": "job:taxiSlow",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+2%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "تأخَّرتَ كثيراً، لكن خُذْ أجرتَك.",
+  "shown": "تأخَّرتَ كثيراً، لكن خُذْ أجرتَك."
+ },
+ {
+  "id": "41b739ec",
+  "tag": "job:taxiCrash",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+2%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "هل تريدُ قتلي؟ أنزِلْني هنا فوراً!",
+  "shown": "هل تريدُ قتلي؟ أنزِلْني هنا فوراً!"
+ },
+ {
+  "id": "ee2d212b",
+  "tag": "job:taxiBye",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+2%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "شكراً لك، في أمانِ اللَّه.",
+  "shown": "شكراً لك، في أمانِ الله."
+ },
+ {
+  "id": "7ee7dede",
+  "tag": "job:taxiBye",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+2%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "سلِمَتْ يداك، مع السلامة.",
+  "shown": "سلِمَتْ يداك، مع السلامة."
+ },
+ {
+  "id": "5c837f7c",
+  "tag": "job:deliverGive",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "+0%",
+  "volume": "+0%",
+  "text": "طلبيّاتٌ ساخنة، أوصِلْها قبلَ أن تبرد!",
+  "shown": "طلبيّاتٌ ساخنة، أوصِلْها قبلَ أن تبرد!"
+ },
+ {
+  "id": "100ad4de",
+  "tag": "job:deliverThanks",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+6%",
+  "rate": "+6%",
+  "volume": "+0%",
+  "text": "وصلَ الأكلُ ساخناً، شكراً لك.",
+  "shown": "وصلَ الأكلُ ساخناً، شكراً لك."
+ },
+ {
+  "id": "afb583dd",
+  "tag": "job:deliverThanks",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+6%",
+  "rate": "+6%",
+  "volume": "+0%",
+  "text": "أخيراً! كدتُ أموتُ من الجوع، تفضَّلْ.",
+  "shown": "أخيراً! كدتُ أموتُ من الجوع، تفضَّلْ."
+ },
+ {
+  "id": "73b6e586",
+  "tag": "job:radioCall",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-10%",
+  "rate": "+12%",
+  "volume": "+0%",
+  "text": "إلى كلِّ الدوريّات: سيّارةٌ مشبوهةٌ هاربة، أوقِفوها!",
+  "shown": "إلى كلِّ الدوريّات: سيّارةٌ مشبوهةٌ هاربة، أوقِفوها!"
+ },
+ {
+  "id": "5d0bbe2b",
+  "tag": "job:radioCall",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-10%",
+  "rate": "+12%",
+  "volume": "+0%",
+  "text": "مطلوبٌ في هذه المنطقة، تحرَّكْ فوراً!",
+  "shown": "مطلوبٌ في هذه المنطقة، تحرَّكْ فوراً!"
+ },
+ {
+  "id": "0004febc",
+  "tag": "job:radioDone",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-10%",
+  "rate": "+12%",
+  "volume": "+0%",
+  "text": "أحسنت، تمَّ القبضُ على المشتبه.",
+  "shown": "أحسنت، تمَّ القبضُ على المشتبه."
+ },
+ {
+  "id": "81636d09",
+  "tag": "job:fishSell",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-12%",
+  "rate": "-6%",
+  "volume": "+0%",
+  "text": "سمكٌ طازجٌ من البحيرة؟ أشتريهِ بسعرٍ أعلى من سوقِ السمك.",
+  "shown": "سمكٌ طازجٌ من البحيرة؟ أشتريهِ بسعرٍ أعلى من سوقِ السمك."
  },
  {
   "id": "230b7872",

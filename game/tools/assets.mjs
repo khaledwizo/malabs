@@ -78,7 +78,7 @@ for (const a of M.assets) {
         sh('npx', ['--yes', '@gltf-transform/cli@4', 'optimize', raw, done, '--compress', 'meshopt', '--texture-compress', 'false', '--simplify', 'false']); console.log(tag, 'meshopt');
       } else if (a.kind === 'fbx7z') {
         const tmp = done + '.tmp.glb', G = ['--yes', '@gltf-transform/cli@4'];
-        sh('npx', [...G, 'optimize', raw, tmp, '--compress', 'meshopt', '--texture-compress', 'false', '--simplify', 'false', '--instance', 'false', '--texture-size', String(a.texSize || 1024)]);
+        sh('npx', [...G, 'optimize', raw, tmp, '--compress', 'meshopt', '--texture-compress', 'false', ...(a.simplify ? ['--simplify', 'true', '--simplify-ratio', String(a.simplify), '--simplify-error', '0.01'] : ['--simplify', 'false']), '--instance', 'false', '--texture-size', String(a.texSize || 1024)]);
         try { if (!has('toktx')) throw new Error('no toktx'); sh('npx', [...G, 'etc1s', tmp, done, '--quality', '128', '--jobs', '4']); console.log(tag, 'meshopt + etc1s'); } catch (e) { console.log(tag, 'etc1s failed → webp'); sh('npx', [...G, 'webp', tmp, done]); }
         try { fs.unlinkSync(tmp); } catch (e) { }
       } else if (a.kind === 'polyhaven') {

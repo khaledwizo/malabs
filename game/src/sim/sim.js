@@ -89,7 +89,7 @@ export class Sim {
     const sup = !p.bot && o.loadout && o.loadout.supply ? cleanSupply(o.loadout.supply) : null;
     if (sup) { p.sup = sup; p.meds = sup.meds; p.supSrc = o.loadout.supply; }
     this.players.set(id, p);
-    if (p.bot) p.brain = new Bot(this, p, this.difficulty);
+    if (p.bot) p.brain = new Bot(this, p, o.diff || this.difficulty);
     if (this.phase === 'buy' || this.phase === 'wait') this.spawn(p);
     else if (this.tdm && this.phase === 'live') p.respawnT = 1.5; // ينضم ويُحيا بعد لحظة
     return p;
@@ -592,7 +592,7 @@ export class Sim {
     if (!q.alive || this.phase === 'buy' || this.phase === 'over' || (this.phase === 'end' && this.matchOver)) return;
     if (att && att !== q && att.team === q.team) return; // لا نيران صديقة
     if (q.spawnProt > 0 && att && att !== q) return;
-    let hd = dmg;
+    let hd = dmg * (att && att.dmgOut || 1); // خصوم المهمّات أضعف ضرباً من لاعب حقيقي
     if (!dot && weapon !== 'fall' && weapon !== 'khanjar') {
       const red = 0.3 * (1 - (armorPen || 0) * 0.5);
       if (part === 'head') { if (q.helmet > 0) { hd = dmg * (1 - red); q.helmet = Math.max(0, q.helmet - dmg * red * 1.3); } }
@@ -609,6 +609,7 @@ export class Sim {
       if (killer && killer.team !== q.team) { if (q.bot) killer.kb = (killer.kb || 0) + 1; else killer.kh = (killer.kh || 0) + 1; killer.kills++; killer.streak = (killer.streak || 0) + 1; if (hs) killer.hs++; }
       for (const [aid, d] of q.dmgBy) if (killer && aid !== killer.id && d >= 40) { const a = this.players.get(aid); if (a && a.team !== q.team) a.assists++; }
       if (this.tdm && this.phase === 'live') { if (!this.dom) this.score[1 - q.team]++; q.respawnT = this.respawnDelay; }
+      if (q.noRespawn) q.respawnT = 0;
       if (this.zw && q.zombie) { this.zw.left = Math.max(0, this.zw.left - 1); this.zw.kills++; q.rmT = this.t + 6; if (q.zombie === 'bomber' && !q.blew) { q.blew = true; this.nades.push({ id: this.nid++, kind: 'zboom', owner: q.id, team: 1, pos: [q.pos[0], q.pos[1] + 0.8, q.pos[2]], vel: [0, 0, 0], t: 0, fuse: 0.25, rest: 1, stuck: true }); } }
       this.events.push({ t: 'kill', v: q.id, k: killer ? killer.id : -1, w: weapon, hs, wall, pos: q.pos.slice(), d: dir ? [dir[0], dir[1], dir[2]] : null, streak: killer ? killer.streak : 0 });
     }

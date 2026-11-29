@@ -66,7 +66,7 @@ export class TalkManager {
     const c = L.c, per = c.per, id = voiceId(per, L.text, false), rec = Voices.has(id);
     const dur = rec ? Voices.dur(id) : Math.max(1.3, 0.45 + L.text.length * 0.067 * (1 - per.r / 100));
     const cur = u.cur = { c, L, t: 0, dur, el: null, done: false };
-    if (rec) cur.el = Voices.play(id, this.vol(c), () => { cur.done = true; });
+    if (rec) cur.el = Voices.amb(id, this.vol(c), () => { cur.done = true; });
     else if (this.vol(c) > 0.02) Audio.babble([c.n.x, c.n.y + 1.5, c.n.z], dur, 1 + per.p / 100, Math.min(1, (Settings.talk ?? 0.9) * 1.1));
     c.say(dur);
     const cam = this.g.camera.position;

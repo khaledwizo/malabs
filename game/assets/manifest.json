@@ -631,7 +631,8 @@
       },
       "license": "CC0",
       "author": "Male City Zombie (opengameart.org, CC0)",
-      "texSize": 1024
+      "texSize": 1024,
+      "simplify": 0.2
     },
     {
       "id": "ph_machete",
