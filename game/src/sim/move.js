@@ -39,7 +39,10 @@ export function stepMove(p, cmd, dt, world, speedMul = 1) {
   if (wy !== null && p.pos[1] < wy - 1.05) p.swim = true;
   else if (p.swim && (wy === null || p.pos[1] > wy - 0.9)) p.swim = false;
   // زر القفز قدّام حافة: تسلّق (من الأرض أو من الماي)
-  if (cmd.jump && p.jumpReady && (p.onGround || p.swim) && (cmd.mz > 0.3 || p.swim)) {
+  // بالسباحة: إذا تدفع على حافة واطئة نص ثانية يطلع تلقائياً (مثل GTA)
+  const autoOut = (p.swim || wy !== null) && cmd.mz > 0.5 && (p.edgeT || 0) > 0.45 && !p.under;
+  if ((cmd.jump && p.jumpReady || autoOut) && (p.onGround || p.swim) && (cmd.mz > 0.3 || p.swim)) {
+    p.edgeT = 0;
     const from = p.swim ? wy : p.pos[1], L = findLedge(p, world, -sy0, -cy0, from, p.swim ? 1.75 : PH.climbMax);
     if (L && (p.swim || L.top - p.pos[1] > 0.75)) {
       const dh = L.top - p.pos[1];
@@ -61,7 +64,8 @@ export function stepMove(p, cmd, dt, world, speedMul = 1) {
     if (p.pos[1] > floatY - 0.05 && wantY > 0) wantY = Math.min(wantY, (floatY - p.pos[1]) * 3);
     v[1] += (Math.max(-PH.dive * 1.3, Math.min(1.6, wantY)) - v[1]) * Math.min(1, dt * 4);
     p.crouch = Math.max(0, p.crouch - dt * 6);
-    const res = world.move(p.pos, v, dt, PH.r, PH.hStand, 0.1, false);
+    const res = world.move(p.pos, v, dt, PH.r, PH.hStand, 1.2, true);
+    p.edgeT = cmd.mz > 0.5 ? Math.max(0, (p.edgeT || 0) + ((res.hitX || res.hitZ) ? dt : -dt * 0.5)) : 0; // خطوة أعلى بالسباحة حتى يطلع من الشاطئ المنحدر
     p.onGround = false; p.landed = 0; p.height = PH.hStand; p.airDucked = false; p.fallTop = p.pos[1];
     p.under = p.pos[1] + 1.64 < wy; // الراس تحت الماي
     return res;
@@ -100,7 +104,8 @@ export function stepMove(p, cmd, dt, world, speedMul = 1) {
     v[1] -= PH.gravity * dt;
   }
   const fallV = v[1];
-  const res = world.move(p.pos, v, dt, PH.r, height, PH.step, p.onGround);
+  const res = world.move(p.pos, v, dt, PH.r, height, wy !== null ? 0.65 : PH.step, p.onGround);
+  p.edgeT = wy !== null && cmd.mz > 0.5 ? Math.max(0, (p.edgeT || 0) + ((res.hitX || res.hitZ) ? dt : -dt * 0.5)) : 0; // بالماي الضحل: يطلع تلقائياً على الحافة
   const wasAir = !p.onGround;
   p.onGround = res.ground;
   p.landed = wasAir && res.ground ? -fallV : 0;

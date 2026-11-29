@@ -13,6 +13,8 @@ const T = (x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, rx = 0, rz = 0) => { EU.set(
 let seedV = 7; const R = () => { seedV = (seedV * 16807) % 2147483647; return seedV / 2147483647; };
 const pick = a => a[Math.floor(R() * a.length)];
 
+// مواقع دكاكين السلاح (القسم 7): تنحطّ فيها مجسّمات Poly Haven الحقيقية (منجل، فأس، عتلة، مسدس، بندقية، صناديق)
+export const SHOP_SPOTS = [];
 export const SOUQ_INFO = {
   id: 'mujahideen', name: 'سوق المجاهدين', sub: 'سوق السلاح · بغداد القديمة',
   sun: { dir: [-0.62, 0.42, 0.38], color: 0xffc58a, intensity: 3.1 },
@@ -407,6 +409,7 @@ export function buildSouq(B) {
       for (let j = 0; j < 4; j++) { const z = z0 + 0.45 + j * (z1 - z0 - 0.9) / 3; B.box(gx - 0.01, 1.15, z - 0.03, gx + 0.01, 2.5, z + 0.03, 'metal', { col: false }); B.box(gx - 0.02, 1.35, z - 0.14, gx + 0.02, 1.4, z + 0.14, 'gold', { col: false }); B.box(gx - 0.025, 1.12, z - 0.03, gx + 0.025, 1.35, z + 0.03, 'woodDark', { col: false }); }
       counter(); for (let j = 0; j < 3; j++) B.box(xFace + side * 0.4 - 0.15, 1.1, z0 + 0.5 + j * 0.6 - 0.02, xFace + side * 0.4 + 0.15, 1.13, z0 + 0.5 + j * 0.6 + 0.02, 'metal', { col: false });
     }
+    SHOP_SPOTS.push({ kind, xFace, side, z0, z1, cx, mid });
     lantern(cx, 2.6, mid, 0.5);
     // البائع جالس خلف بسطته
     B.npc({ x: xFace + side * 1.12, y: 0.25, z: mid + (R() - 0.5) * 0.5, yaw: side * Math.PI / 2, pose: R() < 0.72 ? 'sit' : 'stand', look: 'vendor' });

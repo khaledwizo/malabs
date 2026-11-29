@@ -67,19 +67,21 @@ export class World {
       d /= steps;
       for (let s = 0; s < steps; s++) {
         pos[ax] += d;
-        let blocked = false, stepTo = -1;
+        let blocked = false, stepTo = -1e9;
         const px = pos[0], py = pos[1], pz = pos[2];
         this.query(px - r, pz - r, px + r, pz + r, i => {
           if (this.flags[i] & F.NOPLAYER) return false;
           const o = i * 6;
           if (!(b[o] < px + r - e && b[o + 3] > px - r + e && b[o + 1] < py + h - e && b[o + 4] > py + e && b[o + 2] < pz + r - e && b[o + 5] > pz - r + e)) return false;
+          // كان متداخل وياه قبل هالخطوة (علگان داخله)؟ لا نسدّه حتى يگدر يطلع
+          const q = ax === 0 ? px - d : pz - d; if (ax === 0 ? (b[o] < q + r - e && b[o + 3] > q - r + e) : (b[o + 2] < q + r - e && b[o + 5] > q - r + e)) return false;
           const top = b[o + 4];
           if (onGround && top - py <= stepH && top > py) { stepTo = Math.max(stepTo, top); return false; }
           blocked = true;
           if (d > 0) pos[ax] = Math.min(pos[ax], b[o + ax] - r - e); else pos[ax] = Math.max(pos[ax], b[o + 3 + ax] + r + e);
           return false;
         });
-        if (!blocked && stepTo > 0) {
+        if (!blocked && stepTo > -1e8) { // (يشمل الأرضيات تحت الصفر: قاع البحيرة ودرجات المقلع)
           if (!this.overlap(pos[0], stepTo + e, pos[2], r, h)) { res.stepped += stepTo + e - pos[1]; pos[1] = stepTo + e; }
           else { pos[ax] -= d; blocked = true; }
         }

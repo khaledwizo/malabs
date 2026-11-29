@@ -4,6 +4,7 @@
 import { GLTFLoader } from '../../vendor/jsm/loaders/GLTFLoader.js';
 import { KTX2Loader } from '../../vendor/jsm/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from '../../vendor/jsm/libs/meshopt_decoder.module.js';
+import { clone as skClone } from '../../vendor/jsm/utils/SkeletonUtils.js';
 
 export const RES_BASE = window.RafidainAndroid ? 'https://res.rafidain/' : 'res/';
 let gltf = null; const cache = new Map();
@@ -24,5 +25,11 @@ export const Assets = {
     const e = this.index[id]; if (!e) throw new Error('no asset ' + id);
     let p = cache.get(id); if (!p) { p = gltf.loadAsync(RES_BASE + e.file); cache.set(id, p); }
     const g = await p; return g.scene.clone(true);
+  },
+  // نموذج بعظام: نسخة مستقلة بهيكلها + حركاته (للزومبي والكائنات المتحركة)
+  async skinned(id) {
+    const e = this.index[id]; if (!e) throw new Error('no asset ' + id);
+    let p = cache.get(id); if (!p) { p = gltf.loadAsync(RES_BASE + e.file); cache.set(id, p); }
+    const g = await p; return { scene: skClone(g.scene), clips: g.animations || [] };
   },
 };

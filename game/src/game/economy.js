@@ -13,9 +13,10 @@ export const AMMO = {
   pist: { name: 'رصاص المسدسات', short: 'مسدس', pack: 15, price: 250, free: 45 },
   dmr: { name: 'رصاص الرمي المفرد', short: 'مفرد', pack: 10, price: 750, free: 30 },
   snip: { name: 'رصاص القنص', short: 'قنص', pack: 5, price: 1000, free: 10 },
+  rocket: { name: 'قذائف RPG', short: 'قذيفة', pack: 1, price: 6000, free: 0 },
 };
-export const AMMO_ORDER = ['auto', 'pist', 'shot', 'dmr', 'snip'];
-const CLS_AMMO = { rifle: 'auto', smg: 'auto', lmg: 'auto', shotgun: 'shot', pistol: 'pist', dmr: 'dmr', sniper: 'snip' };
+export const AMMO_ORDER = ['auto', 'pist', 'shot', 'dmr', 'snip', 'rocket'];
+const CLS_AMMO = { rifle: 'auto', smg: 'auto', lmg: 'auto', shotgun: 'shot', pistol: 'pist', dmr: 'dmr', sniper: 'snip', launcher: 'rocket' };
 export const ammoOf = id => { const w = WEAPONS[id]; return w ? CLS_AMMO[w.cls] || null : null; };
 
 // أسعار الأسلحة بالتدرّج حسب الندرة والأفضلية (0 = مفتوح مجاناً)
@@ -23,7 +24,7 @@ export const WPRICE = {
   rafid: 0, raad: 0, dijla: 0,
   furat: 20000, zaeem: 30000, nisr: 35000,
   asifa: 40000, mirsad: 45000, iasar: 50000, zawba: 55000, nadhur: 60000,
-  saif556: 70000, battar: 85000, uqab: 120000, shihab: 150000, tufan: 160000, tabuk: 600000, saqr: 785000,
+  saif556: 70000, battar: 85000, uqab: 120000, shihab: 150000, tufan: 160000, tabuk: 600000, saqr: 785000, qadhif: 250000,
 };
 // القنابل والصحة والمعدّات
 export const ITEMS = {
@@ -31,6 +32,8 @@ export const ITEMS = {
   molotov: { name: 'مولوتوف', price: 1500, kind: 'nade' },
   smoke: { name: 'دخانية', price: 1000, kind: 'nade' },
   flash: { name: 'صاعقة', price: 1000, kind: 'nade' },
+  sticky: { name: 'عبوة لاصقة', price: 9000, kind: 'nade' },
+  mine: { name: 'لغم أرضي', price: 12000, kind: 'nade' },
   bandage: { name: 'ضِماد', price: 500, kind: 'med' },
   syringe: { name: 'إبرة علاج', price: 2500, kind: 'med' },
   nvg: { name: 'نظارة رؤية ليلية', price: 200000, kind: 'gear', once: true, desc: 'في الليل تجعل الرؤية واضحة كالنهار. زرٌّ في المعركة لتشغيلها.' },
@@ -44,8 +47,8 @@ export const REWARD = { kill: 500, botKill: 250, assist: 100, win: 1000, draw: 0
 const fresh = () => ({
   money: 0,
   owned: { rafid: 1, raad: 1, dijla: 1 },
-  ammo: { auto: 2000, pist: 500, shot: 40, dmr: 0, snip: 0 },
-  items: { frag: 5, molotov: 3, smoke: 0, flash: 0, bandage: 0, syringe: 0 },
+  ammo: { auto: 2000, pist: 500, shot: 40, dmr: 0, snip: 0, rocket: 0 },
+  items: { frag: 5, molotov: 3, smoke: 0, flash: 0, sticky: 0, mine: 0, bandage: 0, syringe: 0 },
   nvg: false,
   earned: 0,
 });

@@ -1,6 +1,7 @@
 // محاكاة اللعبة المرجعية (السيرفر): الأوضاع، الإطلاق، الإصابات، القنابل، الإحياء، النقاط
 // لا رسوميات هنا — نفس الكود يعمل على هاتف المضيف (في الخلفية) وفي اللعب المحلي ضد البوتات
-import { CLS_AMMO, cleanSupply } from './weapons.js';
+import { CLS_AMMO, cleanSupply, BLAST } from './weapons.js';
+import { ZombieBrain, ZKINDS } from './zombie.js';
 import { WEAPONS, NADES, MODES, validLoadout, defaultLoadout, withAtt } from './weapons.js';
 const GAS_BLAST = { radius: 7.5, dmg: 190 }; // انفجار قنينة الغاز أقوى من الرمانة
 import { PH, stepMove, eyeHeight } from './move.js';
@@ -37,6 +38,7 @@ export class Sim {
     this.props = (world.props || []).map(p => ({ hp: p.hp, alive: true }));
     this.npcs = (world.npcs || []).map(n => ({ hp: 70, alive: true }));
     this.doors = (world.doors || []).map(() => ({ open: false, t: 0 }));
+    if (this.rules === 'zombie') { this.zw = { wave: 0, left: 0, queue: 0, spT: 0, kills: 0, max: opt.waves || 10 }; this.buyTime = opt.buyTime ?? 8; }
     this.resetWorld(false);
   }
   resetWorld(ev = true) {
@@ -58,7 +60,7 @@ export class Sim {
   // صناديق إصابة شخص من أهل السوق (جالس أو واقف)
   hitNpc(n, ox, oy, oz, d, maxT) {
     const sit = n.pose === 'sit', top = sit ? 1.12 : 1.5, hy = sit ? 1.27 : 1.64;
-    if (raySphere(ox, oy, oz, d[0], d[1], d[2], n.x, n.y + 0.9, n.z, 1.2) < 0) return null;
+    if (raySphere(ox, oy, oz, d[0], d[1], d[2], n.x, n.y + 0.9, n.z, 1.2) < 0 && Math.hypot(ox - n.x, oy - n.y - 0.9, oz - n.z) > 1.2) return null;
     let best = null; const test = (t, part) => { if (t >= 0 && t < maxT && (!best || t < best.t)) best = { t, part }; };
     test(raySphere(ox, oy, oz, d[0], d[1], d[2], n.x, n.y + hy, n.z, 0.14), 'head');
     test(rayBox(ox, oy, oz, d[0], d[1], d[2], n.x - 0.25, n.y + (sit ? 0.35 : 0), n.z - 0.25, n.x + 0.25, n.y + top, n.z + 0.25), 'chest');
@@ -69,7 +71,8 @@ export class Sim {
     st.hp -= dmg; this.events.push({ t: 'npcHit', id: i, p: at });
     if (st.hp <= 0) { st.alive = false; const w = this.w.npcs[i]; if (w && w.box >= 0) this.w.disable(w.box); this.events.push({ t: 'npcDie', id: i, k: att ? att.id : -1, d: dir ? [dir[0], dir[1], dir[2]] : null }); }
   }
-  get tdm() { return this.rules !== 'rounds'; } // إحياء (اشتباك + سيطرة)
+  get tdm() { return this.rules !== 'rounds' && this.rules !== 'zombie'; }
+  get zomb() { return this.rules === 'zombie'; } // إحياء (اشتباك + سيطرة)
   get dom() { return this.rules === 'dom'; }
   // ---------- اللاعبون ----------
   addPlayer(o) {
@@ -277,15 +280,64 @@ export class Sim {
     }
     this.events.push({ t: 'roundEnd', winner, why, score: this.score.slice(), over: this.matchOver });
   }
+  // ---------- طور الزومبي: موجات متصاعدة، والبشر يعودون للحياة بين الموجات ----------
+  startWave() {
+    const Z = this.zw, humans = [...this.players.values()].filter(q => !q.zombie).length;
+    Z.wave++; Z.queue = Math.round(5 + Z.wave * 4 + (humans - 1) * 3 + (Z.wave >= 5 ? Z.wave * 2 : 0)); Z.left = Z.queue; Z.spT = 1.5;
+    this.events.push({ t: 'zwave', n: Z.wave, count: Z.queue, max: Z.max });
+  }
+  zSpawnPoint() {
+    const N = this.w.nav && this.w.nav.nodes; if (!N || !N.length) return null;
+    const H = [...this.players.values()].filter(q => q.alive && !q.zombie);
+    for (let tries = 0; tries < 40; tries++) {
+      const n = N[Math.floor(this.rng() * N.length)]; let near = 1e9, seen = false;
+      for (const q of H) { const d = Math.hypot(n[0] - q.pos[0], n[2] - q.pos[2]); near = Math.min(near, d); if (d < 30 && this.w.los(n[0], n[1] + 1.5, n[2], q.pos[0], q.pos[1] + 1.5, q.pos[2])) seen = true; }
+      if (near > 16 && near < 70 && (!seen || tries > 30)) return n;
+    }
+    return N[Math.floor(this.rng() * N.length)];
+  }
+  spawnZombie() {
+    const Z = this.zw, n = this.zSpawnPoint(); if (!n) return;
+    const r = this.rng(), kind = Z.wave >= 3 && r < 0.1 + Z.wave * 0.012 ? 'brute' : r < 0.18 + Z.wave * 0.035 ? 'runner' : 'walker', K = ZKINDS[kind];
+    const p = this.addPlayer({ name: K.name, team: 1, bot: true, char: 'zombie' });
+    p.zombie = kind; p.brain = new ZombieBrain(this, p);
+    p.pos = [n[0] + (this.rng() - 0.5), n[1] + 0.05, n[2] + (this.rng() - 0.5)]; p.vel = [0, 0, 0]; p.yaw = this.rng() * 6.28; p.alive = true; p.onGround = true;
+    p.hp = p.maxHp = Math.round((55 + Z.wave * 11) * K.hp); p.armor = 0; p.helmet = 0; p.bodyMul = K.spd * (1 + Math.min(0.25, Z.wave * 0.02)); p.dmgMul = K.dmg * (1 + Z.wave * 0.06);
+    p.inv = { 1: null, 2: null, 3: { id: 'makhlab', wd: WEAPONS.makhlab, mag: 0, reserve: 0 }, 4: [] }; p.slot = 3; p.prevSlot = 3; p.switchT = 0.3; p.meds = { b: 0, s: 0 }; p.spawnProt = 0; p.dmgBy.clear();
+    p.brain.reset(); this.events.push({ t: 'zspawn', id: p.id, k: kind, p: p.pos.slice() });
+  }
+  tickZombie(dt) {
+    const Z = this.zw;
+    for (const q of [...this.players.values()]) if (q.zombie && !q.alive && q.rmT && this.t > q.rmT) this.players.delete(q.id);
+    let alive = 0; for (const q of this.players.values()) if (q.zombie && q.alive) alive++;
+    Z.spT -= dt; if (Z.queue > 0 && Z.spT <= 0 && alive < 12 + Math.min(8, Z.wave)) { this.spawnZombie(); Z.queue--; Z.spT = Math.max(0.35, 1.4 - Z.wave * 0.08) * (0.6 + this.rng() * 0.8); }
+    alive = 0; for (const q of this.players.values()) if (q.zombie && q.alive) alive++; Z.left = Z.queue + alive;
+    const humansAlive = [...this.players.values()].some(q => !q.zombie && q.alive);
+    if (!humansAlive) { this.zEnd(1, 'سقط الجميع أمام الموتى'); return; }
+    if (Z.left <= 0 && Z.queue <= 0) {
+      if (Z.wave >= Z.max) { this.zEnd(0, 'صمدتم أمام كل الموجات!'); return; }
+      this.phase = 'buy'; this.phaseT = this.buyTime;
+      for (const q of this.players.values()) if (!q.zombie) {
+        if (!q.alive) { this.spawn(q); this.events.push({ t: 'respawn', id: q.id }); }
+        else { q.hp = Math.min(q.maxHp, q.hp + 50); for (const k of [1, 2]) { const w = q.inv[k]; if (!w) continue; if (!q.sup) w.reserve = Math.max(w.reserve, WEAPONS[w.id].reserve); else w.reserve += (w.wd && w.wd.mag || 10) * 2; } }
+      }
+      this.events.push({ t: 'zclear', n: Z.wave, kills: Z.kills });
+    }
+  }
+  zEnd(winner, why) {
+    this.phase = 'end'; this.phaseT = 7; this.winner = winner; this.matchOver = true; if (winner >= 0) this.score[winner]++;
+    this.events.push({ t: 'roundEnd', winner, why, score: this.score.slice(), over: true, wave: this.zw.wave });
+  }
   // ---------- الخطوة الرئيسية ----------
   step(dt) {
     if (this.beforeStep) this.beforeStep(dt);
     this.t += dt; this.tick++;
     this.tickDoors(dt);
     this.phaseT -= dt;
-    if (this.phase === 'buy' && this.phaseT <= 0) { this.phase = 'live'; this.phaseT = this.tdm ? this.timeLimit : this.roundTime; this.events.push({ t: 'round', n: this.round, phase: 'live' }); }
+    if (this.phase === 'buy' && this.phaseT <= 0) { this.phase = 'live'; this.phaseT = this.tdm || this.zw ? this.timeLimit : this.roundTime; this.events.push({ t: 'round', n: this.round, phase: 'live' }); if (this.zw) this.startWave(); }
     else if (this.phase === 'live') {
-      if (this.tdm) {
+      if (this.zw) this.tickZombie(dt);
+      else if (this.tdm) {
         if (this.dom) this.tickDom(dt);
         for (const p of this.players.values()) if (!p.alive && p.respawnT > 0) { p.respawnT -= dt; if (p.respawnT <= 0) { this.spawn(p, true); this.events.push({ t: 'respawn', id: p.id }); } }
         if (this.phaseT <= 0) { const [a, b] = this.score; this.endRound(a === b ? -1 : a > b ? 0 : 1, 'انتهى الوقت'); }
@@ -337,7 +389,7 @@ export class Sim {
     if (p.netWait) { p.netWait = false; return; } // لاعب شبكي لم يصل أمره بعد: ينتظر بدل أن نخمّن حركته
     const c = p.cmd;
     // اللوبي بلا قتال، والمرقد يُمنع فيه إطلاق النار ورمي القنابل
-    if (this.rules === 'lobby' || this.inNoFire(p)) { c.fire = false; c.ads = false; if (p.slot === 4) c.slot = p.prevSlot || 2; }
+    if ((this.rules === 'lobby' && !p.armed) || this.inNoFire(p)) { c.fire = false; c.ads = false; if (p.slot === 4) c.slot = p.prevSlot || 2; }
     p.yaw = c.yaw; p.pitch = Math.max(-1.5, Math.min(1.5, c.pitch));
     const frozen = this.phase === 'buy' || this.phase === 'over' || (this.phase === 'end' && this.matchOver);
     const wd = this.curWD(p);
@@ -390,6 +442,8 @@ export class Sim {
     const wd2 = this.curWD(p);
     p.ads = !!c.ads && p.slot <= 2 && p.reloadT <= 0 && p.switchT <= 0 && !frozen && p.healT <= 0 && !(wd2.bolt && this.t - (p.boltT ?? -9) < 0.8);
     p.adsT = Math.max(0, Math.min(1, p.adsT + (p.ads ? dt / (wd2.ads || 0.22) : -dt * 6)));
+    if (c.det && !p.detLatch && !frozen) { p.detLatch = true; let n = 0; for (const b of this.nades) if (b.owner === p.id && b.kind === 'sticky') { b.t = b.fuse; n++; } if (n) this.events.push({ t: 'det', id: p.id }); }
+    if (!c.det) p.detLatch = false;
     if (frozen || healing) return;
     // قنبلة
     if (p.slot === 4) { this.handleNade(p, c, dt); return; }
@@ -408,9 +462,18 @@ export class Sim {
     if (!c.fire && !c.hold) p.fireLatch = false;
     if (c.fire && !p.swim && !p.climb && p.switchT <= 0 && this.t >= p.nextFire && (wd2.auto || !p.fireLatch)) { // ما يرمي وهو يسبح أو يتسلّق
       if (wd2.cls === 'knife') { this.knife(p, wd2); p.nextFire = this.t + 60 / wd2.rpm; p.fireLatch = true; p.spawnProt = 0; }
-      else if (w.mag > 0) { this.fire(p, w, wd2); }
+      else if (w.mag > 0) { if (wd2.rocket) this.fireRocket(p, w, wd2); else this.fire(p, w, wd2); }
       else { p.fireLatch = true; this.events.push({ t: 'dry', id: p.id }); p.nextFire = this.t + 0.25; }
     }
+  }
+  // قذيفة RPG: جسم طائر سريع ينفجر عند أوّل اصطدام
+  fireRocket(p, w, wd) {
+    w.mag--; p.nextFire = this.t + 60 / wd.rpm; p.fireLatch = true; p.spawnProt = 0; p.lastShot = this.t; p.lastShotQuiet = false;
+    const [ex, ey, ez] = this.eye(p), sp = wd.spread + (wd.hip || 0) * (1 - p.adsT), a = this.rng() * Math.PI * 2, r = Math.sqrt(this.rng()) * sp;
+    const d = dirFrom(p.yaw + Math.cos(a) * r, p.pitch + Math.sin(a) * r), V = wd.rocket.speed;
+    const n = { id: this.nid++, kind: 'rocket', owner: p.id, team: p.team, pos: [ex + d[0] * 0.9, ey + d[1] * 0.9 - 0.05, ez + d[2] * 0.9], vel: [d[0] * V, d[1] * V, d[2] * V], t: 0, fuse: NADES.rocket.fuse, rest: 0, grav: wd.rocket.grav };
+    this.nades.push(n); p.punch[0] = Math.min(p.punch[0] + wd.recoil[0], 0.34);
+    this.events.push({ t: 'shot', id: p.id, w: w.id, o: [ex, ey, ez], q: 0, hits: [], hk: [], n: [], m: [], rocket: n.id });
   }
   fire(p, w, wd) {
     w.mag--; p.nextFire = this.t + 60 / wd.rpm; p.fireLatch = true; p.spawnProt = 0;
@@ -460,6 +523,8 @@ export class Sim {
         const h = this.hitNpc(S.mv || n0, x, y, z, d, best ? best.t : wt); // اللي يركض: نصيبه بمكانه الحالي
         if (h) { best = h; best.npc = i; best.q = null; }
       }
+      // أهداف خارج المحاكاة (طور القصة: المارّة والشرطة والسيارات)
+      if (this.extHit) { const h = this.extHit(p, x, y, z, d, best ? best.t : wt); if (h) { const at = [x + d[0] * h.t, y + d[1] * h.t, z + d[2] * h.t]; h.fn(wd.dmg * (h.part === 'head' ? 2.4 : 1) * dmgMul * Math.pow(wd.range, (travelled + h.t) / 10), d, at, p); return { end: at, kind: h.kind || 'flesh', n: h.n || [0, 0, 0], mat: h.mat ?? -1 }; } }
       if (best && best.npc !== undefined) {
         const at = [x + d[0] * best.t, y + d[1] * best.t, z + d[2] * best.t];
         this.damageNpc(best.npc, p, wd.dmg * (best.part === 'head' ? 2.5 : 1) * dmgMul, d, at);
@@ -491,7 +556,7 @@ export class Sim {
     const crouch = rw ? rw[3] : q.crouch, lean = rw ? rw[4] : (q.lean || 0), yaw = rw ? rw[5] : q.yaw;
     const eh = eyeHeight({ crouch }), px = rw ? rw[0] : q.pos[0], py = rw ? rw[1] : q.pos[1], pz = rw ? rw[2] : q.pos[2];
     // فحص سريع بكرة محيطة
-    if (raySphere(ox, oy, oz, d[0], d[1], d[2], px, py + 0.95, pz, 1.4) < 0) return null;
+    if (raySphere(ox, oy, oz, d[0], d[1], d[2], px, py + 0.95, pz, 1.4) < 0 && Math.hypot(ox - px, oy - py - 0.95, oz - pz) > 1.4) return null; // من داخل الكرة (مسافة صفرية) لا نرفض
     const L = lean * LEAN, lx = Math.cos(yaw) * L, lz = -Math.sin(yaw) * L;
     const fx = -Math.sin(yaw) * 0.04, fz = -Math.cos(yaw) * 0.04;
     let best = null;
@@ -507,11 +572,13 @@ export class Sim {
     const [ex, ey, ez] = this.eye(p), d = dirFrom(p.yaw, p.pitch);
     let best = null;
     for (const q of this.players.values()) { if (q === p || !q.alive) continue; const h = this.hitPlayer(q, ex, ey, ez, d, wd.range); if (h && (!best || h.t < best.t)) { best = h; best.q = q; } }
-    this.events.push({ t: 'knife', id: p.id, hit: !!best });
+    const eh = this.extHit && this.extHit(p, ex, ey, ez, d, best ? best.t : wd.range);
+    this.events.push({ t: 'knife', id: p.id, hit: !!(best || eh), fists: wd.fists ? 1 : 0 });
+    if (eh) { eh.fn((wd.fists ? wd.dmg * 1.6 : wd.dmg * 1.4) * (p.dmgMul || 1), d, [ex + d[0] * eh.t, ey + d[1] * eh.t, ez + d[2] * eh.t], p, true); return; }
     if (!best) return;
     // طعنة من الخلف
     const back = Math.cos(best.q.yaw - p.yaw) > 0.5;
-    this.damage(best.q, p, back ? wd.backDmg : wd.dmg, 'khanjar', false, false, false, 1, best.part, d);
+    this.damage(best.q, p, (back ? wd.backDmg : wd.dmg) * (p.dmgMul || 1), wd.fists ? (p.zombie ? 'makhlab' : 'qabda') : 'khanjar', false, false, false, 1, best.part, d);
   }
   // الدرع يمتص 30% من ضرر الجذع والخوذة 30% من ضرر الرأس حتى تتلف
   damage(q, att, dmg, weapon, hs, dot = false, wall = false, armorPen = 0.3, part = 'chest', dir = null) {
@@ -535,6 +602,7 @@ export class Sim {
       if (killer && killer.team !== q.team) { if (q.bot) killer.kb = (killer.kb || 0) + 1; else killer.kh = (killer.kh || 0) + 1; killer.kills++; killer.streak = (killer.streak || 0) + 1; if (hs) killer.hs++; }
       for (const [aid, d] of q.dmgBy) if (killer && aid !== killer.id && d >= 40) { const a = this.players.get(aid); if (a && a.team !== q.team) a.assists++; }
       if (this.tdm && this.phase === 'live') { if (!this.dom) this.score[1 - q.team]++; q.respawnT = this.respawnDelay; }
+      if (this.zw && q.zombie) { this.zw.left = Math.max(0, this.zw.left - 1); this.zw.kills++; q.rmT = this.t + 6; }
       this.events.push({ t: 'kill', v: q.id, k: killer ? killer.id : -1, w: weapon, hs, wall, pos: q.pos.slice(), d: dir ? [dir[0], dir[1], dir[2]] : null, streak: killer ? killer.streak : 0 });
     }
   }
@@ -556,7 +624,7 @@ export class Sim {
     if (p.throwT) {
       p.throwT += dt;
       if (!c.fire && !c.hold && p.throwT > 0.12) {
-        const [ex, ey, ez] = this.eye(p), d = dirFrom(p.yaw, p.pitch + 0.08), sp = c.walk ? 9 : 17;
+        const [ex, ey, ez] = this.eye(p), d = dirFrom(p.yaw, kind === 'mine' ? Math.min(p.pitch, -0.5) : p.pitch + 0.08), sp = kind === 'mine' ? 4 : c.walk ? 9 : 17;
         const n = { id: this.nid++, kind, owner: p.id, team: p.team, pos: [ex + d[0] * 0.4, ey + d[1] * 0.4 - 0.1, ez + d[2] * 0.4], vel: [d[0] * sp + p.vel[0] * 0.6, d[1] * sp + 2 + p.vel[1] * 0.3, d[2] * sp + p.vel[2] * 0.6], t: 0, fuse: NADES[kind].fuse, rest: 0 };
         this.nades.push(n); p.inv[4].shift(); p.throwT = 0; p.spawnProt = 0; if (p.sup) p.sup.nades[kind] = Math.max(0, (p.sup.nades[kind] || 0) - 1);
         this.events.push({ t: 'throw', id: p.id, kind, nid: n.id });
@@ -568,7 +636,22 @@ export class Sim {
     const W = this.w;
     for (let i = this.nades.length - 1; i >= 0; i--) {
       const n = this.nades[i]; n.t += dt;
-      n.vel[1] -= 15 * dt;
+      const ND = NADES[n.kind] || NADES.frag;
+      // ملتصقة بسيارة تتحرّك معها
+      if (n.att) { const q = n.att(); if (q) n.pos = q; else n.att = null; }
+      if (ND.mine && n.t > ND.arm && n.rest > 0.2 && !n.boom) {
+        for (const q of this.players.values()) if (q.alive && q.team !== n.team && Math.hypot(q.pos[0] - n.pos[0], q.pos[2] - n.pos[2]) < ND.trig && Math.abs(q.pos[1] - n.pos[1]) < 1.6) { n.t = n.fuse; break; }
+        if (n.t < n.fuse && this.extNear && this.extNear(n.pos[0], n.pos[1], n.pos[2], ND.trig, n.owner)) n.t = n.fuse;
+      }
+      if (n.stuck) { if (n.t >= n.fuse) { this.explode(n); this.nades.splice(i, 1); } continue; }
+      n.vel[1] -= (n.grav ?? 15) * dt;
+      // القذيفة تصيب الأشخاص مباشرة
+      if (n.kind === 'rocket') {
+        const sp = Math.hypot(n.vel[0], n.vel[1], n.vel[2]) || 1, d = [n.vel[0] / sp, n.vel[1] / sp, n.vel[2] / sp], L = sp * dt + 0.2;
+        let hitP = false; for (const q of this.players.values()) if (q.alive && q.id !== n.owner && this.hitPlayer(q, n.pos[0], n.pos[1], n.pos[2], d, L)) { hitP = true; break; }
+        if (!hitP && this.extHit) { const h = this.extHit(null, n.pos[0], n.pos[1], n.pos[2], d, L); if (h) { hitP = true; n.pos = [n.pos[0] + d[0] * h.t, n.pos[1] + d[1] * h.t, n.pos[2] + d[2] * h.t]; } }
+        if (hitP) { this.explode(n); this.nades.splice(i, 1); continue; }
+      }
       for (let s = 0; s < 3; s++) {
         const sdt = dt / 3, sp = Math.hypot(n.vel[0], n.vel[1], n.vel[2]);
         if (sp < 1e-4) break;
@@ -581,17 +664,22 @@ export class Sim {
           if (h.ny > 0.5) { n.vel[0] *= 0.7; n.vel[2] *= 0.7; if (Math.abs(n.vel[1]) < 1.2) { n.vel[1] = 0; n.rest += sdt; } }
           if (sp > 3) this.events.push({ t: 'bounce', p: n.pos.slice(), nid: n.id });
           if (n.kind === 'molotov' && h.ny > 0.5) { n.t = 99; }
+          if (n.kind === 'rocket') { n.t = 99; break; }
+          if (ND.stick) { n.stuck = true; n.vel = [0, 0, 0]; n.nrm = [h.nx, h.ny, h.nz]; if (this.extAttach) n.att = this.extAttach(n.pos); this.events.push({ t: 'stick', p: n.pos.slice(), nid: n.id }); break; }
         } else { n.pos[0] += n.vel[0] * sdt; n.pos[1] += n.vel[1] * sdt; n.pos[2] += n.vel[2] * sdt; }
       }
-      if (n.t >= n.fuse || (n.kind === 'smoke' && n.rest > 0.6)) { this.explode(n); this.nades.splice(i, 1); }
+      if (n.t >= n.fuse || (n.kind === 'smoke' && n.rest > 0.6)) { this.explode(n); if (this.nades[i] === n) this.nades.splice(i, 1); }
     }
     for (let i = this.smokes.length - 1; i >= 0; i--) { const s = this.smokes[i]; s.t += dt; if (s.t > s.life) this.smokes.splice(i, 1); }
     for (let i = this.fires.length - 1; i >= 0; i--) { const f = this.fires[i]; f.t += dt; if (f.t > f.life || this.smokes.some(s => Math.hypot(s.x - f.x, s.z - f.z) < s.r)) this.fires.splice(i, 1); }
   }
   explode(n) {
-    const gas = n.kind === 'gas', kind = gas ? 'frag' : n.kind, o = this.players.get(n.owner), [x, y, z] = n.pos, N = gas ? GAS_BLAST : NADES[kind];
+    const gas = n.kind === 'gas', kind = gas ? 'frag' : n.kind, o = this.players.get(n.owner), [x, y, z] = n.pos, N = gas ? GAS_BLAST : NADES[kind]; n.boom = true;
     this.events.push({ t: 'boom', kind, p: [x, y, z], nid: n.id, gas: gas ? 1 : 0 });
-    if (kind === 'frag') {
+    if (BLAST(kind)) {
+      if (this.onBlast) this.onBlast(x, y, z, N.radius, N.dmg, o, kind);
+      // انفجار يفجّر العبوات والألغام القريبة
+      for (const b of this.nades) if (b !== n && !b.boom && NADES[b.kind] && NADES[b.kind].blast && b.kind !== 'rocket' && Math.hypot(b.pos[0] - x, b.pos[1] - y, b.pos[2] - z) < N.radius * 0.6) b.t = Math.max(b.t, b.fuse - 0.15);
       for (const q of this.players.values()) {
         if (!q.alive) continue;
         const c = [q.pos[0], q.pos[1] + 1, q.pos[2]], d = Math.hypot(c[0] - x, c[1] - y, c[2] - z);
@@ -599,7 +687,7 @@ export class Sim {
         if (!this.w.los(x, y + 0.2, z, c[0], c[1], c[2])) continue;
         const dmg = N.dmg * Math.pow(1 - d / N.radius, 1.3);
         if (o && q.team === o.team && q !== o && !gas) continue;
-        this.damage(q, o, dmg, gas ? 'gas' : 'frag', false, false, false, 0.6, 'chest', [(c[0] - x) / (d || 1), 0.4, (c[2] - z) / (d || 1)]);
+        this.damage(q, o, dmg, gas ? 'gas' : kind, false, false, false, 0.6, 'chest', [(c[0] - x) / (d || 1), 0.4, (c[2] - z) / (d || 1)]);
       }
       (this.w.props || []).forEach((pr, i) => { if (!this.props[i].alive) return; const dd = Math.hypot(pr.c[0] - x, pr.c[1] - y, pr.c[2] - z); if (dd < N.radius * 0.8) this.hitProp(i, N.dmg * 1.5 * (1 - dd / N.radius), pr.c, n.owner); });
       (this.w.npcs || []).forEach((n0, i) => { if (!n0.kill || !this.npcs[i].alive || this.npcs[i].away) return; const nn = this.npcs[i].mv || n0; const dd = Math.hypot(nn.x - x, nn.z - z); if (dd < N.radius && this.w.los(x, y + 0.2, z, nn.x, nn.y + 1, nn.z)) this.damageNpc(i, o, N.dmg * (1 - dd / N.radius), [(nn.x - x) / (dd || 1), 0.3, (nn.z - z) / (dd || 1)], [nn.x, nn.y + 1, nn.z]); });

@@ -489,8 +489,9 @@ export function buildDistricts(B, H) {
   }
   post(52, 31.6, 3.6, 0xffb060, 2.4, 10); post(70, 31.6, 3.6, 0xffb060, 2.4, 10); post(88, 31.6, 3.6, 0xffb060, 2.2, 10);
   crate(52.6, 23.8, 1.1); crate(53.7, 24.3, 0.8); crate(86.5, 24, 1.2); sack(85.4, 24.6, 'spice3');
-  B.box(90, 0, 18, 92, 7, 33.6, 'brickPale', { faces: 'nxpy' });
-  if (vis) { for (let z = 18.3; z < 33.2; z += 1.4) B.box(90, 7, z, 90.6, 7.8, z + 0.7, 'brickPale', { col: false }); B.box(90, -3, 33.6, 92, 7, 46, 'brickPale', { col: false }); B.box(-92, -3, 33.6, -90, 7.5, 46, 'brickPale', { col: false }); }
+  // السور القديم انفتح بمقابل الطريق والرصيف (طلب المستخدم) — بقيت قطعة عند الكورنيش فقط
+  B.box(90, 0, 31.2, 92, 7, 33.6, 'brickPale', { faces: 'nxpypzpx' });
+  if (vis) { for (let z = 31.4; z < 33.2; z += 1.4) B.box(90, 7, z, 90.6, 7.8, z + 0.7, 'brickPale', { col: false }); B.box(90, -3, 33.6, 92, 7, 46, 'brickPale', { col: false }); B.box(-92, -3, 33.6, -90, 7.5, 46, 'brickPale', { col: false }); }
 
   // ================= أهل المدينة =================
   // باعة البسطات واقفون خلفها، بائع الشاي وزبائنه، شيوخ على المصاطب، صيّاد على الكورنيش

@@ -205,7 +205,7 @@ export class CityLife {
   copNear(r) { const me = this.g.mp; if (!me) return false; if (Math.hypot(me.pos[0] - HW.police[0], me.pos[2] - HW.police[1]) < r) return true; if (me.pos[0] > HW.check.x0 - 30 && me.pos[0] < HW.check.x1 + 30 && Math.abs(me.pos[2] - 21) < 25) return true; return this.units.some(u => Math.hypot(u.V.x - me.pos[0], u.V.z - me.pos[2]) < r); }
   // جريمة: نجوم + سمعة (السمعة العالية تشفع بالمخالفة الصغيرة الأولى)
   crime(n, why, dRep, witnessed) {
-    if (!this.on) return; if (dRep) this.rep(dRep);
+    if (!this.on) return; if (dRep) this.rep(dRep); if (!n) { this.toast('⚠ ' + why); return; }
     if (this.stars === 0 && n === 1 && this.S.rep >= 40 && (this.cd.pardon || 0) < this.t) { this.cd.pardon = this.t + 90; this.toast('⚠ ' + why + ' — سمعتك الطيّبة شفعت لك هذه المرّة'); return; }
     const was = this.stars; this.stars = Math.min(5, this.stars + n); this.lostT = 0; this.wantT = this.t; this.lastSeen = [...this.g.mp.pos];
     if (this.stars > was) { this.toast('🚨 ' + why + ' — ' + '★'.repeat(this.stars)); Audio.play('alarm', null); }
@@ -226,7 +226,7 @@ export class CityLife {
       const want = Math.min(4, this.stars); if (this.units.length < want && (this.cd.spawn || 0) < this.t) { this.cd.spawn = this.t + 6; this.spawnUnit(me); }
       // هل تراك الشرطة؟
       const P = drv ? [drv.x, drv.y + 1, drv.z] : [me.pos[0], me.pos[1] + 1.5, me.pos[2]]; let seen = false;
-      for (const u of this.units) { const s = [u.V.x, u.V.y + 1.6, u.V.z]; if (Math.hypot(s[0] - P[0], s[2] - P[2]) < 80 && this.g.world.los(s[0], s[1], s[2], P[0], P[1], P[2])) seen = true; for (const o of u.off) if (Math.hypot(o.p.x - P[0], o.p.z - P[2]) < 45) seen = true; }
+      for (const u of this.units) { const s = [u.V.x, u.V.y + 1.6, u.V.z]; if (Math.hypot(s[0] - P[0], s[2] - P[2]) < 80 && this.g.world.los(s[0], s[1], s[2], P[0], P[1], P[2])) seen = true; for (const o of u.off) if (!o.dead && Math.hypot(o.p.x - P[0], o.p.z - P[2]) < 45) seen = true; }
       if (this.copNear(25)) seen = true;
       if (seen) { this.lostT = 0; this.lastSeen = [...P]; } else { this.lostT = (this.lostT || 0) + dt; if (this.lostT > 9 + this.stars * 4) { this.stars = 0; this.toast('😮‍💨 أفلتَّ من الشرطة'); this.hud(); } }
       this.seen = seen;
@@ -259,6 +259,7 @@ export class CityLife {
       if (drv && Math.hypot(V.x - drv.x, V.z - drv.z) < 7 && Math.abs(drv.speed) < 1.5) { u.nearT += dt; if (u.nearT > 2.5) return this.bust(); } else u.nearT = Math.max(0, u.nearT - dt);
       // الشرطة على الأقدام
       for (const o of u.off) {
+        if (o.dead) continue;
         const P = o.p, tx = drv ? drv.x : me.pos[0], tz = drv ? drv.z : me.pos[2], dd = Math.hypot(tx - P.x, tz - P.z);
         // يمشي على شبكة الطرق (الأزقّة) ويعيد الحساب كل ثانية ونص
         if ((o.rT = (o.rT || 0) - dt) <= 0) { o.rT = 1.5; o.path = dd > 6 ? findPath(this.g.world, [P.x, 0, P.z], [tx, 0, tz], true) : null; o.pi = 1; }
@@ -365,6 +366,17 @@ export class CityLife {
       use: me => drvW && !E.fixing && Math.hypot(V.x - me.pos[0], V.z - me.pos[2]) < V.D.L / 2 + 2 ? { label: '🔧 ساعده بإصلاح السيارة', fn: () => { E.fixing = true; E.fix = 0; Audio.play('dig', [V.x, 0.5, V.z]); this.toast('🔧 تصلح المحرّك… انتظر لحظات'); } } : E.fixing ? { label: `🔧 تُصلح… ${Math.round(E.fix / 3.5 * 100)}%`, fn: () => { } } : null,
       cleanup: () => { c.broken = false; } };
     this.toast('🚗 سيارة عاطلة على الطريق — سائقها يطلب المساعدة'); return E;
+  }
+  // سرقة سيارة من سائقها (مثل GTA): السائق ينسحب ويطيح ويقوم يهرب أو يعصّب
+  carjack(V) {
+    const g = this.g, me = g.mp, c = this.cars.find(c => c.V === V), u = this.units.find(u => u.V === V), sx = Math.cos(V.yaw), sz = -Math.sin(V.yaw);
+    const w = new Walker(g, u ? 'youth' : pick(['citizen', 'youth', 'elder2']), V.x - sx * (V.D.W / 2 + 0.8), V.z - sz * (V.D.W / 2 + 0.8), { seed: 6600 + Math.floor(Math.random() * 300), sp: 3.6 });
+    w.ghost = true; w.c.die([-sx, 0, -sz]); this.peds.push({ w, t: -10 }); Audio.play('bodyFall', [w.n.x, 0.3, w.n.z]); Audio.play('flesh', [V.x, 1.2, V.z]);
+    setTimeout(() => { if (!w.dead) { w.c.revive(); const n = this.node(me, 30, 60); if (n) w.goTo(n[0], n[2], () => { w.done = true; }); this.say('angry', [w.n.x, 0, w.n.z]); } }, 2200);
+    if (c) this.cars.splice(this.cars.indexOf(c), 1); if (u) { for (const o of u.off) g.scene.remove(o.m.root); this.units.splice(this.units.indexOf(u), 1); }
+    V.npc = false; V.locked = false; V.siren = false; V.stolen = true; V.speed = 0; this.VH.enter(V);
+    this.S.thefts = (this.S.thefts || 0) + 1; this.save();
+    if (V.police) this.crime(2, 'سرقتَ سيارة شرطة!', -6); else this.crime(this.copNear(70) || Math.random() < 0.35 ? 1 : 0, 'سرقتَ سيارة من سائقها', -3);
   }
   repLine() { const r = this.S.rep, k = repRank(r); return { r, name: k[1], col: k[2] }; }
 }

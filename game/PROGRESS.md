@@ -312,3 +312,26 @@ SECTION 5 edits + SECTION 6 (Nov 2026) — المدينة الحيّة والش�
   Vehicles hooks: g.city.onCarHit(hit, imp), g.city.onExplode(V). citydata.js voices (in tools/voice_lines.mjs).
 - game/animals.js Animals (game.animals): dogs/cats/sheep (quad), pigeons/hens (bird), HOMES list, walkStep movement.
 - highway.js: «مركز شرطة الرافدين» x 252..268, z -16..6 (HW.police).
+
+SECTION 6 edits + SECTION 7 (Nov 2026) — الأسلحة والقتال والزومبي ← وين وصلنا: القسم 7 خلص، بانتظار ملاحظات المستخدم
+- Lake exit: sim/move.js swim uses world.move step 1.2 + auto-climb (edgeT) ; collide.js stepTo from -1e9 and ignores boxes
+  already overlapped. districts.js old wall shortened (z 31.2..33.6). style.css hides the stamina bar (still active).
+- Cars: vehicles.js MODEL map → psx_* glb (rotated PI, fitted to D.L, tinted), dent() vertex deformation + debris(),
+  glass/bumper break, psx_wreck on explode, burnT fire. core/sfx.js plays RES ogg (snd_*), Sfx.glass, Sfx.groan.
+  citylife.carjack(V) (npc car → player, angry driver, stars).
+- Combat (game/combat.js, game.combat, lobby only): me.armed gates firing (sim.stepPlayer: lobby && !p.armed), inv built
+  from Economy (mk/sync every 2 s), equip(id) for 'none'|'qabda'|'khanjar'|weapon|nade. Wheel DOM #wheel (Tab / #bWheel,
+  g.slowMo 0.25). Sim hooks set by combat: sim.extHit(p,o,d,maxT) → {t, part, fn(dmg,dir,at,by,melee)} (walkers, peds,
+  beggars, officers, animals, vehicles), sim.onBlast, sim.extNear (mines), sim.extAttach (sticky on cars). copFire() at
+  ≥2 stars. Shops: info.pois gun/ammo/armor/blade → UI shop. onFire → crime near police.
+- Weapons: WEAPONS.qadhif (cls launcher, rocket {speed, grav}, ammo 'rocket'), qabda (fists), makhlab (zombie claws);
+  NADES sticky/mine/rocket (blast:true, BLAST()); sim.fireRocket, stepNades (grav per nade, stuck, att, mine trigger,
+  rocket direct hit), explode for any BLAST kind + chain; cmd.det (KeyZ / #bDet). gunmodels rpg/rocket/sticky/mine/fists.
+  Economy: AMMO.rocket, ITEMS sticky/mine, WPRICE.qadhif.
+- Zombie mode: MODES.zombie (rules 'zombie', solo, MODE_ORDER), sim.zw {wave,left,queue,kills,max 10}, startWave/
+  spawnZombie (nav node 16–70 m from humans, ZKINDS walker/runner/brute → hp/bodyMul/dmgMul)/tickZombie/zEnd; sim.tdm is
+  false for zombie. sim/zombie.js ZombieBrain extends Bot. Ally bots hold near the player (Bot.pickPlan). game/zombies.js
+  ZombieModel (Assets.skinned('zombie_city') + AnimationMixer clips walk/run/idle/attack/attack2/hit/die/scream; tinted
+  CharModel fallback). HUD top bar shows wave/kills/left. tools/fbx2glb.mjs + assets.mjs kind fbx7z build the zombie glb.
+- Fix: hitPlayer/hitNpc no longer reject rays that start inside the quick bounding sphere (point-blank knife/shots).
+- resprops.js shopProps() uses souq SHOP_SPOTS to place ph_ weapons/tools in the souq weapon shops.

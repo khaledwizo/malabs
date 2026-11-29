@@ -75,6 +75,8 @@ export const HUD_HTML = `
     <div class="tb sm" id="bLeanR">${I.leanR}</div>
     <div class="tb med" id="bBand">${I.band}<span id="bandN">5</span></div>
     <div class="tb med" id="bSyr">${I.syr}<span id="syrN">2</span></div>
+    <div class="tb sm" id="bWheel"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5" stroke="currentColor" stroke-width="2"/></svg></div>
+    <div class="tb sm" id="bDet"><b>💥</b></div>
     <div class="tb use" id="bUse"><span id="useL">استعمال</span></div>
     <div class="tb zm" id="bZoomIn">＋</div>
     <div class="tb zm" id="bZoomOut">－<small id="zoomV"></small></div>
@@ -121,6 +123,8 @@ export const HUD = {
       C('bBand', { action: 'heal1' }),
       C('bSyr', { action: 'heal2' }),
       C('bUse', { round: false, tapUp: true, pad: 8, tap: () => game.useAction() }),
+      C('bWheel', { round: true, tapUp: true, tap: () => { const c = game.combat; if (c) c.wheelOn ? c.closeWheel() : c.openWheel(); } }),
+      C('bDet', { round: true, tapUp: true, tap: () => { game.queued.det = true; } }),
       C('bZoomIn', { round: true, tap: () => game.zoomStep(1) }),
       C('bZoomOut', { round: true, tap: () => game.zoomStep(-1) }),
       // السياقة مثل ببجي (القسم 5): تبين بس وانت تسوق
@@ -185,6 +189,9 @@ export const HUD = {
     if (this.sc1 !== sim.score[1]) { this.sc1 = sim.score[1]; $('sc1').textContent = sim.score[1]; this.pop('sc1'); }
     const tdm = sim.rules ? sim.rules !== 'rounds' : sim.tdm, dom = sim.rules === 'dom' || sim.dom;
     $('phase').textContent = sim.phase === 'live' ? (dom ? 'سيطِر على النقاط — كل ثانية نقطة' : tdm ? 'الأكثر قتلاً يفوز عند انتهاء الوقت' : 'الجولة ' + sim.round) : '';
+    if (sim.zw) { const Z = sim.zw; let al = 0; for (const q of sim.players.values()) if (q.zombie && q.alive) al++;
+      $('timer').textContent = sim.phase === 'buy' ? fmt(t) : 'الموجة ' + Z.wave; $('timer').classList.remove('low'); $('tn0').textContent = 'أسقطتم'; $('sc0').textContent = Z.kills; $('tn1').textContent = 'باقٍ'; $('sc1').textContent = Z.left; this.sc0 = this.sc1 = null;
+      $('phase').textContent = sim.phase === 'live' ? `🧟 ${al} قريبون · ${Z.queue} قادمون` : sim.phase === 'buy' ? (Z.wave ? 'استراحة — تجهّز للموجة التالية' : 'تجهّزوا… الموتى قادمون') : ''; }
     this.domHud(sim, me); this.nadeWarn(sim, me, g.yaw);
     const nv = !!(g.nvgAvail && g.nvgAvail()); $('hNvg').classList.toggle('on', nv); $('hNvg').classList.toggle('act', !!g.nvgOn);
     this.compass(g.yaw);

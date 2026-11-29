@@ -413,6 +413,23 @@ export function buildGun(id, scope, att) {
     case 'smoke': { cyl(g, m.grey, 0.03, 0.11, 0, 0, 0); cyl(g, m.metal, 0.031, 0.02, 0, 0.05, 0); P = { grip: [0, 0, 0], fore: [0, 0, 0], muzzle: [0, 0, 0], sightY: 0.04, nade: true, iron: [] }; break; }
     case 'flash': { cyl(g, m.metal, 0.028, 0.1, 0, 0, 0); for (let k = 0; k < 6; k++) box(g, m.poly, 0.004, 0.02, 0.004, Math.cos(k) * 0.028, 0, Math.sin(k) * 0.028); P = { grip: [0, 0, 0], fore: [0, 0, 0], muzzle: [0, 0, 0], sightY: 0.04, nade: true, iron: [] }; break; }
     case 'molotov': { cyl(g, m.bottle, 0.036, 0.13, 0, 0, 0); cyl(g, m.bottle, 0.014, 0.06, 0, 0.09, 0); cyl(g, m.cloth, 0.01, 0.06, 0, 0.14, 0, 0, 0, 6); P = { grip: [0, 0, 0], fore: [0, 0, 0], muzzle: [0, 0, 0], sightY: 0.04, nade: true, iron: [] }; break; }
+    case 'rpg': { // قاذف RPG-7: أنبوب فولاذي، واقيان خشبيان، مقبضان، وقذيفة مخروطية بالمقدمة
+      tube(g, m.blued, 0.03, 0.03, 0.92, 0.4, 0.05);
+      tube(g, m.blued, 0.05, 0.034, 0.16, 0.56, 0.05, 0, 18); // فوهة الخلف المخروطية
+      tube(g, m.woodDark, 0.038, 0.038, 0.2, 0.02, 0.05); tube(g, m.woodDark, 0.038, 0.038, 0.12, -0.2, 0.05);
+      prof(g, m.poly, 'rpgGrip', [[0.0, 0.02], [-0.03, 0.02], [-0.018, -0.09], [0.018, -0.094], [0.016, 0.02]], 0.026); box(g, m.metal, 0.004, 0.02, 0.004, 0, 0.0, 0.03, 0.3);
+      prof(g, m.poly, 'rpgGrip2', [[-0.24, 0.02], [-0.27, 0.02], [-0.262, -0.08], [-0.232, -0.082], [-0.228, 0.02]], 0.024);
+      box(g, m.metal, 0.014, 0.03, 0.016, 0, 0.1, -0.24); box(g, m.metal, 0.012, 0.024, 0.012, 0, 0.096, 0.15);
+      const wh = new THREE.Group(); g.add(wh); P.rocketObj = wh;
+      tube(wh, m.olive, 0.026, 0.026, 0.1, -0.52, 0.05); tube(wh, m.olive, 0.044, 0.026, 0.07, -0.62, 0.05, 0, 18); tube(wh, m.olive, 0.044, 0.044, 0.07, -0.69, 0.05, 0, 18); tube(wh, m.olive, 0.008, 0.044, 0.16, -0.76, 0.05, 0, 18);
+      cyl(wh, m.metal, 0.005, 0.03, 0, 0.05, -0.93, Math.PI / 2);
+      P = { ...P, grip: [0, -0.045, 0.02], fore: [0, -0.045, -0.25], muzzle: [0, 0.05, -0.95], sightY: 0.115, railY: 0.09, railZ: -0.1, adsZ: -0.2, iron: [] };
+      break;
+    }
+    case 'rocket': { tube(g, m.olive, 0.026, 0.026, 0.12, 0.1, 0); tube(g, m.olive, 0.044, 0.026, 0.07, -0.02, 0, 0, 14); tube(g, m.olive, 0.008, 0.044, 0.16, -0.09, 0, 0, 14); for (let k = 0; k < 4; k++) box(g, m.metal, 0.002, 0.04, 0.05, Math.cos(k * 1.57) * 0.03, Math.sin(k * 1.57) * 0.03, 0.12, 0, 0, k * 1.57); P = { grip: [0, 0, 0], fore: [0, 0, 0], muzzle: [0, 0, 0], sightY: 0.04, nade: true, iron: [] }; break; }
+    case 'sticky': { box(g, m.tan, 0.09, 0.05, 0.06, 0, 0, 0); box(g, m.poly, 0.092, 0.012, 0.062, 0, 0.012, 0); box(g, m.poly2, 0.03, 0.016, 0.02, 0.02, 0.032, 0); const led = box(g, m.red, 0.006, 0.006, 0.006, -0.02, 0.031, 0.01); P = { grip: [0, 0, 0], fore: [0, 0, 0], muzzle: [0, 0, 0], sightY: 0.04, nade: true, iron: [], led }; break; }
+    case 'mine': { cyl(g, m.olive, 0.075, 0.035, 0, 0, 0, 0, 0, 20); cyl(g, m.metal, 0.022, 0.016, 0, 0.024, 0, 0, 0, 12); cyl(g, m.poly, 0.076, 0.006, 0, -0.012, 0, 0, 0, 20); const led = box(g, m.green, 0.006, 0.004, 0.006, 0.045, 0.02, 0); P = { grip: [0, 0, 0], fore: [0, 0, 0], muzzle: [0, 0, 0], sightY: 0.04, nade: true, iron: [], led }; break; }
+    case 'fists': { P = { grip: [0, 0, 0], fore: [0, 0, 0], muzzle: [0, 0, -0.1], sightY: 0.04, knife: true, fists: true, iron: [], adsZ: -0.3 }; break; }
     default: { box(g, m.metal, 0.03, 0.05, 0.5, 0, 0.04, -0.2); P.muzzle = [0, 0.04, -0.46]; }
   }
   const sc = scope && scope !== 'iron' && !P.knife && !P.nade ? addScope(g, scope, P.railY, P.railZ) : null;

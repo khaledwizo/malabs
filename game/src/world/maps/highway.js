@@ -411,7 +411,7 @@ export function buildHighway(B, C) {
     { const [ix, iz, ir] = HW.island; blob(ix, iz, ir, 0.4); geo(() => new THREE.CylinderGeometry(ir * 0.85, ir * 0.95, 0.4, 22), T(ix, 0.25, iz), 'grass');
       for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + 0.4; palm(ix + Math.cos(a) * 4.5, iz + Math.sin(a) * 4.5, 6 + i % 3, 0.25, a); }
       box(ix - 1.6, 0.4, iz - 1.4, ix + 1.6, 2.6, iz + 1.4, 'woodDark'); vbox(ix - 2.2, 2.6, iz - 2, ix + 2.2, 2.8, iz + 2, 'sack'); sign('كوخ الصيّاد', ix, 2.2, iz - 1.42, Math.PI, 2.4, { bg: '#3a2a14', border: '#d8b44a', fg: '#ffffff' });
-      B.npc({ x: ix + 0.4, z: iz - 9.6, yaw: Math.PI, pose: 'sit', look: 'fisher' }); }
+      B.npc({ x: ix - 3.2, z: iz - 6.8, yaw: Math.PI, pose: 'sit', look: 'fisher' }); }
     // الجسر الخشبي (فيه تصادم) ورصيف الزوارق بنهايته
     { const P = HW.pier, y = 0.32; box(P.x - 2, y - 0.14, P.z0, P.x + 2, y, P.z1 - 4, 'wood', { ao: null }); box(P.x - 10, y - 0.14, P.z1 - 4, P.x + 10, y, P.z1, 'wood', { ao: null });
       for (let z = P.z0; z < P.z1; z += 3) for (const s of [-1, 1]) vbox(P.x + s * 1.9 - 0.12, -4, z - 0.12, P.x + s * 1.9 + 0.12, y + 0.95, z + 0.12, 'woodDark');

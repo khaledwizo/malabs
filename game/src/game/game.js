@@ -32,6 +32,10 @@ import { Vehicles } from './vehicles.js';
 import { RoadTrip } from './roadtrip.js';
 import { CityLife } from './citylife.js';
 import { Animals } from './animals.js';
+import { Combat } from './combat.js';
+import { ZombieModel } from './zombies.js';
+import { Sfx } from '../core/sfx.js';
+import { BLAST } from '../sim/weapons.js';
 import { Quests } from './quests.js';
 import { Ambient, walkerDoors, walkStep } from './ambient.js';
 import { ShrineFolk } from './shrinefolk.js';
@@ -75,7 +79,7 @@ export class Game {
     // المرحلة 2: الأبواب، التأشير، المهام، وحياة السوق
     this.ui = UI; this.lobby = false; this.cine = false;
     this.drone = new Drone(this);
-    this.doorsVis = new DoorVis(this); this.wps = new Waypoints(this); this.ambient = new Ambient(this); this.quests = new Quests(this); this.body = new Body(this); this.vehicles = new Vehicles(this); this.trip = new RoadTrip(this); this.city = new CityLife(this); this.animals = new Animals(this); this.mudhif = new Mudhif(this); this.houseDoors = new HouseDoors(this);
+    this.doorsVis = new DoorVis(this); this.wps = new Waypoints(this); this.ambient = new Ambient(this); this.quests = new Quests(this); this.body = new Body(this); this.vehicles = new Vehicles(this); this.trip = new RoadTrip(this); this.city = new CityLife(this); this.animals = new Animals(this); this.combat = new Combat(this); this.mudhif = new Mudhif(this); this.houseDoors = new HouseDoors(this);
   }
   // اللوبي الخاص: تجوّل بالسوق بلا قتال — المهام والحچي ويّا الناس هنا بس
   startLobby(o) {
@@ -84,7 +88,7 @@ export class Game {
   // زر «استعمال»: أقرب شي يتسوّى (مهمة، وردة، باب، لبلبي، شاي)
   computeUse(me) {
     if (!me || !me.alive || this.cine || this.paused) return null;
-    if (this.lobby) { const gu = this.vehicles.garageUse(); if (gu) return gu; const tu = this.trip.interact(me); if (tu) return tu; const cu = this.city.interact(me); if (cu) return cu; if (this.drive) return Input.isTouch ? null : this.vehicles.use(me); } // باللمس زر «نزول» مستقل مثل ببجي
+    if (this.lobby) { const gu = this.vehicles.garageUse(); if (gu) return gu; const tu = this.trip.interact(me); if (tu) return tu; const cu = this.city.interact(me); if (cu) return cu; const sh = this.combat.interact(me); if (sh) return sh; if (this.drive) return Input.isTouch ? null : this.vehicles.use(me); } // باللمس زر «نزول» مستقل مثل ببجي
     const q = this.lobby && this.quests.interact(); if (q) return q;
     if (this.lobby) { const vu = this.vehicles.use(me); if (vu) return vu; }
     const mu = this.lobby && this.mudhif.interact(me); if (mu) return mu;
@@ -165,11 +169,11 @@ export class Game {
     const me = sim.addPlayer({ name: o.name, team: o.team, char: o.char, loadout: o.loadout });
     this.me = me.id;
     let ni = Math.floor(Math.random() * BOT_NAMES.length);
-    for (let t = 0; t < 2; t++) for (let k = (t === o.team ? 1 : 0); k < o.size; k++) sim.addPlayer({ name: BOT_NAMES[ni++ % BOT_NAMES.length], team: t, bot: true, char: CHAR_ORDER[Math.floor(Math.random() * 4)], loadout: defaultLoadout(o.mode) });
+    for (let t = 0; t < 2; t++) for (let k = (t === o.team ? 1 : 0); k < o.size; k++) if (o.mode !== 'zombie' || t === o.team) sim.addPlayer({ name: BOT_NAMES[ni++ % BOT_NAMES.length], team: t, bot: true, char: CHAR_ORDER[Math.floor(Math.random() * 4)], loadout: defaultLoadout(o.mode) });
     sim.start();
     this.begin(me, o.weather);
     const M = MODES[sim.mode];
-    if (this.lobby) { this.vehicles.start(); this.trip.start(); this.city.start(); this.animals.start(); this.houseDoors.build(); this.ambient.start(); this.quests.start(); this.mudhif.start(); UI.banner('سوق المجاهدين', 'تجوّل، وتحدّث مع الناس، وساعدهم في مهامّهم', '', 3.2); return; }
+    if (this.lobby) { this.vehicles.start(); this.trip.start(); this.city.start(); this.animals.start(); this.combat.start(); this.houseDoors.build(); this.ambient.start(); this.quests.start(); this.mudhif.start(); UI.banner('سوق المجاهدين', 'تجوّل، وتحدّث مع الناس، وساعدهم في مهامّهم', '', 3.2); return; }
     UI.banner(M.name, sim.dom ? `سيطِروا على ${sim.cps && sim.cps.length > 1 ? 'النقاط' : 'النقطة'} · ${Math.round(sim.timeLimit / 60)} دقائق` : sim.tdm ? `الأكثر قتلاً بعد ${Math.round(sim.timeLimit / 60)} دقائق يفوز` : `أوّل من يفوز بـ ${sim.roundsToWin} جولات`, '', 3);
   }
   begin(me, weather) {
@@ -326,7 +330,7 @@ export class Game {
     }
     this.setNvg(false);
     if (this.talk) this.talk.clear(); if (this.folk) this.folk.stop();
-    if (this.lobby) { this.city.stop(); this.animals.stop(); this.trip.stop(); this.vehicles.stop(); this.mudhif.stop(); this.quests.stop(); this.ambient.stop(); this.houseDoors.clear(); } this.lobby = false; this.cine = false; document.body.classList.remove('lobby'); this.wps && this.wps.reset();
+    if (this.lobby) { this.combat.stop(); this.city.stop(); this.animals.stop(); this.trip.stop(); this.vehicles.stop(); this.mudhif.stop(); this.quests.stop(); this.ambient.stop(); this.houseDoors.clear(); } this.lobby = false; this.cine = false; document.body.classList.remove('lobby'); this.wps && this.wps.reset();
     if (this.sim && this.sim.online) { try { this.sim.onlost = null; this.sim.close(); } catch (e) { } }
     if (this.hostSrv && !keepSrv) { const s = this.hostSrv; this.hostSrv = null; this.hostInfo = null; setTimeout(() => s.stop(), 200); }
     if (!keep) Social.presence('on');
@@ -364,7 +368,7 @@ export class Game {
     if (Input.take('pause') && !this.paused) { if (UI.mapOpen) UI.closeMap(); else this.pause(); }
     if (Input.take('map') && !this.paused) { if (UI.mapOpen) UI.closeMap(); else UI.openMap(); }
     if (Input.take('loadout') && !blocked) UI.open('loadout');
-    if (!Input.isTouch) HUD.showScore(Input.held('score') && !blocked);
+    if (!Input.isTouch) HUD.showScore(Input.held('score') && !blocked && !this.lobby);
     // تبديل السلاح يلغي التصويب
     if (me && me.slot !== this.lastSlot) { this.lastSlot = me.slot; Input.setAds(false); }
     if (me && (me.reloadT > 0 || !me.alive)) Input.setAds(false);
@@ -403,9 +407,10 @@ export class Game {
       if (!idle && Input.take('heal1')) this.queued.heal = 1;
       if (!idle && Input.take('heal2')) this.queued.heal = 2;
       cmd.heal = this.queued.heal || 0; if (this.queued.use) cmd.heal = 3;
+      cmd.det = !idle && (Input.take('det') || !!this.queued.det);
       if (Input.take('inspect')) this.vm.inspect();
       this.queued = {};
-      this.acc += dt;
+      this.acc += dt * (this.slowMo || 1);
       let steps = 0;
       while (this.acc >= STEP && steps < 5) {
         for (const p of sim.players.values()) this.prev.set(p.id, [p.pos[0], p.pos[1], p.pos[2], p.crouch, p.lean || 0]);
@@ -436,7 +441,8 @@ export class Game {
       this.assistT = 0.08; this.assistCand = null;
       const e = this.sim.eye(me), f = dirFrom(this.yaw + me.punch[1], this.pitch + me.punch[0]);
       let best = 0.11 / Math.sqrt(this.magOf(me)), bq = null; // مخروط الجذب (مثل ببجي)
-      for (const q of this.sim.players.values()) {
+      const extra = this.lobby && this.combat ? this.combat.assistList() : [];
+      for (const q of [...this.sim.players.values(), ...extra]) {
         if (!q.alive || q.team === me.team) continue;
         const tx = q.pos[0], ty = q.pos[1] + eyeHeight(q) - 0.35, tz = q.pos[2];
         const dx = tx - e[0], dy = ty - e[1], dz = tz - e[2], L = Math.hypot(dx, dy, dz); if (L > 90) continue;
@@ -452,7 +458,8 @@ export class Game {
       const e = this.sim.eye(me), ty = q.pos[1] + eyeHeight(q) - 0.35;
       const wy = Math.atan2(-(q.pos[0] - e[0]), -(q.pos[2] - e[2])), wp = Math.atan2(ty - e[1], Math.hypot(q.pos[0] - e[0], q.pos[2] - e[2]));
       const pull = Math.min(1, dt * 3.2);
-      this.yaw += angTo(this.yaw + me.punch[1], wy) * pull * 0.75; this.pitch += (wp - this.pitch - me.punch[0]) * pull * 0.45;
+      const st = q.bot || q.team === -1 ? 1.35 : this.sim.online ? 0.55 : 1; // قوي ضد البوتات والزومبي، وخفيف ضد اللاعبين أونلاين
+      this.yaw += angTo(this.yaw + me.punch[1], wy) * pull * 0.75 * st; this.pitch += (wp - this.pitch - me.punch[0]) * pull * 0.45 * st;
     }
     return 0.62;
   }
@@ -478,6 +485,7 @@ export class Game {
           else { const m = this.models.get(e.id); mz = m && m.gun ? m.gun.P.muzzleObj.getWorldPosition(new THREE.Vector3()).toArray() : e.o; }
           const d = dirFrom(p.yaw, p.pitch);
           if (mine && this.lobby && e.o) this.quests.onShot(e.o, d);
+          if (mine && this.lobby && !e.q) this.combat.onFire();
           if (!mine && !e.q) this.fx.muzzle(mz, d, wd.cls === 'sniper' ? 1.8 : 1);
           if (!e.q) this.fx.lightFlash(mz, 0xffb060, mine ? 2.5 : 4);
           Audio.play(e.q ? 'suppressed' : wd.snd, mine ? null : [e.o[0], e.o[1], e.o[2]]);
@@ -496,6 +504,7 @@ export class Game {
             const c = [v.pos[0], v.pos[1] + (e.part === 'head' ? eyeHeight(v) : e.part === 'legs' ? 0.55 : 1.15), v.pos[2]];
             const d = e.d || (e.from ? [c[0] - e.from[0], 0, c[2] - e.from[1]] : [0, 0, 0]);
             if (e.v !== this.me) this.fx.blood(c, d, e.dmg, e.part === 'head', this.world);
+            if (v.zombie) { const zm = this.models.get(e.v); if (zm && zm.hurt) zm.hurt(); if (Math.random() < 0.3) Sfx.groan(c, 0.7); }
             Audio.play(e.part === 'head' ? 'headshot' : 'flesh', e.v === this.me ? null : c);
           }
           if (e.a === this.me && e.v !== this.me) { UI.hitMarker(e.hs, v && !v.alive); Audio.play(e.hs ? 'headshot' : 'hitmark'); if (Settings.haptics) this.buzz(12); }
@@ -521,8 +530,13 @@ export class Game {
         case 'reload': if (e.id === this.me) { const wd = me ? sim.curWD ? sim.curWD(me) : WEAPONS[e.w] : WEAPONS[e.w]; this.vm.reload(wd.reload); } Audio.play('reload', e.id === this.me ? null : this.posOf(e.id)); break;
         case 'draw': if (e.id === this.me) Audio.play('draw'); break;
         case 'dry': if (e.id === this.me) Audio.play('dry'); break;
-        case 'knife': if (e.id === this.me) this.vm.slash(); Audio.play(e.hit ? 'knifeHit' : 'knife', e.id === this.me ? null : this.posOf(e.id)); break;
-        case 'throw': if (e.id === this.me) this.vm.throwNade(); Audio.play('pin', e.id === this.me ? null : this.posOf(e.id)); break;
+        case 'knife': { if (e.id === this.me) this.vm.slash(); const kp = sim.players.get(e.id); if (kp && kp.zombie) { const m = this.models.get(e.id); if (m && m.attack) m.attack(); Sfx.groan(this.posOf(e.id), 0.8); } Audio.play(e.fists ? (e.hit ? 'punch' : 'swing') : e.hit ? 'knifeHit' : 'knife', e.id === this.me ? null : this.posOf(e.id)); break; }
+        case 'throw': if (e.id === this.me) { this.vm.throwNade(); if (this.lobby) this.combat.onThrow(e.kind); } Audio.play('pin', e.id === this.me ? null : this.posOf(e.id)); break;
+        case 'stick': Audio.play('bounce', e.p); Audio.play('beep', e.p); break;
+        case 'det': if (e.id === this.me) { Audio.play('beep'); UI.toast('💥 تفجير!'); } break;
+        case 'zspawn': if (Math.random() < 0.5) Sfx.groan(e.p, 1); break;
+        case 'zwave': UI.banner('الموجة ' + e.n + ' من ' + e.max, `${e.count} من الموتى قادمون`, 'lose', 2.6); Audio.play('stinger'); break;
+        case 'zclear': UI.banner('صمدتم!', `انتهت الموجة ${e.n} · الموجة التالية بعد لحظات — من سقط يعود`, 'win', 3); Audio.play('roundWin'); break;
         case 'bounce': Audio.play('bounce', e.p); break;
         case 'break': {
           const set = this.meshes && this.meshes.userData.setProp; if (set) set(e.id, false);
@@ -542,8 +556,8 @@ export class Game {
         case 'mark': this.wps.onMark(e, this.mp); break;
         case 'healed': if (e.id === this.me) { Audio.play('healed'); this.vm.healT = 0; } break;
         case 'boom': {
-          this.civFlee(e.p); this.fx.explosion(e.p, e.kind); if (this.talk && (e.kind === 'frag' || e.kind === 'flash' || e.kind === 'molotov')) this.talk.onShot(e.p);
-          if (e.kind === 'frag') { Audio.play('boom', e.p); const d = me ? Math.hypot(me.pos[0] - e.p[0], me.pos[2] - e.p[2]) : 99; this.shake += Math.max(0, 1.6 - d / 12); if (d < 14 && Settings.haptics) this.buzz(60); }
+          const big = BLAST(e.kind) && e.kind !== 'frag'; this.civFlee(e.p); this.fx.explosion(e.p, BLAST(e.kind) ? 'frag' : e.kind); if (big) this.fx.explosion([e.p[0], e.p[1] + 0.6, e.p[2]], 'frag'); if (this.talk && (e.kind === 'frag' || e.kind === 'flash' || e.kind === 'molotov')) this.talk.onShot(e.p);
+          if (BLAST(e.kind)) { Audio.play('boom', e.p); if (big) Audio.play('boom', e.p); const d = me ? Math.hypot(me.pos[0] - e.p[0], me.pos[2] - e.p[2]) : 99; this.shake += Math.max(0, (big ? 2.4 : 1.6) - d / 12); if (d < 14 && Settings.haptics) this.buzz(60); }
           else if (e.kind === 'flash') Audio.play('flashbang', e.p);
           else if (e.kind === 'smoke') Audio.play('smokeHiss', e.p);
           else if (e.kind === 'molotov') Audio.play('fire', e.p);
@@ -561,7 +575,8 @@ export class Game {
           break;
         case 'roundEnd': {
           const win = me && e.winner === me.team;
-          if (sim.tdm) UI.banner(e.winner < 0 ? 'تعادل!' : win ? 'النصر لنا!' : 'خسرنا المعركة', 'انتهى الوقت — ' + e.score[0] + ' : ' + e.score[1], win ? 'win' : 'lose', 5);
+          if (sim.zomb) UI.banner(win ? 'نجوتم!' : 'سقطتم', `${e.why} — بلغتم الموجة ${e.wave} وأسقطتم ${sim.zw ? sim.zw.kills : 0} زومبي`, win ? 'win' : 'lose', 6);
+          else if (sim.tdm) UI.banner(e.winner < 0 ? 'تعادل!' : win ? 'النصر لنا!' : 'خسرنا المعركة', 'انتهى الوقت — ' + e.score[0] + ' : ' + e.score[1], win ? 'win' : 'lose', 5);
           else UI.banner(e.winner < 0 ? 'تعادل' : (win ? 'فزنا بالجولة' : 'خسرنا الجولة'), (e.winner >= 0 ? teamName(e.winner, me ? me.team : -1) + ' · ' : '') + e.why + ' — ' + e.score[0] + ' : ' + e.score[1], win ? 'win' : 'lose', 4);
           Audio.play(win ? 'roundWin' : 'roundLose');
           break;
@@ -593,14 +608,14 @@ export class Game {
     for (const p of sim.players.values()) {
       seen.add(p.id);
       let m = this.models.get(p.id);
-      if (!m || m.id !== p.char || m.team !== p.team) { if (m) this.scene.remove(m.root); m = new CharModel(p.char, p.team); this.models.set(p.id, m); this.scene.add(m.root); }
+      if (!m || m.id !== p.char || m.team !== p.team) { if (m) { this.scene.remove(m.root); m.dispose && m.dispose(); } m = p.zombie ? new ZombieModel(p) : new CharModel(p.char, p.team); this.models.set(p.id, m); this.scene.add(m.root); }
       const pv = this.prev.get(p.id) || [p.pos[0], p.pos[1], p.pos[2], p.crouch, p.lean || 0];
       m.root.position.set(pv[0] + (p.pos[0] - pv[0]) * alpha, pv[1] + (p.pos[1] - pv[1]) * alpha, pv[2] + (p.pos[2] - pv[2]) * alpha);
       const firstPerson = p.id === this.me && p.alive && !this.drone.on && this.fpNow && !this.drive;
       m.root.visible = !firstPerson && (p.alive || m.dead !== undefined) && !(p.inVeh && this.drive && (!this.drive.D.show || this.vehicles.fpv)); // بالسيارة المسكّرة ما يبين
       if (!firstPerson) {
         // باللوبي (طور القصة) إيدك فاضية — المسدس بجرابه، والسكين بس بكاتسين الاغتيال
-        const wid = this.lobby && !(this.quests && this.quests.kc && p.id === this.me) ? null : sim.curId(p), pis = p.inv && p.inv[2] && p.inv[2].id;
+        const wid = this.lobby && !(this.quests && this.quests.kc && p.id === this.me) && !p.armed ? null : sim.curId(p), pis = p.inv && p.inv[2] && p.inv[2].id;
         m.setWeapon(wid, p.slot === 1 ? p.scope : null); m.setHolster(pis && wid !== pis && p.alive !== false ? pis : null);
         const sp = Math.hypot(p.vel[0], p.vel[2]);
         const wdd = WEAPONS[wid];
@@ -612,7 +627,7 @@ export class Game {
         if (p.alive && p.onGround && sp > 2.9 && p.crouch < 0.5) { const a = (this.stepAcc.get(p.id) || 0) + sp * dt; if (a > 2.1) { Audio.step(p.pos, sp > 4.6, this.surfaceAt(p.pos)); this.stepAcc.set(p.id, 0); } else this.stepAcc.set(p.id, a); }
       }
     }
-    for (const [id, m] of this.models) if (!seen.has(id)) { this.scene.remove(m.root); this.models.delete(id); }
+    for (const [id, m] of this.models) if (!seen.has(id)) { this.scene.remove(m.root); m.dispose && m.dispose(); this.models.delete(id); }
     this.nameTags(sim, me, cam);
     // القنابل الطائرة
     const nseen = new Set();
@@ -620,7 +635,10 @@ export class Game {
       if (n.kind === 'gas') continue;
       nseen.add(n.id); let mesh = this.nadeMeshes.get(n.id);
       if (!mesh) { mesh = buildGun(n.kind).group; mesh.scale.setScalar(1.2); this.scene.add(mesh); this.nadeMeshes.set(n.id, mesh); }
-      mesh.position.set(n.pos[0], n.pos[1], n.pos[2]); mesh.rotation.x += dt * 8; mesh.rotation.z += dt * 5;
+      mesh.position.set(n.pos[0], n.pos[1], n.pos[2]);
+      if (n.kind === 'rocket') { mesh.lookAt(n.pos[0] - n.vel[0], n.pos[1] - n.vel[1], n.pos[2] - n.vel[2]); const A = this.fx.alpha; if (A) for (let k = 0; k < 2; k++) A.add(n.pos[0] + (Math.random() - 0.5) * 0.1, n.pos[1], n.pos[2] + (Math.random() - 0.5) * 0.1, (Math.random() - 0.5) * 0.6, 0.3 + Math.random() * 0.4, (Math.random() - 0.5) * 0.6, 1.4 + Math.random(), 0.25, 1.6, 0.7, 0.68, 0.64, 0.6, -0.2, 1.2); }
+      else if (n.stuck || (n.kind === 'mine' && n.rest > 0)) { if (!mesh.userData.set) { mesh.userData.set = 1; if (n.nrm) { mesh.up.set(0, 0, 1); mesh.lookAt(n.pos[0] + n.nrm[0], n.pos[1] + n.nrm[1], n.pos[2] + n.nrm[2]); mesh.rotateX(Math.PI / 2); } else mesh.rotation.set(0, mesh.rotation.y, 0); } }
+      else { mesh.rotation.x += dt * 8; mesh.rotation.z += dt * 5; }
     }
     for (const [id, m] of this.nadeMeshes) if (!nseen.has(id)) { this.scene.remove(m); this.nadeMeshes.delete(id); }
     this.fx.syncSmokes(sim.smokes, dt); this.fx.syncFires(sim.fires, dt, this.t);
@@ -691,7 +709,7 @@ export class Game {
     this.updateWorldAnim(dt);
     if (this.talk) this.talk.update(dt);
     // الرسم: العالم ثم السلاح
-    this.draw(me && me.alive && !this.scoped && !this.lobby && !this.cine && !this.drone.on && this.fpNow);
+    this.draw(me && me.alive && !this.scoped && (!this.lobby || (me.armed && !this.drive)) && !this.cine && !this.drone.on && this.fpNow);
     if (this.mg && !this.mg.closed) this.mg.render(this.renderer);
     this.carryTPP();
     if (this.carry && this.fpNow && !this.cine) this.drawCarry();
@@ -773,7 +791,7 @@ export class Game {
     else { r.autoClear = true; r.render(this.scene, this.camera); }
     this.renderShowcase(dt);
   }
-  updateWorldAnim(dt) { if (this.onAnim) this.onAnim(dt, this.t); if (this.lobby && this.sim && this.body) { this.body.update(dt, this.mp); this.vehicles.update(dt); this.trip.update(dt); this.city.update(dt); this.animals.update(dt); } if (this.sim) this.folk.update(dt); this.updateCivs(dt); this.updateCps(dt); if (this.sim) this.drone.update(dt); this.doorsVis.update(dt); this.wps.update(dt); this.ambient.update(dt); this.quests.update(dt); this.mudhif.update(dt); this.houseDoors.update(dt); }
+  updateWorldAnim(dt) { if (this.onAnim) this.onAnim(dt, this.t); if (this.lobby && this.sim && this.body) { this.body.update(dt, this.mp); this.vehicles.update(dt); this.trip.update(dt); this.city.update(dt); this.animals.update(dt); this.combat.update(dt); } if (this.sim) this.folk.update(dt); this.updateCivs(dt); this.updateCps(dt); if (this.sim) this.drone.update(dt); this.doorsVis.update(dt); this.wps.update(dt); this.ambient.update(dt); this.quests.update(dt); this.mudhif.update(dt); this.houseDoors.update(dt); }
   // علامات نقاط السيطرة بالعالم: حلقة على الأرض بلون المسيطر وعمود ضوء خفيف وحرف فوقها
   updateCps(dt) {
     const C = (this.sim && this.sim.cps) || [], me = this.mp;

@@ -29,7 +29,11 @@ export const WEAPONS = {
   nisr: { name: 'Desert Eagle', cls: 'pistol', slot: 2, dmg: 55, head: 2.1, rpm: 220, mag: 7, reserve: 35, reload: 2.1, spread: 0.0035, hip: 0.02, moveSpread: 0.05, airSpread: 0.11, recoil: [0.06, 0.012], climb: 1, recover: 5, range: 0.93, pen: 1.8, speed: 1.0, auto: false, ads: 0.17, armorPen: 0.4, att: [], scopes: ['iron', 'dot'], snd: 'pistolHeavy', model: 'deagle', desc: 'مسدس ثقيل: طلقة رأس قاتلة.' },
   zaeem: { name: 'Glock 18C', cls: 'pistol', slot: 2, dmg: 21, head: 2.0, rpm: 900, mag: 18, reserve: 90, reload: 1.9, spread: 0.006, hip: 0.014, moveSpread: 0.025, airSpread: 0.07, recoil: [0.012, 0.008], climb: 1, recover: 9, range: 0.86, pen: 0.8, speed: 1.02, auto: true, ads: 0.14, armorPen: 0.2, att: [], scopes: ['iron'], snd: 'pistol', model: 'auto', desc: 'مسدس آلي سريع للمواجهات القريبة.' },
   furat: { name: 'R1895', cls: 'pistol', slot: 2, dmg: 48, head: 2.1, rpm: 170, mag: 6, reserve: 36, reload: 2.5, spread: 0.003, hip: 0.018, moveSpread: 0.04, airSpread: 0.1, recoil: [0.05, 0.01], climb: 1, recover: 6, range: 0.94, pen: 1.4, speed: 1.0, auto: false, ads: 0.16, armorPen: 0.35, att: [], scopes: ['iron'], snd: 'revolver', model: 'revolver', desc: 'مسدس دوّار عتيق دقيق وقوي.' },
+  // ---------- قاذف (القسم 7) ----------
+  qadhif: { name: 'RPG-7', cls: 'launcher', slot: 1, dmg: 0, head: 1, rpm: 30, mag: 1, reserve: 4, reload: 3.4, spread: 0.003, hip: 0.025, moveSpread: 0.04, airSpread: 0.12, recoil: [0.07, 0.012], climb: 1, recover: 4, range: 1, pen: 0, speed: 0.82, auto: false, ads: 0.32, armorPen: 0.7, att: [], scopes: ['iron'], snd: 'rpg', model: 'rpg', rocket: { speed: 58, grav: 1.6 }, desc: 'قاذف قذائف مضادّ للدروع: قذيفة واحدة تنفجر عند أوّل ما تصطدم به. تدمّر السيارات وتقلب المعركة.' },
   // ---------- سلاح أبيض ----------
+  qabda: { name: 'القبضة', cls: 'knife', slot: 3, dmg: 14, backDmg: 22, rpm: 140, mag: 0, reserve: 0, range: 1.55, speed: 1.12, auto: true, ads: 0.1, att: [], scopes: [], snd: 'knife', model: 'fists', fists: true },
+  makhlab: { name: 'مخالب', cls: 'knife', slot: 3, dmg: 20, backDmg: 26, rpm: 75, mag: 0, reserve: 0, range: 1.75, speed: 1, auto: true, ads: 0.1, att: [], scopes: [], snd: 'knife', model: 'fists', fists: true },
   khanjar: { name: 'خنجر', cls: 'knife', slot: 3, dmg: 45, backDmg: 120, rpm: 110, mag: 0, reserve: 0, range: 1.8, speed: 1.1, auto: true, ads: 0.1, att: [], scopes: [], snd: 'knife', model: 'knife' },
 };
 
@@ -70,7 +74,11 @@ export const NADES = {
   smoke: { name: 'دخانية', fuse: 2, radius: 4.8, life: 18, desc: 'تحجب الرؤية 18 ثانية.' },
   flash: { name: 'صاعقة', fuse: 2.5, radius: 16, desc: 'تعمي من يراها.' },
   molotov: { name: 'مولوتوف', fuse: 2.2, radius: 2.6, life: 8, dps: 22, desc: 'تشعل الأرض 8 ثوانٍ.' },
+  sticky: { name: 'عبوة لاصقة', fuse: 300, radius: 5.4, dmg: 210, blast: true, stick: true, desc: 'تلتصق بأوّل ما تصيبه (جدار أو سيارة) وتنفجر حين تضغط زرّ التفجير.' },
+  mine: { name: 'لغم أرضي', fuse: 600, radius: 4.4, dmg: 240, blast: true, mine: true, arm: 1.6, trig: 1.5, desc: 'يُزرع على الأرض ويتسلّح بعد لحظة، وينفجر بمن يقترب منه من الأعداء أو بالسيارات.' },
+  rocket: { name: 'قذيفة', fuse: 6, radius: 5.2, dmg: 230, blast: true, hidden: true, desc: 'قذيفة RPG-7.' },
 };
+export const BLAST = k => !!(NADES[k] && (k === 'frag' || NADES[k].blast));
 
 const PRIM_ALL = ['saif556', 'rafid', 'battar', 'shihab', 'zawba', 'asifa', 'raad', 'iasar', 'tufan', 'mirsad', 'nadhur', 'tabuk', 'saqr', 'uqab'];
 export const SECONDARIES = ['dijla', 'nisr', 'zaeem', 'furat'];
@@ -80,15 +88,16 @@ export const MODES = {
   tdm: { name: 'اشتباك الفرق', sub: 'إحياء فوري · الأكثر قتلاً يفوز', desc: 'تعود إلى الحياة بعد سقوطك. عند انتهاء الوقت يفوز الفريق الذي أسقط أعداءً أكثر.', rules: 'tdm', time: 600, primaries: PRIM_ALL, icon: 'tdm' },
   dom: { name: 'السيطرة', sub: 'إحياء · نقاط سيطرة', desc: 'ثلاث نقاط على الخريطة تتغيّر في كل جولة (نقطة واحدة إذا كان 2 ضد 2 أو أقل). قف في الدائرة حتى تسيطر عليها؛ كل ثانية سيطرة نقطة، والأكثر نقاطاً يفوز.', rules: 'dom', time: 600, primaries: PRIM_ALL, icon: 'tdm' },
   lobby: { name: 'اللوبي', sub: 'تجوّل ومهامّ', desc: 'تجوّل في السوق، وتحدّث مع الناس، واعمل في مهامّهم.', rules: 'lobby', time: 1e9, primaries: [], icon: 'tdm', hidden: true },
+  zombie: { name: 'الزومبي', sub: 'موجات · بقاء', desc: 'ليلٌ في السوق والموتى يزحفون من كل زقاق. اصمدوا عشر موجات متصاعدة: زومبي ماشٍ، وراكض سريع، وضخم لا يسقط بسهولة. من يسقط يعود بين الموجات.', rules: 'zombie', time: 1e9, primaries: [...PRIM_ALL, 'qadhif'], icon: 'tdm', solo: true },
   rounds: { name: 'الجولات التكتيكية', sub: 'بلا إحياء · جولات', desc: 'حياة واحدة في كل جولة. خطّط مع فريقك واستعمل القنابل بذكاء.', rules: 'rounds', primaries: PRIM_ALL, icon: 'rounds' },
 };
-export const MODE_ORDER = ['tdm', 'dom', 'rounds'];
+export const MODE_ORDER = ['tdm', 'dom', 'rounds', 'zombie'];
 
 const NADE_KINDS = ['frag', 'smoke', 'flash', 'molotov'];
 const pick = (a, rng) => a[Math.floor(rng() * a.length)];
 export function defaultLoadout(mode, rng = Math.random) {
   const M = MODES[mode] || MODES.tdm, P = M.primaries;
-  const primary = P.length ? pick(P, rng) : null;
+  const PB = P.filter(x => x !== 'qadhif'), primary = PB.length ? pick(PB, rng) : null;
   const wd = primary && WEAPONS[primary];
   const sc = wd ? wd.scopes : [];
   // البوتات تفضّل المناظير المتوسطة
@@ -110,7 +119,7 @@ export function validLoadout(l, mode) {
   return out;
 }
 // مخزون القيم المرسل من اللاعب (عتاد بأنواعه، قنابل، مواد صحية)
-const AMMO_T = ['auto', 'shot', 'pist', 'dmr', 'snip'];
+const AMMO_T = ['auto', 'shot', 'pist', 'dmr', 'snip', 'rocket'];
 export function cleanSupply(s) {
   const n = v => Math.max(0, Math.min(99999, Math.floor(+v || 0)));
   const o = { ammo: {}, nades: {}, meds: { b: n(s.meds && s.meds.b), s: n(s.meds && s.meds.s) } };
@@ -118,7 +127,7 @@ export function cleanSupply(s) {
   for (const k of Object.keys(NADES)) o.nades[k] = n(s.nades && s.nades[k]);
   return o;
 }
-export const CLS_AMMO = { rifle: 'auto', smg: 'auto', lmg: 'auto', shotgun: 'shot', pistol: 'pist', dmr: 'dmr', sniper: 'snip' };
+export const CLS_AMMO = { rifle: 'auto', smg: 'auto', lmg: 'auto', shotgun: 'shot', pistol: 'pist', dmr: 'dmr', sniper: 'snip', launcher: 'rocket' };
 // خصائص السلاح بعد الملحقات
 export function withAtt(id, att) {
   const wd = WEAPONS[id]; if (!wd || !att) return wd;
@@ -133,4 +142,4 @@ export function withAtt(id, att) {
     quiet: !!mz.quiet, noFlash: !!mz.noFlash,
   };
 }
-export const CLASS_NAME = { rifle: 'رشاش هجومي', smg: 'رشاش قصير', shotgun: 'بندقية صيد', lmg: 'رشاش ثقيل', dmr: 'رماية دقيقة', sniper: 'قنّاصة', pistol: 'مسدس', knife: 'سلاح أبيض' };
+export const CLASS_NAME = { rifle: 'رشاش هجومي', smg: 'رشاش قصير', shotgun: 'بندقية صيد', lmg: 'رشاش ثقيل', dmr: 'رماية دقيقة', sniper: 'قنّاصة', pistol: 'مسدس', knife: 'سلاح أبيض', launcher: 'قاذف' };

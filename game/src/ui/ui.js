@@ -418,7 +418,8 @@ export const UI = {
     $('#mdesc').textContent = M.desc;
     // خيارات مضغوطة: كل خيار بسهمين للتبديل
     const opts = [['teamSize', 'الفريق', [[1, '1 ضد 1'], [2, '2 ضد 2'], [3, '3 ضد 3'], [4, '4 ضد 4'], [5, '5 ضد 5']]]];
-    if (M.rules !== 'rounds') opts.push(['tdmTime', 'مدّة الجولة', [[180, '3 دقائق'], [300, '5 دقائق'], [600, '10 دقائق'], [900, '15 دقيقة'], [1200, '20 دقيقة']]]);
+    if (M.rules === 'zombie') { }
+    else if (M.rules !== 'rounds') opts.push(['tdmTime', 'مدّة الجولة', [[180, '3 دقائق'], [300, '5 دقائق'], [600, '10 دقائق'], [900, '15 دقيقة'], [1200, '20 دقيقة']]]);
     else { opts.push(['rounds', 'الفوز بـ', [[3, '3 جولات'], [5, '5 جولات'], [7, '7 جولات']]]); opts.push(['roundTime', 'وقت الجولة', [[60, 'دقيقة'], [90, 'دقيقة ونصف'], [120, 'دقيقتان'], [180, '3 دقائق']]]); }
     opts.push(['difficulty', 'البوتات', [['easy', 'سهلة'], ['normal', 'عادية'], ['hard', 'شرسة']]]);
     opts.push(['weather', 'الطقس', WEATHER_OPTIONS.map(o => [o.id, o.label])]);
@@ -468,6 +469,8 @@ export const UI = {
     finally { b.disabled = false; lbl.textContent = 'أونلاين'; }
   },
   async start() {
+    // طور الزومبي: فردي مع حلفاء بوتات، بليلة مرعبة إذا الطقس متغيّر
+    if ((MODES[Settings.mode] || {}).solo) { const o = this.matchOpts(); if (o.weather === 'random') o.weather = 'horror'; o.timeLimit = 1e9; this.closeScreens(); this.hud(true); this.game.startMatch(o); return; }
     if (Social.party && Social.party.members.length > 1) {
       if (Social.party.host !== Social.id) return;
       const b = $('#btnStart'); b.disabled = true; b.textContent = 'تجهيز السيرفر على هاتفك…';
@@ -641,7 +644,7 @@ export const UI = {
     $('#loScope').innerHTML = isPrim && sc.length ? sc.map(s => `<button class="chip ${pend.scope === s ? 'sel' : ''}" data-s="${s}">${SCOPES[s].short}</button>`).join('') : '<div class="note">—</div>';
     const ATTN = { muzzle: 'الفوهة', grip: 'المقبض', mag: 'المخزن' };
     $('#loAtt').innerHTML = isPrim ? base.att.map(k => `<h5>${ATTN[k]}</h5><div class="chips">${Object.entries(ATTACH[k]).map(([v, a]) => `<button class="chip ${(pend.att || {})[k] === v ? 'sel' : ''}" data-a="${k}" data-v="${v}" title="${esc(a.desc || '')}">${a.name}</button>`).join('')}</div>`).join('') : '';
-    for (let i = 0; i < 2; i++) $('#loNade' + i).innerHTML = Object.entries(NADES).map(([k, n]) => `<button class="chip ${L.nades[i] === k ? 'sel' : ''}" data-n="${k}" data-i="${i}">${n.name} ×${Economy.W.items[k] || 0}</button>`).join('') + `<button class="chip ${!L.nades[i] ? 'sel' : ''}" data-n="" data-i="${i}">لا شيء</button>`;
+    for (let i = 0; i < 2; i++) $('#loNade' + i).innerHTML = Object.entries(NADES).filter(([k, n]) => !n.hidden).map(([k, n]) => `<button class="chip ${L.nades[i] === k ? 'sel' : ''}" data-n="${k}" data-i="${i}">${n.name} ×${Economy.W.items[k] || 0}</button>`).join('') + `<button class="chip ${!L.nades[i] ? 'sel' : ''}" data-n="" data-i="${i}">لا شيء</button>`;
     this.game.menuWeapon(focus, isPrim ? pend.scope : null, isPrim ? pend.att : null);
     const root = $('#s-loadout');
     root.querySelectorAll('[data-goshop]').forEach(b => b.onclick = () => { Audio.play('ui'); this.shopTab = 'wpn'; this.open('shop'); });

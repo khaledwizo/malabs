@@ -22,7 +22,8 @@ function buildItem(id) {
     box(g, S({ color: 0x151515, roughness: 0.9 }), 0.18, 0.02, 0.02, 0, 0.02, 0.05); cyl(g, b, 0.008, 0.06, 0, 0.05, 0.01);
   } else if (id.startsWith('ammo:')) {
     const k = id.slice(5), brass = S({ color: 0xc99a42, roughness: 0.28, metalness: 1 }), tip = S({ color: 0x8a5a32, roughness: 0.4, metalness: 0.9 });
-    if (k === 'shot') { for (let i = 0; i < 5; i++) { const x = (i - 2) * 0.03; cyl(g, S({ color: 0xa8201a, roughness: 0.6 }), 0.012, 0.06, x, 0.01, 0); cyl(g, brass, 0.0125, 0.016, x, -0.027, 0); } }
+    if (k === 'rocket') { const r = buildGun('rocket').group; r.rotation.y = Math.PI / 2; r.scale.setScalar(0.6); g.add(r); }
+    else if (k === 'shot') { for (let i = 0; i < 5; i++) { const x = (i - 2) * 0.03; cyl(g, S({ color: 0xa8201a, roughness: 0.6 }), 0.012, 0.06, x, 0.01, 0); cyl(g, brass, 0.0125, 0.016, x, -0.027, 0); } }
     else {
       const L = k === 'snip' ? 0.085 : k === 'dmr' ? 0.072 : k === 'pist' ? 0.03 : 0.056, R = k === 'pist' ? 0.0055 : k === 'snip' ? 0.0068 : 0.0055;
       for (let i = 0; i < 5; i++) { const x = (i - 2) * 0.022; cyl(g, brass, R, L, x, 0, 0); const t = cyl(g, tip, R * 0.1, L * 0.35, x, L / 2 + L * 0.17, 0, 0, 0, 12, R); }

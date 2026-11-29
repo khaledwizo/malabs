@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { Assets } from '../core/assets.js';
 import { lakeY } from '../world/maps/highway.js';
+import { SHOP_SPOTS } from '../world/maps/souq.js';
 // [المورد، x، y، z، دوران، حجم]
 const PLACE = [
   // قناني ماي على كاونتر «شاي الشريعة»
@@ -59,8 +60,21 @@ add('painted_wooden_bench', 702, -24, 0); add('painted_wooden_bench', 756, -24, 
 for (const p of PLACE) if (p[1] > 600 && p[1] < 792 && p[3] > 33.3 && p[3] < 150 && p[2] === 0) p[2] = lakeY(p[1], p[3]);
 
 const live = [];
+// القسم 7: أغراض حقيقية بدكاكين السلاح والسكاكين والعتاد
+function shopProps() {
+  const seen = new Set();
+  for (const S of SHOP_SPOTS) {
+    const k = S.kind + ':' + S.xFace.toFixed(1) + ':' + S.mid.toFixed(1); if (seen.has(k)) continue; seen.add(k);
+    const cx = S.xFace + S.side * 0.45, ry = Math.PI / 2;
+    if (S.kind === 'rifles' || S.kind === 'heavy') { add('bolt_action_rifle_7_62', cx, S.mid + 0.35, ry, 1, 1.06); add('wooden_military_crate', S.cx, S.z0 + 0.55, 0.2, 0.8, 0.25); if (S.kind === 'heavy') { add('stick_grenade', cx, S.mid - 0.45, 0.4, 1, 1.06); add('stick_grenade', cx + 0.08, S.mid - 0.6, 1.1, 1, 1.06); } }
+    else if (S.kind === 'pistols') { add('service_pistol', cx, S.mid + 0.2, ry + 0.3, 1, 1.31); add('service_pistol', cx, S.mid - 0.5, ry - 0.5, 1, 1.31); }
+    else if (S.kind === 'ammo') { add('wooden_military_crate', S.cx, S.z1 - 0.55, 1.4, 0.8, 0.25); add('metal_toolbox', S.cx + S.side * 0.3, S.z0 + 0.45, 0.6, 1, 0.25); }
+    else if (S.kind === 'blades') { add('machete', cx, S.mid - 0.4, ry, 1, 1.06); add('hatchet', cx, S.mid + 0.35, ry + 0.4, 1, 1.06); add('crowbar_01', S.cx, S.z1 - 0.4, 0.3, 1, 0.26); }
+    else if (S.kind === 'armor') add('metal_toolbox', S.cx, S.z0 + 0.4, 0.2, 1, 0.25);
+  }
+}
 export async function placeResProps(scene, Q) {
-  await Assets.ready();
+  await Assets.ready(); shopProps();
   const ids = [...new Set(PLACE.map(p => p[0]))].filter(id => Assets.has(id)); if (!ids.length) return 0;
   await Promise.all(ids.map(id => Assets.model(id).catch(() => null))); // تحميل متوازي ثم توزيع النسخ
   let n = 0;

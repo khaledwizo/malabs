@@ -457,6 +457,245 @@
       "license": "CC0",
       "author": "Poly Haven (polyhaven.com)",
       "texSize": 512
+    },
+    {
+      "id": "psx_lada",
+      "kind": "zipobj",
+      "url": "https://opengameart.org/sites/default/files/psx_style_cars_by_ggbot_august2023.zip",
+      "obj": "Car 01/Car.obj",
+      "tex": "Car 01/car_gray.png",
+      "license": "CC0",
+      "author": "GGBot (opengameart.org/content/psx-style-cars)"
+    },
+    {
+      "id": "psx_merc",
+      "kind": "zipobj",
+      "url": "https://opengameart.org/sites/default/files/psx_style_cars_by_ggbot_august2023.zip",
+      "obj": "Car 02/Car2.obj",
+      "tex": "Car 02/car2.png",
+      "license": "CC0",
+      "author": "GGBot (opengameart.org/content/psx-style-cars)"
+    },
+    {
+      "id": "psx_merc_r",
+      "kind": "zipobj",
+      "url": "https://opengameart.org/sites/default/files/psx_style_cars_by_ggbot_august2023.zip",
+      "obj": "Car 02/Car2.obj",
+      "tex": "Car 02/car2_red.png",
+      "license": "CC0",
+      "author": "GGBot (opengameart.org/content/psx-style-cars)"
+    },
+    {
+      "id": "psx_hatch",
+      "kind": "zipobj",
+      "url": "https://opengameart.org/sites/default/files/psx_style_cars_by_ggbot_august2023.zip",
+      "obj": "Car 03/Car3.obj",
+      "tex": "Car 03/car3_red.png",
+      "license": "CC0",
+      "author": "GGBot (opengameart.org/content/psx-style-cars)"
+    },
+    {
+      "id": "psx_hatch_y",
+      "kind": "zipobj",
+      "url": "https://opengameart.org/sites/default/files/psx_style_cars_by_ggbot_august2023.zip",
+      "obj": "Car 03/Car3.obj",
+      "tex": "Car 03/car3_yellow.png",
+      "license": "CC0",
+      "author": "GGBot (opengameart.org/content/psx-style-cars)"
+    },
+    {
+      "id": "psx_van",
+      "kind": "zipobj",
+      "url": "https://opengameart.org/sites/default/files/psx_style_cars_by_ggbot_august2023.zip",
+      "obj": "Car 04/Car4.obj",
+      "tex": "Car 04/car4_lightgrey.png",
+      "license": "CC0",
+      "author": "GGBot (opengameart.org/content/psx-style-cars)"
+    },
+    {
+      "id": "psx_caprice",
+      "kind": "zipobj",
+      "url": "https://opengameart.org/sites/default/files/psx_style_cars_by_ggbot_august2023.zip",
+      "obj": "Car 05/Car5.obj",
+      "tex": "Car 05/car5_grey.png",
+      "license": "CC0",
+      "author": "GGBot (opengameart.org/content/psx-style-cars)"
+    },
+    {
+      "id": "psx_police",
+      "kind": "zipobj",
+      "url": "https://opengameart.org/sites/default/files/psx_style_cars_by_ggbot_august2023.zip",
+      "obj": "Car 05/Car5_Police.obj",
+      "tex": "Car 05/car5_police.png",
+      "license": "CC0",
+      "author": "GGBot (opengameart.org/content/psx-style-cars)"
+    },
+    {
+      "id": "psx_taxi",
+      "kind": "zipobj",
+      "url": "https://opengameart.org/sites/default/files/psx_style_cars_by_ggbot_august2023.zip",
+      "obj": "Car 05/Car5_Taxi.obj",
+      "tex": "Car 05/car5_taxi.png",
+      "license": "CC0",
+      "author": "GGBot (opengameart.org/content/psx-style-cars)"
+    },
+    {
+      "id": "psx_wreck",
+      "kind": "zipobj",
+      "url": "https://opengameart.org/sites/default/files/psx_style_cars_by_ggbot_august2023.zip",
+      "obj": "Car 06/Car6.obj",
+      "tex": "Car 06/car6.png",
+      "license": "CC0",
+      "author": "GGBot (opengameart.org/content/psx-style-cars)"
+    },
+    {
+      "id": "psx_jeep",
+      "kind": "zipobj",
+      "url": "https://opengameart.org/sites/default/files/psx_style_cars_by_ggbot_august2023.zip",
+      "obj": "Car 07/Car7.obj",
+      "tex": "Car 07/car7_grey.png",
+      "license": "CC0",
+      "author": "GGBot (opengameart.org/content/psx-style-cars)"
+    },
+    {
+      "id": "psx_stepvan",
+      "kind": "zipobj",
+      "url": "https://opengameart.org/sites/default/files/psx_style_cars_by_ggbot_august2023.zip",
+      "obj": "Car 08/Car8.obj",
+      "tex": "Car 08/Car8_grey.png",
+      "license": "CC0",
+      "author": "GGBot (opengameart.org/content/psx-style-cars)"
+    },
+    {
+      "id": "snd_engine",
+      "kind": "zipfile",
+      "url": "https://opengameart.org/sites/default/files/psx_style_cars_by_ggbot_august2023.zip",
+      "file": "Sound effects/Car_Engine_Loop.ogg",
+      "license": "CC0",
+      "author": "GGBot (opengameart.org/content/psx-style-cars)"
+    },
+    {
+      "id": "snd_engine2",
+      "kind": "zipfile",
+      "url": "https://opengameart.org/sites/default/files/psx_style_cars_by_ggbot_august2023.zip",
+      "file": "Sound effects/Car2_Engine_Loop.ogg",
+      "license": "CC0",
+      "author": "GGBot (opengameart.org/content/psx-style-cars)"
+    },
+    {
+      "id": "snd_horn",
+      "kind": "zipfile",
+      "url": "https://opengameart.org/sites/default/files/psx_style_cars_by_ggbot_august2023.zip",
+      "file": "Sound effects/Car_Horn.ogg",
+      "license": "CC0",
+      "author": "GGBot (opengameart.org/content/psx-style-cars)"
+    },
+    {
+      "id": "snd_door_open",
+      "kind": "zipfile",
+      "url": "https://opengameart.org/sites/default/files/psx_style_cars_by_ggbot_august2023.zip",
+      "file": "Sound effects/Car_Door_Open.ogg",
+      "license": "CC0",
+      "author": "GGBot (opengameart.org/content/psx-style-cars)"
+    },
+    {
+      "id": "snd_door_close",
+      "kind": "zipfile",
+      "url": "https://opengameart.org/sites/default/files/psx_style_cars_by_ggbot_august2023.zip",
+      "file": "Sound effects/Car_Door_Close.ogg",
+      "license": "CC0",
+      "author": "GGBot (opengameart.org/content/psx-style-cars)"
+    },
+    {
+      "id": "snd_engine_start",
+      "kind": "zipfile",
+      "url": "https://opengameart.org/sites/default/files/psx_style_cars_by_ggbot_august2023.zip",
+      "file": "Sound effects/Car_Engine_Start_Up.ogg",
+      "license": "CC0",
+      "author": "GGBot (opengameart.org/content/psx-style-cars)"
+    },
+    {
+      "id": "zombie_city",
+      "kind": "fbx7z",
+      "url": "https://opengameart.org/sites/default/files/Male%20City%20Zombie.7z",
+      "mesh": "InfectedCityMan.fbx",
+      "anims": {
+        "walk": "Zombie Walk.fbx",
+        "run": "Zombie Running.fbx",
+        "idle": "Zombie Idle.fbx",
+        "attack": "Zombie Attack.fbx",
+        "attack2": "Zombie Attack2.fbx",
+        "hit": "Zombie Reaction Hit.fbx",
+        "die": "Zombie Dying.fbx",
+        "scream": "Zombie Scream.fbx"
+      },
+      "license": "CC0",
+      "author": "Male City Zombie (opengameart.org, CC0)",
+      "texSize": 1024
+    },
+    {
+      "id": "ph_machete",
+      "kind": "polyhaven",
+      "ph": "machete",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_hatchet",
+      "kind": "polyhaven",
+      "ph": "hatchet",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_crowbar_01",
+      "kind": "polyhaven",
+      "ph": "crowbar_01",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_service_pistol",
+      "kind": "polyhaven",
+      "ph": "service_pistol",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_bolt_action_rifle_7_62",
+      "kind": "polyhaven",
+      "ph": "bolt_action_rifle_7_62",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 1024
+    },
+    {
+      "id": "ph_stick_grenade",
+      "kind": "polyhaven",
+      "ph": "stick_grenade",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_wooden_military_crate",
+      "kind": "polyhaven",
+      "ph": "wooden_military_crate",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 1024
+    },
+    {
+      "id": "ph_metal_toolbox",
+      "kind": "polyhaven",
+      "ph": "metal_toolbox",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
     }
   ]
 }
