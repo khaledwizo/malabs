@@ -732,3 +732,5 @@ body.driving #bWheel,body.driving #bDet{display:none!important}
 #gymUI .gz{position:absolute;top:0;bottom:0;width:24%;background:rgba(90,200,90,.55)}#gymUI .gm{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2px;background:#fff;box-shadow:0 0 8px #fff}
 #gymUI .gbtn{font:900 20px var(--fb);padding:12px 36px;border-radius:14px;border:0;background:#f0b04a;color:#1d1306}
 #gymUI .gx{position:absolute;top:calc(var(--sat,0px) + 14px);right:calc(var(--sar,0px) + 14px);font-size:18px;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:10px;padding:6px 12px}
+/* داخل المحلات: الخريطة الصغيرة ما لها معنى */
+body.inside #mini{visibility:hidden}

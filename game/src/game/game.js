@@ -37,6 +37,7 @@ import { Services } from './services.js';
 import { Jobs } from './jobs.js';
 import { Properties } from './properties.js';
 import { Achievements } from './achievements.js';
+import { Interiors } from './interiors.js';
 import { ZombieModel } from './zombies.js';
 import { Sfx } from '../core/sfx.js';
 import { BLAST } from '../sim/weapons.js';
@@ -83,7 +84,7 @@ export class Game {
     // المرحلة 2: الأبواب، التأشير، المهام، وحياة السوق
     this.ui = UI; this.lobby = false; this.cine = false;
     this.drone = new Drone(this);
-    this.doorsVis = new DoorVis(this); this.wps = new Waypoints(this); this.ambient = new Ambient(this); this.quests = new Quests(this); this.body = new Body(this); this.vehicles = new Vehicles(this); this.trip = new RoadTrip(this); this.city = new CityLife(this); this.animals = new Animals(this); this.combat = new Combat(this); this.services = new Services(this); this.jobs = new Jobs(this); this.props = new Properties(this); this.ach = new Achievements(this); this.mudhif = new Mudhif(this); this.houseDoors = new HouseDoors(this);
+    this.doorsVis = new DoorVis(this); this.wps = new Waypoints(this); this.ambient = new Ambient(this); this.quests = new Quests(this); this.body = new Body(this); this.vehicles = new Vehicles(this); this.trip = new RoadTrip(this); this.city = new CityLife(this); this.animals = new Animals(this); this.combat = new Combat(this); this.services = new Services(this); this.jobs = new Jobs(this); this.props = new Properties(this); this.ach = new Achievements(this); this.interiors = new Interiors(this); this.mudhif = new Mudhif(this); this.houseDoors = new HouseDoors(this);
   }
   // اللوبي الخاص: تجوّل بالسوق بلا قتال — المهام والحچي ويّا الناس هنا بس
   startLobby(o) {
@@ -92,7 +93,7 @@ export class Game {
   // زر «استعمال»: أقرب شي يتسوّى (مهمة، وردة، باب، لبلبي، شاي)
   computeUse(me) {
     if (!me || !me.alive || this.cine || this.paused) return null;
-    if (this.lobby && !this.drive) { const pr = this.props.interact(me); if (pr) return pr; const sv0 = this.services.interact(me); if (sv0) return sv0; }
+    if (this.lobby && !this.drive) { const ii = this.interiors.interact(me); if (ii) return ii; if (this.interiors.cur) return null; const pr = this.props.interact(me); if (pr) return pr; const sv0 = this.services.interact(me); if (sv0) return sv0; }
     if (this.lobby) { const gu = this.vehicles.garageUse(); if (gu) return gu; const tu = this.trip.interact(me); if (tu) return tu; const cu = this.city.interact(me); if (cu) return cu; const sh = this.combat.interact(me); if (sh) return sh; const jb = this.jobs.interact(me); if (jb) return jb; const sv = this.services.interact(me); if (sv) return sv; if (this.drive) return Input.isTouch ? null : this.vehicles.use(me); } // باللمس زر «نزول» مستقل مثل ببجي
     const q = this.lobby && this.quests.interact(); if (q) return q;
     if (this.lobby) { const vu = this.vehicles.use(me); if (vu) return vu; }
@@ -178,7 +179,7 @@ export class Game {
     sim.start();
     this.begin(me, o.weather);
     const M = MODES[sim.mode];
-    if (this.lobby) { this.vehicles.start(); this.trip.start(); this.city.start(); this.animals.start(); this.combat.start(); this.services.start(); this.jobs.start(); this.props.start(); this.ach.start(); this.houseDoors.build(); this.ambient.start(); this.quests.start(); this.mudhif.start(); UI.banner('سوق المجاهدين', 'تجوّل، وتحدّث مع الناس، وساعدهم في مهامّهم', '', 3.2); return; }
+    if (this.lobby) { this.vehicles.start(); this.trip.start(); this.city.start(); this.animals.start(); this.combat.start(); this.interiors.start(); this.services.start(); this.jobs.start(); this.props.start(); this.ach.start(); this.houseDoors.build(); this.ambient.start(); this.quests.start(); this.mudhif.start(); UI.banner('سوق المجاهدين', 'تجوّل، وتحدّث مع الناس، وساعدهم في مهامّهم', '', 3.2); return; }
     UI.banner(M.name, sim.dom ? `سيطِروا على ${sim.cps && sim.cps.length > 1 ? 'النقاط' : 'النقطة'} · ${Math.round(sim.timeLimit / 60)} دقائق` : sim.tdm ? `الأكثر قتلاً بعد ${Math.round(sim.timeLimit / 60)} دقائق يفوز` : `أوّل من يفوز بـ ${sim.roundsToWin} جولات`, '', 3);
   }
   begin(me, weather) {
@@ -335,7 +336,7 @@ export class Game {
     }
     this.setNvg(false);
     if (this.talk) this.talk.clear(); if (this.folk) this.folk.stop();
-    if (this.lobby) { this.ach.stop(); this.props.stop(); this.jobs.stop(); this.services.stop(); this.combat.stop(); this.city.stop(); this.animals.stop(); this.trip.stop(); this.vehicles.stop(); this.mudhif.stop(); this.quests.stop(); this.ambient.stop(); this.houseDoors.clear(); } this.lobby = false; this.cine = false; document.body.classList.remove('lobby'); this.wps && this.wps.reset();
+    if (this.lobby) { this.interiors.stop(); this.ach.stop(); this.props.stop(); this.jobs.stop(); this.services.stop(); this.combat.stop(); this.city.stop(); this.animals.stop(); this.trip.stop(); this.vehicles.stop(); this.mudhif.stop(); this.quests.stop(); this.ambient.stop(); this.houseDoors.clear(); } this.lobby = false; this.cine = false; document.body.classList.remove('lobby'); this.wps && this.wps.reset();
     if (this.sim && this.sim.online) { try { this.sim.onlost = null; this.sim.close(); } catch (e) { } }
     if (this.hostSrv && !keepSrv) { const s = this.hostSrv; this.hostSrv = null; this.hostInfo = null; setTimeout(() => s.stop(), 200); }
     if (!keep) Social.presence('on');
@@ -807,7 +808,7 @@ export class Game {
     else { r.autoClear = true; r.render(this.scene, this.camera); }
     this.renderShowcase(dt);
   }
-  updateWorldAnim(dt) { if (this.onAnim) this.onAnim(dt, this.t); if (this.lobby && this.sim && this.body) { this.body.update(dt, this.mp); this.vehicles.update(dt); this.trip.update(dt); this.city.update(dt); this.animals.update(dt); this.combat.update(dt); this.jobs.update(dt); this.props.update(dt); this.ach.update(dt); } if (this.sim) this.folk.update(dt); this.updateCivs(dt); this.updateCps(dt); if (this.sim) this.drone.update(dt); this.doorsVis.update(dt); this.wps.update(dt); this.ambient.update(dt); this.quests.update(dt); this.mudhif.update(dt); this.houseDoors.update(dt); }
+  updateWorldAnim(dt) { if (this.onAnim) this.onAnim(dt, this.t); if (this.lobby && this.sim && this.body) { this.body.update(dt, this.mp); this.vehicles.update(dt); this.trip.update(dt); this.city.update(dt); this.animals.update(dt); this.combat.update(dt); this.jobs.update(dt); this.props.update(dt); this.ach.update(dt); this.interiors.update(dt); } if (this.sim) this.folk.update(dt); this.updateCivs(dt); this.updateCps(dt); if (this.sim) this.drone.update(dt); this.doorsVis.update(dt); this.wps.update(dt); this.ambient.update(dt); this.quests.update(dt); this.mudhif.update(dt); this.houseDoors.update(dt); }
   // علامات نقاط السيطرة بالعالم: حلقة على الأرض بلون المسيطر وعمود ضوء خفيف وحرف فوقها
   updateCps(dt) {
     const C = (this.sim && this.sim.cps) || [], me = this.mp;

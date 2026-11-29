@@ -361,3 +361,12 @@ SECTION 8 fixes + SECTION 9 (Nov 2026) — الاقتصاد والأملاك و�
 - game/achievements.js Achievements (game.ach): ACH 24 from stats() (quests/jobs/city/zombie best rafidain.zombie.v1/props/
   coll/gym/looks), 40 golden prayer beads at seeded nav nodes (rafidain.ach.v1), Progress.mark('coll'|'props'|'jobs').
 - ui.buildProgress shows properties, beads, achievements.
+
+SECTION 9 edits (Nov 2026) — دواخل المحلات ← وين وصلنا: بانتظار ملاحظات المستخدم، بعدها القسم 10
+- Real cause of the black world: gfx/reflect.js env probe rendered the cube with scene.environment = its own previous PMREM
+  (feedback → Inf/NaN after minutes). Now captures with weather.envRT.texture.
+- tex.js sign(): font auto-shrinks to fit (maxW = w − 0.42h).
+- world/maps/interiors.js: INTERIORS (9) built underground at y = IY (−60), row at z −340 (interiorBox), furniture per kind,
+  bath(), B.light lamps; invisible door collider. game/interiors.js Interiors (game.interiors): enter/leave with fade,
+  me.inside (sim out-of-map kill uses −70 then), Walker NPCs from interiordata.js (INT_NPC dialogs + OWNER_LINES, voiced),
+  actions → services/props; fog capped inside; services skips POIs that have a door (hasDoor).

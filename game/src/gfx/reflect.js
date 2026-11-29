@@ -72,7 +72,7 @@ export class Reflections {
       this.cube.position.set(cam.position.x, Math.max(cam.position.y, 1.6), cam.position.z); this.cube.updateMatrixWorld();
     }
     const r = this.r, prevRT = r.getRenderTarget(), sAuto = r.shadowMap.autoUpdate, env = this.scene.environment;
-    r.shadowMap.autoUpdate = false; this.scene.environment = this.envTex || env; this.hide(true);
+    r.shadowMap.autoUpdate = false; this.scene.environment = (this.weather && this.weather.envRT && this.weather.envRT.texture) || null; this.hide(true); // بيئة الطقس الثابتة أثناء الالتقاط: الحلقة الراجعة (المسبار يلتقط نفسه) كانت تتضخّم لدقائق حتى تصير لا نهائية فيسودّ كل شي عدا الماي والسماء
     const cams = this.cube.children, f = this.face;
     r.setRenderTarget(this.cubeRT, f); r.clear(); r.render(this.scene, cams[f]);
     this.hide(false); r.setRenderTarget(prevRT); r.shadowMap.autoUpdate = sAuto; this.scene.environment = env;

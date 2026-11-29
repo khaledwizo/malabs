@@ -425,7 +425,7 @@ export class Sim {
     if (p.justClimbed) { this.events.push({ t: 'climb', id: p.id, h: p.justClimbed }); p.justClimbed = 0; }
     // نَفَس تحت الماي: 20 ثانية (أكثر بمهارة السباحة) وبعدها يبدي يغرق
     if (p.under) { p.air = (p.air ?? 20) - dt; if (p.air < 0) this.damage(p, null, 12 * dt, 'drown', false, true); } else p.air = Math.min(p.maxAir || 20, (p.air ?? 20) + dt * 6);
-    if (p.pos[1] < -8) this.damage(p, null, 999, 'fall', false);
+    if (p.pos[1] < (p.inside ? -70 : -8)) this.damage(p, null, 999, 'fall', false);
     // الوميض والحماية والتعافي
     p.flash = Math.max(0, p.flash - dt);
     if (p.spawnProt > 0) p.spawnProt = Math.max(0, p.spawnProt - dt);

@@ -6,6 +6,7 @@ import { archWallGeo } from '../../gfx/geo.js';
 import { MAT, F } from '../collide.js';
 import { buildDistricts } from './districts.js';
 import { buildEastRoad } from './eastroad.js';
+import { buildInteriors } from './interiors.js';
 import { buildHighway, roadZ, MAP_ZONES } from './highway.js';
 
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), EU = new THREE.Euler();
@@ -780,6 +781,7 @@ export function buildSouq(B) {
   buildEastRoad(B, { T, R, pick, vis, palm, streetLamp, signs, MAT, F });
   buildDistricts(B, { estikan, qouri, teaStove, T, R, pick, vis, block, frame, facade, lantern, lanternWall, crate, sack, pot, vase, barrel, palm, column, archWall, wallX, wallZ, floor, signs, gunProp, boat, n, MAT, F, bench, table, fbox, palmFar, door, shanasheel, streetLamp });
   buildHighway(B, { T, palm, signs, MAT, F }); // القسم 5
+  buildInteriors(B, { T, vis }); // دواخل المحلات
   return SOUQ_INFO;
 
   function boat(x, z, ry) {

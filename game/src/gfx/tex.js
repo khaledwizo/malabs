@@ -295,8 +295,10 @@ export function sign(text, opt = {}) {
   x.fillStyle = opt.bg || '#2b4b3c'; x.fillRect(0, 0, w, h);
   x.strokeStyle = opt.border || '#d9b56a'; x.lineWidth = h * 0.06; x.strokeRect(h * 0.06, h * 0.06, w - h * 0.12, h - h * 0.12);
   x.fillStyle = opt.fg || '#f2e3b6'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
-  x.font = `700 ${h * 0.52}px "Aref Ruqaa","Amiri","Noto Naskh Arabic",serif`;
-  x.fillText(text, w / 2, h * 0.54);
+  // الخط يصغر تلقائياً حتى يدخل النص كلّه داخل الإطار (كانت الأسماء الطويلة مقصوصة)
+  let fs = h * 0.52; const fam = '"Aref Ruqaa","Amiri","Noto Naskh Arabic",serif', maxW = w - h * 0.42;
+  x.font = `700 ${fs}px ${fam}`; const mw = x.measureText(text).width; if (mw > maxW) { fs = Math.max(h * 0.2, fs * maxW / mw); x.font = `700 ${fs}px ${fam}`; }
+  x.fillText(text, w / 2, h * 0.54, maxW);
   const img = x.getImageData(0, 0, w, h); const d = img.data;
   for (let i = 0; i < d.length; i += 4) { const k = 0.85 + Math.random() * 0.15; d[i] *= k; d[i + 1] *= k; d[i + 2] *= k; }
   x.putImageData(img, 0, 0);

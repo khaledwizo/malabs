@@ -12,6 +12,8 @@ const FOOD = {
   food2: [['كباب بالصمّون', 6000, 45, 0.03, '🍢'], ['تكّة دجاج', 7000, 40, 0.02, '🍗'], ['سمك مسگوف (حصّة)', 12000, 55, 0.025, '🐟'], ['بقلاوة', 3000, 12, 0.03, '🍯']],
   food: [['صحن لبلبي', 1500, 30, 0.02, '🥣'], ['باقلاء بالدهن', 2500, 38, 0.03, '🫘']],
   bread: [['صمّونة حارّة', 500, 12, 0.01, '🥖'], ['كاهي وقيمر', 3000, 35, 0.04, '🥐'], ['كعك بالسمسم', 1000, 10, 0.01, '🍪']],
+  sweets: [['بقلاوة (ربع كيلو)', 5000, 15, 0.04, '🍯'], ['زلابية', 3000, 12, 0.03, '🍩'], ['منّ وسلوى', 8000, 10, 0.02, '🍬'], ['كنافة', 6000, 20, 0.04, '🧁']],
+  market: [['ماء بارد', 500, 3, 0, '💧'], ['معجّنات', 2000, 18, 0.02, '🥐'], ['شيبس وعصير', 2500, 12, 0.03, '🥤']],
   tea: [['استكان شاي', 500, 6, 0.002, '☕'], ['قهوة عربية', 1000, 4, 0, '☕'], ['عصير رمّان', 2000, 10, 0.004, '🧃']],
 };
 const COLORS = [['أسود', '#1b1c20'], ['رمادي فحمي', '#3c3f46'], ['كحلي', '#1f2c4a'], ['زيتوني', '#4f5a36'], ['بنّي', '#5a3e28'], ['بيج', '#b8a17c'], ['عنّابي', '#6a1c26'], ['أبيض', '#e8e6e0'], ['أزرق جينز', '#33476a'], ['خاكي', '#8a7a52']];
@@ -22,7 +24,7 @@ export class Services {
   constructor(g) { this.g = g; this.S = this.load(); this.on = false; }
   load() { try { return Object.assign({ looks: {}, gymXp: 0, outfits: 0 }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { looks: {}, gymXp: 0, outfits: 0 }; } }
   save() { try { localStorage.setItem(KEY, JSON.stringify(this.S)); } catch (e) { } }
-  start() { this.on = true; this.pois = ((this.g.info && this.g.info.pois) || []).filter(p => ['food', 'food2', 'bread', 'tea', 'clothes', 'barber', 'gym'].includes(p.kind)); }
+  start() { this.on = true; const IN = this.g.interiors; this.pois = ((this.g.info && this.g.info.pois) || []).filter(p => ['food', 'food2', 'bread', 'tea', 'clothes', 'barber', 'gym'].includes(p.kind) && !(IN && IN.hasDoor(p.x, p.z))); } // اللي إلها باب: الخدمة من الداخل
   stop() { this.on = false; }
   look(charId) { return this.S.looks[charId] || null; }
   // تُستدعى من game.js لمّا ينبني نموذج اللاعب
