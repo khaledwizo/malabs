@@ -350,3 +350,14 @@ SECTION 7 fixes + SECTION 8 (Nov 2026) — المحلات والوظائف ← �
 - Quests: new step fields r (radius), drive (must arrive by car; auto exit), car {type,x,z,yaw} (spawnTemp tag 'quest'),
   fight {foes:[{x,z,gun,pistol,hp,dmg}], msg} → sim bots (holdPos, noRespawn, armed, dmgOut). 8 city quests (city:true).
 - eastroad.js: buildings «أزياء الرافدين», «حلاق أبو كرار», «نادي الرافدين للحديد» (pois.js kinds clothes/barber/gym).
+
+SECTION 8 fixes + SECTION 9 (Nov 2026) — الاقتصاد والأملاك والإنجازات ← وين وصلنا: القسم 9 خلص، بانتظار ملاحظات المستخدم
+- Roundabout: eastroad.js island r 2.7 (col 157.6..162.4 × 18.6..23.4); citylife LOOPS go straight (U-turns at x 102 / 246).
+- Black screen: post.js fx shader guarded against NaN (normal from dFdx, reflect, vpos w); game.blackWatch() reads 4 pixels
+  every 120 frames → disables AO/SSR then post. vehicles.camHide(cam) hides a car model when the camera is inside it.
+- Economy: WPRICE ×20, AMMO/ITEMS price ×5; quests QMUL 10; jobs pay ×6.
+- game/properties.js Properties (game.props): BIZ 8 + HOUSE 4 (houseDoors list indices), sale boards (CanvasTexture), POIs
+  prop/propOwn, save rafidain.props.v1 {own:{id:{lvl,workers,furn,rent,till}}, t}, accrue() offline ≤ 6 h, till cap 1 h.
+- game/achievements.js Achievements (game.ach): ACH 24 from stats() (quests/jobs/city/zombie best rafidain.zombie.v1/props/
+  coll/gym/looks), 40 golden prayer beads at seeded nav nodes (rafidain.ach.v1), Progress.mark('coll'|'props'|'jobs').
+- ui.buildProgress shows properties, beads, achievements.

@@ -8,12 +8,12 @@ export const fmtIQD = v => (v || 0).toLocaleString('en-US') + ' د.ع';
 
 // أنواع العتاد: الرشاشات كلها نوع واحد، بنادق الصيد، المسدسات، الرماية المفردة، القنص
 export const AMMO = {
-  auto: { name: 'رصاص الرشاشات', short: 'رشاش', pack: 30, price: 750, free: 80 },
-  shot: { name: 'خرطوش بنادق الصيد', short: 'صيد', pack: 10, price: 500, free: 16 },
-  pist: { name: 'رصاص المسدسات', short: 'مسدس', pack: 15, price: 250, free: 45 },
-  dmr: { name: 'رصاص الرمي المفرد', short: 'مفرد', pack: 10, price: 750, free: 30 },
-  snip: { name: 'رصاص القنص', short: 'قنص', pack: 5, price: 1000, free: 10 },
-  rocket: { name: 'قذائف RPG', short: 'قذيفة', pack: 1, price: 6000, free: 0 },
+  auto: { name: 'رصاص الرشاشات', short: 'رشاش', pack: 30, price: 3750, free: 80 },
+  shot: { name: 'خرطوش بنادق الصيد', short: 'صيد', pack: 10, price: 2500, free: 16 },
+  pist: { name: 'رصاص المسدسات', short: 'مسدس', pack: 15, price: 1250, free: 45 },
+  dmr: { name: 'رصاص الرمي المفرد', short: 'مفرد', pack: 10, price: 3750, free: 30 },
+  snip: { name: 'رصاص القنص', short: 'قنص', pack: 5, price: 5000, free: 10 },
+  rocket: { name: 'قذائف RPG', short: 'قذيفة', pack: 1, price: 30000, free: 0 },
 };
 export const AMMO_ORDER = ['auto', 'pist', 'shot', 'dmr', 'snip', 'rocket'];
 const CLS_AMMO = { rifle: 'auto', smg: 'auto', lmg: 'auto', shotgun: 'shot', pistol: 'pist', dmr: 'dmr', sniper: 'snip', launcher: 'rocket' };
@@ -22,21 +22,21 @@ export const ammoOf = id => { const w = WEAPONS[id]; return w ? CLS_AMMO[w.cls] 
 // أسعار الأسلحة بالتدرّج حسب الندرة والأفضلية (0 = مفتوح مجاناً)
 export const WPRICE = {
   rafid: 0, raad: 0, dijla: 0,
-  furat: 20000, zaeem: 30000, nisr: 35000,
-  asifa: 40000, mirsad: 45000, iasar: 50000, zawba: 55000, nadhur: 60000,
-  saif556: 70000, battar: 85000, uqab: 120000, shihab: 150000, tufan: 160000, tabuk: 600000, saqr: 785000, qadhif: 250000,
+  furat: 400000, zaeem: 600000, nisr: 700000,
+  asifa: 800000, mirsad: 900000, iasar: 1000000, zawba: 1100000, nadhur: 1200000,
+  saif556: 1400000, battar: 1700000, uqab: 2400000, shihab: 3000000, tufan: 3200000, tabuk: 12000000, saqr: 15700000, qadhif: 5000000,
 };
 // القنابل والصحة والمعدّات
 export const ITEMS = {
-  frag: { name: 'رمّانة', price: 2000, kind: 'nade' },
-  molotov: { name: 'مولوتوف', price: 1500, kind: 'nade' },
-  smoke: { name: 'دخانية', price: 1000, kind: 'nade' },
-  flash: { name: 'صاعقة', price: 1000, kind: 'nade' },
-  sticky: { name: 'عبوة لاصقة', price: 9000, kind: 'nade' },
-  mine: { name: 'لغم أرضي', price: 12000, kind: 'nade' },
-  bandage: { name: 'ضِماد', price: 500, kind: 'med' },
-  syringe: { name: 'إبرة علاج', price: 2500, kind: 'med' },
-  nvg: { name: 'نظارة رؤية ليلية', price: 200000, kind: 'gear', once: true, desc: 'في الليل تجعل الرؤية واضحة كالنهار. زرٌّ في المعركة لتشغيلها.' },
+  frag: { name: 'رمّانة', price: 10000, kind: 'nade' },
+  molotov: { name: 'مولوتوف', price: 7500, kind: 'nade' },
+  smoke: { name: 'دخانية', price: 5000, kind: 'nade' },
+  flash: { name: 'صاعقة', price: 5000, kind: 'nade' },
+  sticky: { name: 'عبوة لاصقة', price: 45000, kind: 'nade' },
+  mine: { name: 'لغم أرضي', price: 60000, kind: 'nade' },
+  bandage: { name: 'ضِماد', price: 2500, kind: 'med' },
+  syringe: { name: 'إبرة علاج', price: 12500, kind: 'med' },
+  nvg: { name: 'نظارة رؤية ليلية', price: 1000000, kind: 'gear', once: true, desc: 'في الليل تجعل الرؤية واضحة كالنهار. زرٌّ في المعركة لتشغيلها.' },
 };
 // المجاني بكل قيم (ما يتراكم ولا يُسترد)
 export const FREE_MEDS = { b: 4, s: 2 };

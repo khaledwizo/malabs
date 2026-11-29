@@ -8,6 +8,7 @@ export const POI_KINDS = {
   garage: { icon: '🔧', col: '#b8601a', label: 'كراج' }, cars: { icon: '🚗', col: '#1a4a8a', label: 'معرض سيارات' }, park: { icon: '🅿️', col: '#1a4ac0', label: 'موقف' }, hotel: { icon: '🏨', col: '#4a3a7a', label: 'فندق' }, food2: { icon: '🍽️', col: '#a0402a', label: 'مطعم' },
   mudhif: { icon: '🕌', col: '#1d5a34', label: 'مضيف' }, fuel: { icon: '⛽', col: '#b01818', label: 'وقود' }, check: { icon: '🛂', col: '#3a4a2a', label: 'سيطرة' }, quarry: { icon: '⛏️', col: '#7a5a2a', label: 'مقلع' },
   village: { icon: '🏘️', col: '#5a7a3a', label: 'قرية' }, lake: { icon: '🏖️', col: '#1a6a9a', label: 'شاطئ' }, fish: { icon: '🐟', col: '#1a6a9a', label: 'سمك' }, boat: { icon: '⛵', col: '#0d3a5a', label: 'زوارق' }, bus: { icon: '🚌', col: '#1a4ac0', label: 'نقل' },
+  prop: { icon: '🏷️', col: '#a01c1c', label: 'للبيع' }, propOwn: { icon: '🏠', col: '#1f8a3c', label: 'ملكك' },
   clothes: { icon: '👕', col: '#6a3a8a', label: 'أزياء' }, barber: { icon: '💈', col: '#1a5a7a', label: 'حلاق' }, gym: { icon: '🏋️', col: '#3a3a3a', label: 'نادي' }, rescue: { icon: '🛟', col: '#c01818', label: 'منقذ' }, shrine: { icon: '🟢', col: '#1e7a4a', label: 'مرقد' }, land: { icon: '🏛️', col: '#6a5a44', label: 'معلم' },
 };
 const CAT = [[/^أزياء/, 'clothes'], [/^حلاق/, 'barber'], [/^نادي/, 'gym'], [/^بنادق|^رشاشات|^مسدسات/, 'gun'], [/^ذخيرة/, 'ammo'], [/^دروع/, 'armor'], [/^خناجر/, 'blade'], [/^عطارة/, 'spice'], [/^صيدلية/, 'med'],

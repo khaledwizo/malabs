@@ -39,9 +39,9 @@ function mkPath(build) { const P = []; const add = (x, z) => { const L = P[P.len
 const RB = [160, 21, 7.2]; // الدوّار
 const LOOPS = [
   // الطريق السريع: من الدوّار شرقاً حتى نهاية الطريق، التفافة، والرجوع، ولفّة حول الدوّار
-  mkPath((seg, arc, hw) => { seg(172, 25.5, 250, 25.5); hw(252, 762, 4.5); const [cx, cz] = roadPt(770, 0); arc(cx, cz, 6.5, Math.PI / 2, -Math.PI / 2); hw(766, 252, -4.5); seg(250, 16.5, 168, 16.5); arc(RB[0], RB[1], RB[2], -0.95, -Math.PI * 2 + 0.95); }),
+  mkPath((seg, arc, hw) => { seg(108, 25.5, 250, 25.5); hw(252, 762, 4.5); const [cx, cz] = roadPt(770, 0); arc(cx, cz, 6.5, Math.PI / 2, -Math.PI / 2); hw(766, 252, -4.5); seg(250, 16.5, 108, 16.5); arc(102, 21, 6.5, -Math.PI / 2, -Math.PI * 1.5); }),
   // المدينة: شارع أبي نؤاس ذهاباً وإياباً مع الدوّار
-  mkPath((seg, arc, hw) => { seg(108, 25.5, 152, 25.5); arc(RB[0], RB[1], RB[2], Math.PI - 0.95, 0.95); seg(170, 25.5, 240, 25.5); arc(246, 21, 6.5, Math.PI / 2, -Math.PI / 2); seg(240, 16.5, 170, 16.5); arc(RB[0], RB[1], RB[2], -0.95, -Math.PI + 0.95); seg(150, 16.5, 108, 16.5); arc(102, 21, 6.5, -Math.PI / 2, -Math.PI * 1.5); }),
+  mkPath((seg, arc, hw) => { seg(108, 25.5, 240, 25.5); arc(246, 21, 6.5, Math.PI / 2, -Math.PI / 2); seg(240, 16.5, 108, 16.5); arc(102, 21, 6.5, -Math.PI / 2, -Math.PI * 1.5); }),
 ];
 // إشارات المرور: x الممرّ، ونقطتا الوقوف (شرقاً جنوب الوسطية، غرباً شمالها)
 const LIGHTS = [{ x: 140, ph: 0 }, { x: 212, ph: 9 }];

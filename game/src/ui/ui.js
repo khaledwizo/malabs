@@ -370,6 +370,16 @@ export const UI = {
         + Object.entries(SKILLS).map(([k, o]) => `<div class="pr" title="${o.tip}"><span>${o.icon} ${o.label}</span><small>${'■'.repeat(B.level(k))}${'□'.repeat(10 - B.level(k))}</small></div>`).join(''); })() : '')
       + `<div class="pn">${t ? 'لقبك: <b>' + t + '</b> · ' : ''}${next ? `المكافأة القادمة عند ${next.at}%: ${fmtIQD(next.money)} ولقب «${next.title}»` : 'ختمتَ اللعبة 100% 🏆'}</div>`;
     $('#pTest').style.display = Settings.testMode ? '' : 'none';
+    // القسم 9: الأملاك والمقتنيات والإنجازات
+    const G = this.game;
+    if (G.props && G.ach) {
+      const P = G.props, A = G.ach, R = A.rows(), got = R.filter(r => r.got).length;
+      el.innerHTML += `<div class="ph" style="margin-top:10px"><b>🏠 الأملاك</b><em style="font-size:13px">${P.count} / 12</em></div>`
+        + P.list.filter(p => P.S.own[p.id]).map(p => `<div class="pr"><span>${p.biz ? '🏪' : '🏠'} ${p.name}</span><small>${fmtIQD(Math.round((P.S.own[p.id].till || 0) / 250) * 250)} بالصندوق</small></div>`).join('')
+        + `<div class="ph" style="margin-top:10px"><b>📿 المسابح الذهبيّة</b><em style="font-size:13px">${A.collN} / 40</em></div>`
+        + `<div class="ph" style="margin-top:10px"><b>🏆 الإنجازات</b><em style="font-size:13px">${got} / ${R.length}</em></div>`
+        + R.map(r => `<div class="pr" style="opacity:${r.got ? 1 : 0.55}"><span>${r.got ? '✅' : '⬜'} ${r.name}</span><small>${r.desc}</small></div>`).join('');
+    }
   },
   // وضع التجربة: أدوات سريعة حتى يجرّب المستخدم كل قسم
   buildTest() {

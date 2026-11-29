@@ -20,6 +20,8 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 const FIGHTERS_AT = [1.6, 21.2]; // باب السوق الجنوبي يمّ الشريعة
 
+// القسم 9: الأسعار صارت عالية (أسلحة ×20)، فمكافآت المهام تتضاعف بنفس الروح
+const QMUL = 10;
 export class Quests {
   constructor(game) {
     this.g = game; this.S = load(); this.on = false; this.offer = null; this.act = null; this.cine = null; this.cd = {}; this.offerT = 4; this.flower = 0; this.t = 0;
@@ -275,7 +277,7 @@ export class Quests {
     this.play(lines, { q, choices: [
       { label: 'أقبل المهمّة ✔', fn: () => { this.endCine(); this.accept(q); } },
       { label: 'ليس الآن', fn: () => { this.endCine(); this.ignore(q); } },
-    ], prompt: `${q.title} · الوقت ${Math.round(q.time / 60)} دقائق · المكافأة ${fmtIQD(r250((q.reward || 0) + (q.tip || 0)))}` });
+    ], prompt: `${q.title} · الوقت ${Math.round(q.time / 60)} دقائق · المكافأة ${fmtIQD(r250(((q.reward || 0) + (q.tip || 0)) * QMUL))}` });
   }
   meetFisher() { this.S.met.fisher = 1; this.save(); this.play(FISHER_MEET, { q: { giver: FISHER } }); }
   accept(q) {
@@ -332,7 +334,7 @@ export class Quests {
     else Audio.play('ui');
   }
   finish() {
-    const A = this.act, q = A.q; this.dropFight(); setTimeout(() => this.g.vehicles.removeTemp('quest'), 30000); this.dropCarry(); this.lastPos = this.giverPos(q) || this.lastPos; if (q.cool) { this.coolUntil = this.coolUntil || {}; this.coolUntil[q.id] = this.t + q.cool; } let amt = (q.reward || 0) + (q.tip || 0) + (A.extra || 0);
+    const A = this.act, q = A.q; this.dropFight(); setTimeout(() => this.g.vehicles.removeTemp('quest'), 30000); this.dropCarry(); this.lastPos = this.giverPos(q) || this.lastPos; if (q.cool) { this.coolUntil = this.coolUntil || {}; this.coolUntil[q.id] = this.t + q.cool; } let amt = ((q.reward || 0) + (q.tip || 0) + (A.extra || 0)) * QMUL;
     if (q.id === 'tourist' && A.quiz !== undefined) amt = A.quiz >= 2 ? amt : A.quiz === 1 ? r250(amt * 0.6) : r250(amt * 0.35);
     this.play(q.outro, { q, done: () => {
       const got = Economy.earn(amt); this.S.done[q.id] = (this.S.done[q.id] || 0) + 1; this.save(); Progress.syncQuests();

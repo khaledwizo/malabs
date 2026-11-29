@@ -31,7 +31,7 @@ export class Jobs {
     if (Voices.has(id)) Voices.amb(id, Math.max(0.3, Math.min(1, 1.3 - d / 30)) * Settings.volume * (Settings.talk ?? 0.9), () => { });
     this.g.ui.toast(`${P.name}: ${lite(t)}`);
   }
-  pay(n, why) { const a = Economy.earn(n); this.S.earned += a; this.save(); Audio.play('buy'); this.g.ui.toast(`💰 +${fmtIQD(a)} — ${why}`); return a; }
+  pay(n, why) { const a = Economy.earn(n * 6); /* القسم 9: أجور الوظائف ×6 مع غلاء الأسعار */ this.S.earned += a; this.save(); Audio.play('buy'); this.g.ui.toast(`💰 +${fmtIQD(a)} — ${why}`); return a; }
   node(from, r0, r1) { const C = this.g.city; return C && C.node ? C.node({ pos: from }, r0, r1) : null; }
   // ===== زرّ العمل (يظهر بسيارة التكسي/الشرطة) =====
   canStart() {

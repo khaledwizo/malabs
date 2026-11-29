@@ -26,15 +26,14 @@ export function buildEastRoad(B, C) {
   // درابزين الكورنيش
   B.box(92, 0, 33.1, 250, 0.95, 33.35, 'iron', { col: true });
   if (vis) for (let x = 94; x < 250; x += 2.5) B.box(x, 0, 33.05, x + 0.12, 1.05, 33.4, 'iron', { col: false });
-  // دوّار عند x=160 والشارع الشمالي x 154..166
+  // نصب صغير بوسطية الشارع عند x=160 والشارع الشمالي x 154..166
   road(154, -40, 166, 13);
   for (let z = -38; z < 12; z += 6) line(159.9, z, 160.1, z + 3);
   walk(148, -40, 154, 8); walk(166, -40, 172, 8);
-  if (vis) { B.geo(() => new THREE.CylinderGeometry(6, 6.3, 0.35, 28), T(160, 0.17, 21), 'concrete'); B.geo(() => new THREE.CylinderGeometry(5.6, 5.6, 0.38, 28), T(160, 0.19, 21), 'grass'); }
-  B.col(155.3, 0, 16.3, 164.7, 0.38, 25.7, MAT.stone);
+  if (vis) { B.geo(() => new THREE.CylinderGeometry(2.5, 2.7, 0.3, 24), T(160, 0.15, 21), 'concrete'); B.geo(() => new THREE.CylinderGeometry(2.2, 2.2, 0.33, 24), T(160, 0.17, 21), 'grass'); }
+  B.col(157.6, 0, 18.6, 162.4, 0.33, 23.4, MAT.stone); // دوّار صغير بوسط الشارع: المساران حوله يبقيان مفتوحين
   if (vis) { B.geo(() => new THREE.CylinderGeometry(0.9, 1.1, 2.2, 10), T(160, 1.4, 21), 'marble'); B.geo(() => new THREE.ConeGeometry(0.7, 1.8, 10), T(160, 3.4, 21), 'tileTurq'); }
   B.col(159, 0.38, 20, 161, 4, 22, MAT.stone);
-  palm(157, 18.5, 6, 0.05, 1); palm(163, 23.5, 6.5, 0.05, 2);
   // أعمدة إنارة حديثة على الوسطية والأرصفة
   for (let x = 98; x < 248; x += 16) { if (Math.abs(x - 160) < 9 || (x > 119 && x < 139)) continue; streetLamp(x, 10.4, 0xffd6a0, 3, 14, 0, Math.PI / 2); streetLamp(x + 8, 30.4, 0xffd6a0, 3, 14, 0, -Math.PI / 2); }
   // ===== بنايات الواجهة الشمالية (z < 8) =====

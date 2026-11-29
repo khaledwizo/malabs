@@ -366,6 +366,16 @@ export class Vehicles {
     document.body.classList.add('driving'); g.yaw = V.yaw; g.pitch = -0.12; if (V.D.kind === 'car') { Sfx.play('snd_door_open', [V.x, V.y + 1, V.z], 0.8); setTimeout(() => Sfx.play('snd_door_close', [V.x, V.y + 1, V.z], 0.8), 650); }
     if (V.locked === false && !V.owned && V.D.kind === 'car') g.ui.toast(`سرقتَ ${V.D.name}`);
   }
+  // الكاميرا داخل هيكل سيارة (واقف لاصق بيها أو بمنظور السائق): نخفي مجسّمها حتى ما تسودّ الشاشة
+  camHide(cam) {
+    const p = cam.position;
+    for (const V of this.list) {
+      if (!V.model || V.fpvLook) continue; const dx = p.x - V.x, dz = p.z - V.z; if (dx * dx + dz * dz > 25) { if (V.camIn) { V.camIn = false; V.model.visible = true; } continue; }
+      const c = Math.cos(V.yaw), s = Math.sin(V.yaw), lx = dx * c - dz * s, lz = -dx * s - dz * c, ly = p.y - V.y;
+      const inside = Math.abs(lx) < V.D.W / 2 + 0.15 && Math.abs(lz) < V.D.L / 2 + 0.15 && ly > -0.2 && ly < (V.D.H || 1.5) + 0.15;
+      if (inside !== !!V.camIn) { V.camIn = inside; V.model.visible = !inside; }
+    }
+  }
   fpvLook(V, on) {
     if (!V.model || V.fpvLook === on) return; V.fpvLook = on; V.model.visible = !on;
     // بمنظور السائق: الطبلون والمقود فقط (منظر صافٍ للطريق)

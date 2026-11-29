@@ -19,12 +19,12 @@ export class Post {
       this.mFx = new THREE.ShaderMaterial({ vertexShader: VS, depthTest: false, depthWrite: false,
         uniforms: { scene: { value: null }, dep: { value: null }, invProj: { value: new THREE.Matrix4() }, proj: { value: new THREE.Matrix4() }, camRot: { value: new THREE.Matrix3() }, res: { value: new THREE.Vector2() }, sun: { value: new THREE.Vector3() }, wet: { value: 0 }, rayK: { value: 1 }, on: { value: new THREE.Vector4(1, 1, 1, 1) }, seed: { value: 0 } },
         fragmentShader: `uniform sampler2D scene, dep; uniform mat4 invProj, proj; uniform mat3 camRot; uniform vec2 res; uniform vec3 sun; uniform float wet, rayK, seed; uniform vec4 on; varying vec2 vUv;
-          vec3 vpos(vec2 uv){ float d = texture2D(dep, uv).x; vec4 c = invProj * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return c.xyz / c.w; }
+          vec3 vpos(vec2 uv){ float d = texture2D(dep, uv).x; vec4 c = invProj * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return c.xyz / (abs(c.w) > 1e-6 ? c.w : 1e-6); }
           float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + seed) * 43758.5453); }
           void main(){
             vec3 col = texture2D(scene, vUv).rgb; float d = texture2D(dep, vUv).x;
             if (d < 0.99999) {
-              vec3 P = vpos(vUv); vec3 N = normalize(cross(dFdx(P), dFdy(P))); if (dot(N, P) > 0.0) N = -N;
+              vec3 P = vpos(vUv); vec3 cr = cross(dFdx(P), dFdy(P)); float cl = dot(cr, cr); vec3 N = cl > 1e-12 ? cr * inversesqrt(cl) : vec3(0.0, 0.0, 1.0); if (dot(N, P) > 0.0) N = -N; /* حماية من NaN على معالجات آيفون (كانت تسوّد العالم) */
               vec3 Nw = camRot * N;
               if (on.x > 0.5) {
                 float ao = 0.0, rad = clamp(0.55 / max(0.5, -P.z), 0.003, 0.07), h = hash(vUv * res);
@@ -32,9 +32,9 @@ export class Post {
                 col *= clamp(1.0 - ao / 10.0 * 1.7, 0.35, 1.0);
               }
               if (on.y > 0.5 && Nw.y > 0.75) {
-                vec3 V = normalize(P), R = normalize(reflect(V, N)); float fres = pow(1.0 - max(dot(-V, N), 0.0), 4.0), k = (0.06 + wet * 0.5) * (0.3 + 0.7 * fres);
+                vec3 V = P * inversesqrt(max(dot(P, P), 1e-8)), R = reflect(V, N); float fres = pow(1.0 - max(dot(-V, N), 0.0), 4.0), k = (0.06 + wet * 0.5) * (0.3 + 0.7 * fres);
                 vec3 Q = P; float st = 0.25 + (-P.z) * 0.02; vec3 hit = vec3(-1.0);
-                for (int i = 0; i < 24; i++) { Q += R * st; st *= 1.12; vec4 c = proj * vec4(Q, 1.0); vec2 u = c.xy / c.w * 0.5 + 0.5; if (u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0 || c.w < 0.0) break; float sz = vpos(u).z; if (sz > Q.z && sz - Q.z < st * 2.5 + 0.3) { hit = vec3(u, 1.0); break; } }
+                for (int i = 0; i < 24; i++) { Q += R * st; st *= 1.12; vec4 c = proj * vec4(Q, 1.0); vec2 u = c.xy / c.w * 0.5 + 0.5; if (c.w < 0.01) break; if (u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0) break; float sz = vpos(u).z; if (sz > Q.z && sz - Q.z < st * 2.5 + 0.3) { hit = vec3(u, 1.0); break; } }
                 if (hit.z > 0.0) { vec2 e = smoothstep(0.0, 0.12, hit.xy) * smoothstep(1.0, 0.88, hit.xy); col = mix(col, texture2D(scene, hit.xy).rgb, k * e.x * e.y); }
               }
             }
