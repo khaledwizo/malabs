@@ -291,10 +291,10 @@ export function buildDistricts(B, H) {
   // ================= المقبرة القديمة =================
   floor(-90, -30, -66, 18, 'graveDirt');
   // سور بغداد القديم غرباً مع برج حراسة، وسور شمالي
-  B.box(-92, 0, -36, -90, 7.5, 33.6, 'brickPale', { faces: 'pxpy' });
+  B.box(-92, 0, -36, -90, 7.5, 19.4, 'brickPale'); B.box(-92, 0, 30.6, -90, 7.5, 33.6, 'brickPale'); // فتحة باب المطفأة (القسم 11)
   B.box(-90, 0, -36, -66, 6.5, -30, 'brickPale', { faces: 'pzpypx' });
   if (vis) {
-    for (let z = -35.4; z < 33.2; z += 1.4) B.box(-90.6, 7.5, z, -90, 8.3, z + 0.7, 'brickPale', { col: false });
+    for (let z = -35.4; z < 33.2; z += 1.4) if (z < 19 || z > 30.6) B.box(-90.6, 7.5, z, -90, 8.3, z + 0.7, 'brickPale', { col: false });
     for (let x = -89.6; x < -66.4; x += 1.4) B.box(x, 6.5, -30.6, x + 0.7, 7.3, -30, 'brickPale', { col: false });
     for (let z = -32; z < 30; z += 6) B.box(-90.02, 4.8, z, -89.98, 5.9, z + 0.25, 'dark', { col: false });
   }

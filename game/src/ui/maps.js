@@ -80,6 +80,7 @@ export class MapView {
   marks(g) {
     const L = [], W = g.wps, Q = g.quests;
     if (Q && Q.on && Q.offer && !Q.act) { const p = Q.posOf('g', Q.offer); if (p) L.push({ x: p[0], z: p[1], col: '#f2b51c', glyph: '!', dot: true }); }
+    if (g.dark) L.push(...g.dark.marks());
     if (W) {
       for (const m of W.team.values()) L.push({ x: m.x, z: m.z, col: WP_COL.team, glyph: '' });
       if (W.mine) L.push({ x: W.mine.x, z: W.mine.z, col: WP_COL.mine, glyph: W.mine.route ? '' : '•' });

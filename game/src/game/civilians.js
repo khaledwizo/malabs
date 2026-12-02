@@ -15,7 +15,7 @@ const G = new Map(); const geo = (k, f) => { if (!G.has(k)) G.set(k, f()); retur
 const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qc = new THREE.Quaternion(), _X = new THREE.Vector3(1, 0, 0);
 const SKINS = ['#c48a64', '#b98060', '#d69670', '#a87452', '#c99272'];
 // ألوان ثياب أهل المهن الجدد
-const LOOKC = { lablabi: [228, 226, 218], shepherd: [112, 88, 62], tourist: [196, 176, 134], repair: [72, 84, 98], elder2: [240, 238, 232], citizen: [150, 140, 122], youth: [58, 70, 92], gravedigger: [84, 76, 64], spice: [124, 72, 40], pharmacist: [246, 248, 246], baker: [236, 226, 204] };
+const LOOKC = { hamza: [88, 92, 84],  lablabi: [228, 226, 218], shepherd: [112, 88, 62], tourist: [196, 176, 134], repair: [72, 84, 98], elder2: [240, 238, 232], citizen: [150, 140, 122], youth: [58, 70, 92], gravedigger: [84, 76, 64], spice: [124, 72, 40], pharmacist: [246, 248, 246], baker: [236, 226, 204] };
 // وضعيات الصلاة (على طريقة السنّة): الذراعان [أعلى x، أعلى z، الساعد x]، الانحناء، الرأس، طول الثوب وارتفاع الصدر
 const PRAY = {
   stand: { a: [[-0.35, 0.3, -1.9], [-0.35, -0.3, -1.9]], cx: 0, hx: 0.18, s: 1, cy: 1 },
@@ -31,7 +31,7 @@ const ROBES = [[232, 230, 224], [196, 192, 182], [128, 110, 88], [86, 96, 104], 
 export class Civilian {
   constructor(n) {
     this.n = n; let a = n.seed | 0; const R = () => { a = (a * 1103515245 + 12345) & 0x7fffffff; return a / 0x7fffffff; };
-    const woman = n.look === 'pilgrim' && R() < 0.45, fatih = n.look === 'sheikhF', sheikh = n.look === 'sheikh' || fatih, masked = n.look === 'masked';
+    const woman = n.look === 'woman' || (n.look === 'pilgrim' && R() < 0.45), fatih = n.look === 'sheikhF', sheikh = n.look === 'sheikh' || fatih, masked = n.look === 'masked';
     const skinC = SKINS[Math.floor(R() * SKINS.length)];
     const skin = std('skin' + skinC, { color: skinC, roughness: 0.6 });
     const robeC = woman ? [22, 22, 26] : masked ? [30, 30, 32] : sheikh ? [238, 236, 230] : n.look === 'nursery' ? [70, 112, 72] : LOOKC[n.look] || ROBES[Math.floor(R() * ROBES.length)];

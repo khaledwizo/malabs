@@ -404,3 +404,19 @@ SECTION 10 fixes (Nov 2026) — مركبات صلبة، تكسّر 10 درجات
 - Civilians killed by the sim (npcDie) now count as a witnessed-check crime in the lobby.
 - gfx/mountains.js buildMountains(bounds, extra): ridged-noise rock strips (vertex colours, flat shading) around the map edge
   + low hills across the Tigris; added in Game constructor when info.bounds is wide.
+
+SECTION 11 (Dec 2026) — المدينة المطفأة، البداية ← وين وصلنا: القسم 11 خلص، بانتظار ملاحظات المستخدم، بعدها القسم 12
+- World: world/maps/dcdata.js (DC positions, three-free) + darkcity.js buildDarkCity(B, {T, vis, MAT, F, signs}) called
+  from souq.js. Region x −404…−100, z −88…34 (info.bounds now [-400, …], mapRect −402). Gate «باب المطفأة» cut in the old
+  Baghdad wall (districts.js wall split z 19.4/30.6; souq col split z 21.4…28.6). shack(), hollow() (enterable rooms),
+  tinRoof, fireBarrel (only night light), poles/wires, burnt cars. Den, crow compound, prison (cells: runtime iron-bar
+  doors = World.dyn boxes, opened by dark.openCell; S.cells persists), HQ, farms. Nav lines + link to souq nav at the gate.
+- game/dark.js Dark (game.dark): dim (weather.dim → hemi/amb/sun ×, fog lerp to grey), populate() 9 folk + PATROLS 5 +
+  GUARDS 7 crows (Walkers 'masked'); updCrows suspicion meter (#dcEye); disguised() = services look outfit 'dc'
+  (services.wearDC, clothes menu item 90k); disguised players only raise suspicion when armed / running near / in
+  restricted() zones. alarm() → crows become sim bot foes (mkFoe). Story engine: DSTORY steps go/talk/give/follow/wait/
+  photo/stealth/choice/chase/fight/free/escort/search/points (+car, time, night, spawn, carryWho, pay, item, act, power).
+  Dialogs via quests.play with '@actor' who (quests.civ/persona patched); HUD in #qTrack; map marks via maps.marks.
+  Save rafidain.dark.v1 {done, flags.hamza 'saved'|'chased', cells, power}. Progress.mark('story'|'side', id).
+- vehicles: temp cars with V.keep aren't culled at 70 m; no theft toast for temp cars.
+- voice: tools/voice_lines.mjs adds darkdata (1542 lines total). civilians: look 'woman' and 'hamza'.

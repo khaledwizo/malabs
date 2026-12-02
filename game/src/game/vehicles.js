@@ -316,7 +316,7 @@ export class Vehicles {
     // الكاميرا ترجع ورا المركبة إذا ما تحرّك النظر
     if (this.drive) { const V = this.drive; if (g.lookIdle > 0.9 && !this.look) g.yaw += angTo(g.yaw, V.yaw + (V.speed < -1 ? Math.PI : 0)) * Math.min(1, dt * 2.5); }
     // المركبات المؤقّتة (التجربة، الإيجار، السباق) تختفي إذا تركتها وابتعدت
-    for (const V of this.list.slice()) if (V.temp && V !== this.drive && Math.hypot(V.x - me.pos[0], V.z - me.pos[2]) > (V.temp === 'test' ? 140 : 70)) this.remove(V);
+    for (const V of this.list.slice()) if (V.temp && !V.keep && V !== this.drive && Math.hypot(V.x - me.pos[0], V.z - me.pos[2]) > (V.temp === 'test' ? 140 : 70)) this.remove(V);
     // الهود
     this.hud();
   }
@@ -417,7 +417,7 @@ export class Vehicles {
     this.drive = V; g.drive = V; me.inVeh = true; me.vel[0] = me.vel[1] = me.vel[2] = 0; me.swim = false; me.climb = null; this.inp = { thr: 0, steer: 0 };
     Audio.engineStart(V.D.kind === 'boat' ? 'boat' : V.D.kind === 'bike' ? 'bike' : V.D.kind === 'tuk' ? 'tuk' : V.D.truck ? 'truck' : V.type === 'sport' ? 'sport' : 'car');
     document.body.classList.add('driving'); g.yaw = V.yaw; g.pitch = -0.12; if (V.D.kind === 'car') { Sfx.play('snd_door_open', [V.x, V.y + 1, V.z], 0.8); setTimeout(() => Sfx.play('snd_door_close', [V.x, V.y + 1, V.z], 0.8), 650); }
-    if (V.locked === false && !V.owned && V.D.kind === 'car') g.ui.toast(`سرقتَ ${V.D.name}`);
+    if (V.locked === false && !V.owned && !V.temp && V.D.kind === 'car') g.ui.toast(`سرقتَ ${V.D.name}`);
   }
   // الكاميرا داخل هيكل سيارة (واقف لاصق بيها أو بمنظور السائق): نخفي مجسّمها حتى ما تسودّ الشاشة
   camHide(cam) {

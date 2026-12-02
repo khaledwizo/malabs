@@ -757,3 +757,10 @@ body:not(.android) .natslot{display:none}
 #vehHud .vseg{flex:1;display:flex;gap:2px;height:7px}#vehHud .vseg b{flex:1;font:0/0 a;height:100%;border-radius:2px;background:rgba(255,255,255,.13)}#vehHud .vseg b.g{background:#6fd06a}#vehHud .vseg b.o{background:#ffb43a}#vehHud .vseg b.r{background:#e0453a}
 /* نجوم المطاردة مثل سان أندرياس: ثابتة والشرطة تراك، وترمش لمّا تفقد أثرك */
 #wanted{font-size:19px}#wanted i.f{animation:none;opacity:1}#wanted.lost i.f{animation:wantB .45s ease-in-out infinite alternate}
+/* القسم 11: عين الشكّ (الغربان) وفلاش الكاميرا */
+#dcEye{position:fixed;top:calc(var(--sat) + 92px);left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;background:rgba(10,10,12,.62);border-radius:20px;padding:4px 12px;color:#fff;font:800 13px var(--fd);z-index:30;pointer-events:none}
+#dcEye.on{display:flex}#dcEye i{font-style:normal;font-size:17px}#dcEye b{width:90px;height:7px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden}#dcEye em{display:block;height:100%;background:#ffd34a;transition:width .15s}
+#dcEye.hot em{background:#ff4a3a}#dcEye.hot{animation:pulse .5s infinite alternate}
+#camFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60}#camFlash.on{animation:camF .45s ease-out}
+@keyframes camF{0%{opacity:.85}100%{opacity:0}}
+body.cine #dcEye{visibility:hidden}

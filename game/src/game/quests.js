@@ -50,6 +50,7 @@ export class Quests {
   civ(who, q) {
     q = q || (this.act && this.act.q) || this.offer;
     if (who === 'g') who = q && q.giver;
+    if (typeof who === 'string' && who[0] === '@') return this.g.dark ? this.g.dark.civOf(who) : null; // شخصيات المدينة المطفأة
     if (who === 't') return this.hitCur ? this.hitCur.c : null; // المطلوب بالاغتيال
     if (typeof who === 'string' && who[0] === 'f') { const F = this.fighters; return F ? F[+who[1]].c : null; }
     if (who === 'n') { const st = this.act && this.act.q === q && this.act.q.steps[this.act.i]; who = st ? (st.to === 'g' ? q.giver : st.to === 'fighters' ? 'f2' : st.to) : q && q.giver; if (typeof who === 'string' && who[0] === 'f') return this.civ(who, q); }
@@ -57,6 +58,8 @@ export class Quests {
   }
   persona(who, q) {
     if (who === 'me') { const ch = (this.g.mp && this.g.mp.char) || Settings.char; return CAST[ch] || CAST.khaled; }
+    if (who === 'g' && q && typeof q.giver === 'string' && q.giver[0] === '@') who = q.giver;
+    if (typeof who === 'string' && who[0] === '@') return this.g.dark ? this.g.dark.personaOf(who) : { name: '', v: 'b', p: 0, r: 0 };
     if (typeof who === 'string' && who[0] === 'f') return FIGHTERS[+who[1]];
     if (who === 't') return (this.hitCur && this.hitCur.tg.per) || { name: '', v: 'b', p: 0, r: 0 };
     const c = this.civ(who, q); return c && c.per ? c.per : { name: c ? c.name : '', v: 'b', p: 0, r: 0 };
@@ -118,7 +121,7 @@ export class Quests {
     // أبو حيدر الصيّاد: إذا وگفت يمّه شوية، هو يفتح السالفة بنفسه
     { const fc = g.civs[FISHER]; if (fc && fc.here && !this.S.met.fisher && !this.cine && !this.mg && me && Math.hypot(fc.n.x - me.pos[0], fc.n.z - me.pos[2]) < 3.4) { this.fisherT = (this.fisherT || 0) + dt; if (this.fisherT > 2.5) { this.fisherT = 0; this.meetFisher(); } } else this.fisherT = 0; }
     // عرض مهمة جديدة بعد شوية
-    if (!this.offer && !this.act && !this.cine && !this.mg && (this.offerT -= dt) <= 0) { this.offerT = 6; this.setOffer(this.pickOffer()); }
+    if (!this.offer && !this.act && !this.cine && !this.mg && !(g.dark && g.dark.act) && (this.offerT -= dt) <= 0) { this.offerT = 6; this.setOffer(this.pickOffer()); }
     if (this.act && (this.saveT = (this.saveT || 0) - dt) <= 0) { this.saveT = 5; this.saveCur(); }
     if (this.offer && typeof this.offer.giver === 'number' && !this.civ('g', this.offer).here) this.offer = null;
     // علامة «!» الخضراء فوق صاحب المهمة
@@ -525,6 +528,7 @@ export class Quests {
   updateHud() {
     const el = $('qTrack'); if (!el) return;
     const A = this.act, g = this.g;
+    if (g.dark && g.dark.act) { el.classList.add('on'); el.innerHTML = g.dark.hud(); return; } // مهمّة المدينة المطفأة
     el.classList.toggle('on', !!(this.on && (A || this.flower))); // المهمّة المتاحة تظهر على الخريطة فقط (مثل سان أندرياس)
     if (!this.on) return;
     let h = '';
