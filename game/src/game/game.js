@@ -30,6 +30,7 @@ import { Waypoints } from './waypoint.js';
 import { Body } from './body.js';
 import { Vehicles } from './vehicles.js';
 import { buildMountains } from '../gfx/mountains.js';
+import { Voices } from '../core/voices.js';
 import { Dark } from './dark.js';
 import { RoadTrip } from './roadtrip.js';
 import { CityLife } from './citylife.js';
@@ -815,7 +816,7 @@ export class Game {
     else { r.autoClear = true; r.render(this.scene, this.camera); }
     this.renderShowcase(dt);
   }
-  updateWorldAnim(dt) { if (this.onAnim) this.onAnim(dt, this.t); if (this.lobby && this.sim && this.body) { this.body.update(dt, this.mp); this.vehicles.update(dt); this.trip.update(dt); this.city.update(dt); this.animals.update(dt); this.combat.update(dt); this.jobs.update(dt); this.props.update(dt); this.ach.update(dt); this.interiors.update(dt); } if (this.sim) this.folk.update(dt); this.updateCivs(dt); this.updateCps(dt); if (this.sim) this.drone.update(dt); this.doorsVis.update(dt); this.wps.update(dt); this.ambient.update(dt); this.quests.update(dt); if (this.lobby) this.dark.update(dt); this.mudhif.update(dt); this.houseDoors.update(dt); }
+  updateWorldAnim(dt) { if (this.onAnim) this.onAnim(dt, this.t); if (this.lobby && this.sim && this.body) { this.body.update(dt, this.mp); this.vehicles.update(dt); this.trip.update(dt); this.city.update(dt); this.animals.update(dt); this.combat.update(dt); this.jobs.update(dt); this.props.update(dt); this.ach.update(dt); this.interiors.update(dt); } if (this.sim) this.folk.update(dt); this.updateCivs(dt); this.updateCps(dt); if (this.sim) this.drone.update(dt); this.doorsVis.update(dt); this.wps.update(dt); this.ambient.update(dt); this.quests.update(dt); if (this.lobby) this.dark.update(dt); { const c = this.camera.position; Voices.tick([c.x, c.y, c.z]); } this.mudhif.update(dt); this.houseDoors.update(dt); }
   // علامات نقاط السيطرة بالعالم: حلقة على الأرض بلون المسيطر وعمود ضوء خفيف وحرف فوقها
   updateCps(dt) {
     const C = (this.sim && this.sim.cps) || [], me = this.mp;

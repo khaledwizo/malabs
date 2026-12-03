@@ -757,10 +757,21 @@ body:not(.android) .natslot{display:none}
 #vehHud .vseg{flex:1;display:flex;gap:2px;height:7px}#vehHud .vseg b{flex:1;font:0/0 a;height:100%;border-radius:2px;background:rgba(255,255,255,.13)}#vehHud .vseg b.g{background:#6fd06a}#vehHud .vseg b.o{background:#ffb43a}#vehHud .vseg b.r{background:#e0453a}
 /* نجوم المطاردة مثل سان أندرياس: ثابتة والشرطة تراك، وترمش لمّا تفقد أثرك */
 #wanted{font-size:19px}#wanted i.f{animation:none;opacity:1}#wanted.lost i.f{animation:wantB .45s ease-in-out infinite alternate}
-/* القسم 11: عين الشكّ (الغربان) وفلاش الكاميرا */
-#dcEye{position:fixed;top:calc(var(--sat) + 92px);left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;background:rgba(10,10,12,.62);border-radius:20px;padding:4px 12px;color:#fff;font:800 13px var(--fd);z-index:30;pointer-events:none}
+/* القسم 11: عين الشكّ (الغزاة والمرتزقة) وفلاش الكاميرا */
+#dcEye{position:fixed;top:calc(var(--sat) + 130px);left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;background:rgba(10,10,12,.62);border-radius:20px;padding:4px 12px;color:#fff;font:800 13px var(--fd);z-index:30;pointer-events:none}
 #dcEye.on{display:flex}#dcEye i{font-style:normal;font-size:17px}#dcEye b{width:90px;height:7px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden}#dcEye em{display:block;height:100%;background:#ffd34a;transition:width .15s}
 #dcEye.hot em{background:#ff4a3a}#dcEye.hot{animation:pulse .5s infinite alternate}
 #camFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60}#camFlash.on{animation:camF .45s ease-out}
 @keyframes camF{0%{opacity:.85}100%{opacity:0}}
 body.cine #dcEye{visibility:hidden}
+#adOffer .x{font-weight:900;font-size:17px;min-width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.08);cursor:pointer}
+#adOffer button.w{pointer-events:none}#adOffer>*{pointer-events:none}#adOffer .x{pointer-events:auto}#adOffer span{pointer-events:auto}#adOffer button.w{pointer-events:auto}
+.pausep .natslot{height:112px;margin:4px 0}
+#dcSub{position:fixed;left:50%;bottom:calc(var(--sab,0px) + 150px);transform:translateX(-50%);max-width:min(640px,78vw);background:rgba(8,8,10,.72);border-radius:10px;padding:6px 14px;color:#f3efe6;font:600 14px/1.5 var(--fb);text-align:center;z-index:29;pointer-events:none;opacity:0;transition:opacity .25s}
+#dcSub.on{opacity:1}#dcSub b{color:#ffd76a;font-family:var(--fd)}#dcSub small{display:block;font:500 11px/1.3 system-ui,sans-serif;color:#b9b2a2;opacity:.85}
+body.cine #dcSub{visibility:hidden}
+#dcTip{position:fixed;top:calc(var(--sat,0px) + 52px);left:50%;transform:translateX(-50%) translateY(-8px);max-width:min(560px,86vw);background:rgba(20,16,6,.88);border:1px solid rgba(255,206,90,.55);border-radius:12px;padding:7px 14px;color:#fff;font:600 13px/1.55 var(--fb);z-index:31;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;display:flex;gap:8px;align-items:flex-start}
+#dcTip.on{opacity:1;transform:translateX(-50%);pointer-events:auto}#dcTip i{font-style:normal;font-size:16px}
+body.cine #dcTip{visibility:hidden}
+#cine .ctext small.cen{display:block;font:500 12px/1.4 system-ui,sans-serif;color:#b8b0a0;margin-top:2px}
+#qTrack .qf{font-size:12px;font-weight:800;margin-top:3px;padding:2px 8px;border-radius:8px;display:inline-block}#qTrack .qf.g{background:rgba(60,170,90,.35);color:#bff5cb}#qTrack .qf.y{background:rgba(220,170,40,.35);color:#ffe9a8}#qTrack .qf.r{background:rgba(220,60,50,.45);color:#ffd0c8;animation:pulse .5s infinite alternate}#qTrack .qf small{opacity:.7;font-weight:600}

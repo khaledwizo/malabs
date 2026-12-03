@@ -8,6 +8,7 @@ import { buildDistricts } from './districts.js';
 import { buildEastRoad } from './eastroad.js';
 import { buildInteriors } from './interiors.js';
 import { buildDarkCity } from './darkcity.js';
+import { buildNorthRoad } from './northroad.js';
 import { buildHighway, roadZ, MAP_ZONES } from './highway.js';
 
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), EU = new THREE.Euler();
@@ -18,18 +19,18 @@ const pick = a => a[Math.floor(R() * a.length)];
 // مواقع دكاكين السلاح (القسم 7): تنحطّ فيها مجسّمات Poly Haven الحقيقية (منجل، فأس، عتلة، مسدس، بندقية، صناديق)
 export const SHOP_SPOTS = [];
 export const SOUQ_INFO = {
-  id: 'mujahideen', name: 'سوق المجاهدين', sub: 'سوق السلاح · بغداد القديمة',
+  id: 'mujahideen', name: 'محلة المجاهدين', sub: 'سوق السلاح · بغداد القديمة',
   sun: { dir: [-0.62, 0.42, 0.38], color: 0xffc58a, intensity: 3.1 },
   sky: { top: 0x3a5a9a, mid: 0xe7a06a, bottom: 0xf3c99a, fog: 0xd9a77c, fogDensity: 0.0085 },
   bounds: [-400, -82, 802, 152],
   mapRect: [-402, -86, 800, 152],
   water: [[-110, 33.6, 270, 70], [600, 40, 792, 150]],
   zones: [...MAP_ZONES, ['paved', 198, -30, 238, 6], ['paved', 168, -8, 188, 8], ['grass', 157.8, 18.8, 162.2, 23.2]],
-  roads: [[[92, 21], [250, 21], ...Array.from({ length: 28 }, (_, i) => [250 + i * 20, roadZ(250 + i * 20)])]],
+  roads: [[[-143, -58], [160, -58], [160, 21]], [[92, 21], [250, 21], ...Array.from({ length: 28 }, (_, i) => [250 + i * 20, roadZ(250 + i * 20)])]],
   areas: [
-    { name: 'سوق المجاهدين', x: 0, z: -2, big: true }, { name: 'شارع أبي نؤاس', x: 175, z: 21, big: true }, { name: 'كراج أبو جاسم', x: 129, z: 1 }, { name: 'الموقف', x: 218, z: -12 }, { name: 'صحن الجامع', x: 0, z: -29 }, { name: 'خان المرجان', x: -25, z: -6 },
+    { name: 'محلة المجاهدين', x: 0, z: -14, big: true }, { name: 'السوق', x: 0, z: 4 }, { name: 'شارع أبي نؤاس', x: 175, z: 21, big: true }, { name: 'كراج أبو جاسم', x: 129, z: 1 }, { name: 'الموقف', x: 218, z: -12 }, { name: 'صحن الجامع', x: 0, z: -29 }, { name: 'خان المرجان', x: -25, z: -6 },
     { name: 'ساحة البئر', x: 30, z: -3 }, { name: 'الشريعة', x: 0, z: 27 }, { name: 'الحارة المهجورة', x: -58, z: 3, col: '#ffb3a8' }, { name: 'مضيف الشيخ فاتح', x: -59, z: -12, col: '#bff5c8' },
-    { name: 'المقبرة القديمة', x: -77, z: -6, col: '#ff8f8f', big: true }, { name: 'المدينة المطفأة', x: -260, z: -4, big: true, col: '#b8b8c8' }, { name: 'باب المطفأة', x: -96, z: 25 }, { name: 'سوق العتمة', x: -173, z: -1 }, { name: 'سجن الصفيح', x: -357, z: 0, col: '#ff9a8a' }, { name: 'بيت الغراب', x: -294, z: -50, col: '#ff9a8a' }, { name: 'راس الغراب', x: -357, z: -52, col: '#ff7a6a' }, { name: 'مزارع الحشيش', x: -330, z: -79 }, { name: 'ساحة الساعة', x: 66, z: -9, big: true }, { name: 'مشتل ريحانة', x: -6.5, z: -8.8, col: '#a6ff9a' },
+    { name: 'المقبرة القديمة', x: -77, z: -6, col: '#ff8f8f', big: true }, { name: 'محلة الجهاد', x: -260, z: -4, big: true, col: '#c8c8d4' }, { name: 'بوابة حي الجهاد', x: -100, z: 25 }, { name: 'السوق السوداء', x: -173, z: -1 }, { name: 'المعتقل', x: -357, z: 0, col: '#ff9a8a' }, { name: 'بيت الوكيل', x: -294, z: -50, col: '#ff9a8a' }, { name: 'مقرّ الغزاة', x: -357, z: -52, col: '#ff7a6a' }, { name: 'المزارع المحرّمة', x: -330, z: -79 }, { name: 'ساحة الساعة', x: 66, z: -9, big: true }, { name: 'مشتل ريحانة', x: -6.5, z: -8.8, col: '#a6ff9a' },
     { name: 'طريق الرافدين السريع', x: 470, z: 26, big: true }, { name: 'السيطرة', x: 298, z: 4 }, { name: 'محطة الوقود', x: 356, z: -8 }, { name: 'مطعم الطريق', x: 410, z: 46 }, { name: 'المقلع', x: 490, z: -50 },
     { name: 'قرية أم النخيل', x: 600, z: -56, big: true }, { name: 'بحيرة السمّاكة', x: 700, z: 80, big: true, col: '#bfe8ff' }, { name: 'الجزيرة', x: 706, z: 112 }, { name: 'كراج النقل الخارجي', x: 728, z: -14 }, { name: 'البساتين', x: 330, z: 105 }, { name: 'البساتين', x: 515, z: 105 },
   ],
@@ -438,7 +439,7 @@ export function buildSouq(B) {
   floor(22, 6, 26, 18, 'paving');               // زقاق الشناشيل 2
   floor(-32, -11, -18, 7, 'stone');             // الخان
   // جدران حدودية غير مرئية عالية
-  B.col(-110, 0, -50, -92, 40, 21.4); B.col(-110, 0, 28.6, -92, 40, 40); B.col(-110, 0, -50, 92, 40, -36); // فتحة باب المطفأة (z 21.4–28.6) // الحد الشرقي صار عند الحي الجديد (eastroad.js)
+  B.col(-110, 0, -50, -92, 40, 21.4); B.col(-110, 0, 28.6, -92, 40, 40); B.col(-110, 0, -50, 92, 40, -36); // فتحة بوابة حي الجهاد (z 21.4–28.6) // الحد الشرقي صار عند الحي الجديد (eastroad.js)
   // النهر (القسم 3): شريط سباحة عرضه 16 م بقاع على -3.2، وبعده حد غير مرئي
   B.col(-110, -3.6, 33.6, 270, -3.2, 50, MAT.sand);
   B.col(-110, -3.6, 33.4, 270, -1, 34, MAT.stone); // جدار الضفّة تحت الماي
@@ -783,7 +784,8 @@ export function buildSouq(B) {
   buildDistricts(B, { estikan, qouri, teaStove, T, R, pick, vis, block, frame, facade, lantern, lanternWall, crate, sack, pot, vase, barrel, palm, column, archWall, wallX, wallZ, floor, signs, gunProp, boat, n, MAT, F, bench, table, fbox, palmFar, door, shanasheel, streetLamp });
   buildHighway(B, { T, palm, signs, MAT, F }); // القسم 5
   buildInteriors(B, { T, vis }); // دواخل المحلات
-  buildDarkCity(B, { T, vis, MAT, F, signs }); // القسم 11: المدينة المطفأة
+  buildDarkCity(B, { T, vis, MAT, F, signs }); // القسم 11: محلة الجهاد
+  buildNorthRoad(B, { vis, streetLamp, signs, MAT }); // طريق الشمال: محلة الجهاد ↔ شارع أبي نؤاس
   return SOUQ_INFO;
 
   function boat(x, z, ry) {

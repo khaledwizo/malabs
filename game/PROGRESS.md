@@ -420,3 +420,24 @@ SECTION 11 (Dec 2026) — المدينة المطفأة، البداية ← و�
   Save rafidain.dark.v1 {done, flags.hamza 'saved'|'chased', cells, power}. Progress.mark('story'|'side', id).
 - vehicles: temp cars with V.keep aren't culled at 70 m; no theft toast for temp cars.
 - voice: tools/voice_lines.mjs adds darkdata (1542 lines total). civilians: look 'woman' and 'hamza'.
+
+SECTION 11 FIXES (Dec 2026, build b48) — ملاحظات المستخدم على b47 ← وين وصلنا: الإصلاحات خلصت، بانتظار التجربة، بعدها القسم 12
+- Renames: district «محلة الجهاد», gate «بوابة حي الجهاد», souq map «محلة المجاهدين» (+ «السوق» area). Villains:
+  foreign invaders of unnamed origin (DPER inv/inv2/officer, look 'invader', English voices e1/e2/e3 = en-US-Guy,
+  en-GB-Ryan, en-US-Davis) + traitor mercenaries (merc/merc2/jaber, Arabic). darkdata EN{} = Arabic translations:
+  quests.next shows translation + small English line; dark.sub() bottom bar #dcSub for street barks. INV_LINES/MERC_LINES.
+- dark.js enemies: addCrow(x,z,{who}) → same Walker fights when exposed: hostile(C) arms it (civ.arm), updEnemies (max
+  3 shooters, bursts of 3 / pistol single, reload pause + bark, strafe, chase last seen, cool down after 12 s far).
+  Damage 5–8, accuracy ~0.2×(1−d/42). combat.hurtVillain (w.villain): no crime, w.ehp, dark.hitVillain/killVillain.
+  Mission fights spawn these walkers (A.foes = crows). sim-bot mkFoe removed.
+- Hamza persistent sitting at HAMZA_SEAT (spots()/want()/hamzaHere()). Follow: waits seated until you are 10 m away,
+  grace 6 s, fail <near/2 for 3 s, >far+3 for 10 s, lookbacks 9–14 s seen <18 m with LOS 1.2 s; HUD .qf distance chip.
+- ds3 'home' step (tickHome/goHome): mother runs to kid, cine, walks to a house door ~16 m away scolding (home.scold
+  barks), both enter (houseDoors.enter), hide[mom] 150 s, then reward. Kid look 'kid' scale 0.64. Escort teleports a
+  stuck follower behind the player after 4 s at >16 m. runStep with no lines skips the fake '(...)' cine.
+- Hints: step.hint → dark.tip() once (#dcTip, S.hints). quests: walking within 5 m of a souq quest giver offers it;
+  Q.marks() '!' on maps. Map outside = mountains colour.
+- world/maps/northroad.js «طريق الشمال»: asphalt z −62…−54 from DC street x −143 to x 166, joins eastroad north street
+  (eastroad wall split at x 154…166; darkcity north pocket col removed). In SOUQ_INFO.roads.
+- Also this round: car lights rebuilt (fitLights raycast, glow sprites, night beam + siren light), driver lines, jobs
+  button touch fix, ad ✕ fix, pause ad replaces test-mode button, hospital fee 5% (150k…10M), positional voice falloff.

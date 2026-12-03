@@ -7,6 +7,7 @@ import { Economy, fmtIQD, r250 } from './economy.js';
 import { Settings } from '../core/settings.js';
 import { Audio } from '../core/audio.js';
 import { Voices, voiceId } from '../core/voices.js';
+import { EN } from './darkdata.js';
 import { lite } from '../core/voicekey.js';
 import { Progress } from './progress.js';
 import { Input } from '../core/input.js';
@@ -50,7 +51,7 @@ export class Quests {
   civ(who, q) {
     q = q || (this.act && this.act.q) || this.offer;
     if (who === 'g') who = q && q.giver;
-    if (typeof who === 'string' && who[0] === '@') return this.g.dark ? this.g.dark.civOf(who) : null; // شخصيات المدينة المطفأة
+    if (typeof who === 'string' && who[0] === '@') return this.g.dark ? this.g.dark.civOf(who) : null; // شخصيات محلة الجهاد
     if (who === 't') return this.hitCur ? this.hitCur.c : null; // المطلوب بالاغتيال
     if (typeof who === 'string' && who[0] === 'f') { const F = this.fighters; return F ? F[+who[1]].c : null; }
     if (who === 'n') { const st = this.act && this.act.q === q && this.act.q.steps[this.act.i]; who = st ? (st.to === 'g' ? q.giver : st.to === 'fighters' ? 'f2' : st.to) : q && q.giver; if (typeof who === 'string' && who[0] === 'f') return this.civ(who, q); }
@@ -89,6 +90,8 @@ export class Quests {
       outro: [['g', 'هذا ثمنُه وهذهِ مكافأتُك، حفظَكَ الله.']] };
   }
   // مكان صاحب المهمة (للتباعد)
+  // للخريطة: كل المهامّ الجانبية المتاحة (علامة ! صغيرة)
+  marks() { if (!this.on || this.act) return []; const L = []; for (const q of QUESTS) { if (q.repeat || q === this.offer || !this.available(q)) continue; const p = this.giverPos(q); if (p) L.push({ x: p[0], z: p[1], col: '#d9a23a', glyph: '!', dot: true }); } return L; }
   giverPos(q) { if (typeof q.giver === 'number') { const c = this.g.civs[q.giver]; return c ? [c.n.x, c.n.z] : null; } return null; }
   pickOffer() {
     const L = QUESTS.filter(q => this.available(q)); if (!L.length) return null;
@@ -121,6 +124,8 @@ export class Quests {
     // أبو حيدر الصيّاد: إذا وگفت يمّه شوية، هو يفتح السالفة بنفسه
     { const fc = g.civs[FISHER]; if (fc && fc.here && !this.S.met.fisher && !this.cine && !this.mg && me && Math.hypot(fc.n.x - me.pos[0], fc.n.z - me.pos[2]) < 3.4) { this.fisherT = (this.fisherT || 0) + dt; if (this.fisherT > 2.5) { this.fisherT = 0; this.meetFisher(); } } else this.fisherT = 0; }
     // عرض مهمة جديدة بعد شوية
+    // تقترب من صاحب مهمّة متاحة (علامته على الخريطة) → تنعرض عليك مباشرة
+    if (!this.offer && !this.act && !this.cine && !this.mg && !(g.dark && g.dark.act) && g.mp && (this.nearT = (this.nearT || 0) - dt) <= 0) { this.nearT = 0.5; const me = g.mp; const q = QUESTS.find(q => !q.repeat && this.available(q) && (p => p && Math.hypot(p[0] - me.pos[0], p[1] - me.pos[2]) < 5)(this.giverPos(q))); if (q) this.setOffer(q); }
     if (!this.offer && !this.act && !this.cine && !this.mg && !(g.dark && g.dark.act) && (this.offerT -= dt) <= 0) { this.offerT = 6; this.setOffer(this.pickOffer()); }
     if (this.act && (this.saveT = (this.saveT || 0) - dt) <= 0) { this.saveT = 5; this.saveCur(); }
     if (this.offer && typeof this.offer.giver === 'number' && !this.civ('g', this.offer).here) this.offer = null;
@@ -188,7 +193,7 @@ export class Quests {
     C.who = who; C.c = c; C.t = 0;
     const stage = text[0] === '(', id = voiceId(per, text, false), rec = !stage && Voices.has(id);
     // وقت القراءة: حتى لو الصوت أقصر، الترجمة تبقى وقت كافي تنقرى
-    const readT = stage ? 1.6 : Math.max(2.2, 0.9 + text.length * 0.075);
+    const readT = stage ? 1.6 : Math.max(2.2, 0.9 + (EN[text] || text).length * 0.075);
     C.readT = readT; C.voiceDone = false; C.failed = false;
     C.dur = rec ? Math.max(Voices.dur(id) + 0.4, readT * 0.75) : readT;
     const babble = () => { const p = c ? [c.n.x, c.n.y + 1.5, c.n.z] : null; Audio.babble(p || [this.g.camera.position.x, this.g.camera.position.y, this.g.camera.position.z], Math.max(0.8, readT - 0.6), 1 + (per.p || 0) / 100, Math.min(1, (Settings.talk ?? 0.9) * 1.1)); };
@@ -199,7 +204,7 @@ export class Quests {
     if (!rec && !stage) babble();
     const me = this.g.mp;
     if (c) { c.say(C.dur); if (me) c.focus(me.pos[0], me.pos[2], C.dur + 1); }
-    const el = $('cine'); el.querySelector('.cname').textContent = per.name || ''; el.querySelector('.ctext').textContent = lite(text); el.querySelector('.cname').classList.toggle('me', who === 'me');
+    const el = $('cine'); el.querySelector('.cname').textContent = per.name || ''; const tr = EN[text]; if (tr) el.querySelector('.ctext').innerHTML = esc(tr) + '<small class="cen" dir="ltr">' + esc(text) + '</small>'; else el.querySelector('.ctext').textContent = lite(text); el.querySelector('.cname').classList.toggle('me', who === 'me');
     el.querySelector('.copts').innerHTML = ''; el.querySelector('.cact').classList.remove('on');
     const im = el.querySelector('.cimg'); if (C.opt.img) { im.src = C.opt.img; im.classList.add('on'); } else im.classList.remove('on');
   }
@@ -528,7 +533,7 @@ export class Quests {
   updateHud() {
     const el = $('qTrack'); if (!el) return;
     const A = this.act, g = this.g;
-    if (g.dark && g.dark.act) { el.classList.add('on'); el.innerHTML = g.dark.hud(); return; } // مهمّة المدينة المطفأة
+    if (g.dark && g.dark.act) { el.classList.add('on'); el.innerHTML = g.dark.hud(); return; } // مهمّة محلة الجهاد
     el.classList.toggle('on', !!(this.on && (A || this.flower))); // المهمّة المتاحة تظهر على الخريطة فقط (مثل سان أندرياس)
     if (!this.on) return;
     let h = '';

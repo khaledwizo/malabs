@@ -69,7 +69,7 @@ export class CityLife {
   say(group, pos, who) {
     const t = pick(CITY_LINES[group]), P = CITY_PER[who || LINE_WHO[group]], id = voiceId(P, t, false), me = this.g.mp;
     const d = pos && me ? Math.hypot(pos[0] - me.pos[0], pos[2] - me.pos[2]) : 2; if (d > 40) return;
-    if (Voices.has(id)) Voices.amb(id, Math.max(0.15, Math.min(1, 1.25 - d / 30)) * Settings.volume * (Settings.talk ?? 0.9), () => { });
+    if (Voices.has(id)) Voices.amb(id, Settings.volume * (Settings.talk ?? 0.9), () => { }, pos ? [pos[0], pos[2]] : null);
     this.g.ui.toast(`${P.name}: ${lite(t)}`);
   }
   rep(n, why) { const a = this.S.rep; this.S.rep = clamp(a + n, -100, 100); this.save(); if (why) this.toast(`${n > 0 ? '⬆' : '⬇'} السمعة ${n > 0 ? '+' : ''}${n} — ${why}`); const r0 = repRank(a)[1], r1 = repRank(this.S.rep)[1]; if (r0 !== r1) setTimeout(() => this.toast('صرتَ: ' + r1), 1500); }
@@ -174,7 +174,7 @@ export class CityLife {
     let blockedBy = null;
     for (const [ox, oz, ow, ol, tag] of obs) { const dx = ox - V.x, dz = oz - V.z, a = dx * fx + dz * fz, b = -dx * fz + dz * fx, gap = a - V.D.L / 2 - ol; if (a <= 0 || Math.abs(b) > V.D.W / 2 + ow + 0.5) continue; const need = 3 + Math.max(0, V.speed) * 1.1; if (gap < need) { vt = Math.min(vt, Math.max(0, (gap - 2.2) * 0.9)); if (gap < 4.5 && tag === 'me') blockedBy = 'me'; } }
     // تزمير وغضب إذا اللاعب سادّ الطريق
-    if (blockedBy && V.speed < 0.5) { c.block += dt; if (c.block > 2.5 && (c.honkT -= dt) <= 0) { c.honkT = 4 + Math.random() * 3; Audio.play('horn', [V.x, V.y + 1, V.z], { f: V.D.truck ? 210 : 400, dur: 0.6 }); if (Math.random() < 0.4) this.say('angry', [V.x, 0, V.z]); } } else c.block = 0;
+    if (blockedBy && V.speed < 0.5) { c.block += dt; if (c.block > 2.5 && (c.honkT -= dt) <= 0) { c.honkT = 4 + Math.random() * 3; Audio.play('horn', [V.x, V.y + 1, V.z], { f: V.D.truck ? 210 : 400, dur: 0.6 }); if (Math.random() < 0.4) this.say('honk', [V.x, 0, V.z]); } } else c.block = 0;
     // علگان: يرجع شوية
     if (c.rev > 0) { c.rev -= dt; VH.physics(V, dt, { thr: -0.7, steer: -Math.sign(err) || 1, brake: false }); return; }
     if (vt > 2 && Math.abs(V.speed) < 0.3) { c.stuck += dt; if (c.stuck > 3) { c.stuck = 0; c.rev = 1.4; c.revN = (c.revN || 0) + 1; } } else { c.stuck = Math.max(0, c.stuck - dt); if (V.speed > 3) c.revN = 0; }
@@ -200,7 +200,7 @@ export class CityLife {
     if (!this.on || !O || !O.npc) return; O.hitByMe = this.t;
     if (O.police) { if (imp > 4) this.crime(1, 'صدمتَ سيارة الشرطة!', -4, 'cop'); return; }
     const c = this.cars.find(c => c.V === O); if (!c) return;
-    if (imp > 6 && (this.cd.hit || 0) < this.t) { this.cd.hit = this.t + 6; this.say('angry', [O.x, 0, O.z]); this.rep(-1); this.crime(1, 'صدمتَ سيارة', -1); }
+    if (imp > 6 && (this.cd.hit || 0) < this.t) { this.cd.hit = this.t + 6; this.say(this.hitGroup(imp), [O.x, 0, O.z]); this.rep(-1); this.crime(1, 'صدمتَ سيارة', -1); }
   }
   onExplode(V) { if (!this.on) return; if (V === this.VH.drive || (V.hitByMe && this.t - V.hitByMe < 8)) this.crime(V.police ? 3 : 2, 'فجّرتَ سيارة!', -6, V.police ? 'cop' : true, [V.x, V.y, V.z]); }
   // ===== الشرطة (مثل سان أندرياس): ما تجي إلا إذا شافتك =====
@@ -452,12 +452,14 @@ export class CityLife {
       cleanup: () => { c.broken = false; } };
     this.toast('🚗 سيارة عاطلة على الطريق — سائقها يطلب المساعدة'); return E;
   }
+  // كلام السائق المصدوم حسب الموقف: سيّارة شرطة، مطر، ليل، قوّة الصدمة
+  hitGroup(imp) { const g = this.g, W = g.weather && g.weather.cur, V = g.drive; if (V && (V.police || V.type === 'police')) return 'angryCop'; const r = Math.random(); if (W && W.rain > 0.3 && r < 0.4) return 'angryRain'; if (W && W.night > 0.5 && r < 0.3) return 'angryNight'; return imp > 12 ? 'angryHard' : r < 0.25 ? 'angry' : 'angryLight'; }
   // سرقة سيارة من سائقها (مثل GTA): السائق ينسحب ويطيح ويقوم يهرب أو يعصّب
   carjack(V) {
     const g = this.g, me = g.mp, c = this.cars.find(c => c.V === V), u = this.units.find(u => u.V === V), sx = Math.cos(V.yaw), sz = -Math.sin(V.yaw);
     const w = new Walker(g, u || (c && c.patrol) ? 'youth' : pick(['citizen', 'youth', 'elder2']), V.x - sx * (V.D.W / 2 + 0.8), V.z - sz * (V.D.W / 2 + 0.8), { seed: 6600 + Math.floor(Math.random() * 300), sp: 3.6 });
     w.ghost = true; w.c.die([-sx, 0, -sz]); this.peds.push({ w, t: -10 }); Audio.play('bodyFall', [w.n.x, 0.3, w.n.z]); Audio.play('flesh', [V.x, 1.2, V.z]);
-    setTimeout(() => { if (!w.dead) { w.c.revive(); const n = this.node(me, 30, 60); if (n) w.goTo(n[0], n[2], () => { w.done = true; }); this.say('angry', [w.n.x, 0, w.n.z]); } }, 2200);
+    setTimeout(() => { if (!w.dead) { w.c.revive(); const n = this.node(me, 30, 60); if (n) w.goTo(n[0], n[2], () => { w.done = true; }); this.say('jackVictim', [w.n.x, 0, w.n.z]); } }, 2200);
     if (c) this.cars.splice(this.cars.indexOf(c), 1); if (u) { this.units.splice(this.units.indexOf(u), 1); if (u.off.length) this.units.push({ V: { dead: true, x: V.x, z: V.z, y: V.y, D: V.D }, off: u.off, deadT: -60, kind: u.kind }); }
     V.npc = false; V.locked = false; V.siren = false; V.stolen = true; V.speed = 0; this.VH.enter(V);
     this.S.thefts = (this.S.thefts || 0) + 1; this.save();

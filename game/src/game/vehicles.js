@@ -176,8 +176,33 @@ export class Vehicles {
     const keep = new Set([...V.m.lights.head, ...V.m.lights.tail, ...V.m.lights.siren]);
     if (V.model) V.m.body.remove(V.model);
     V.procHidden = []; V.m.root.traverse(m => { if (m.isMesh && !keep.has(m) && !m.userData.carModel && m.visible) { m.visible = false; V.procHidden.push(m); } }); V.fpvLook = false;
-    for (const h of keep) { h.material.transparent = true; h.material.opacity = 0.55; }
-    V.m.body.add(o); V.model = o; V.modelK = k;
+    V.m.body.add(o); V.model = o; V.modelK = k; o.updateMatrixWorld(true);
+    if (!wreck) this.fitLights(V, o);
+  }
+  // ضوء حقيقي: مصباحا سيّارتك يرميان ضوءاً على الشارع بالليل، وصفّارة أقرب سيّارة شرطة تلوّن ما حولها (ضوءان فقط حفاظاً على السرعة)
+  dynLights(night, me) {
+    const S = this.g.scene; if (!this.beam) { this.beam = new THREE.SpotLight(0xfff0d8, 0, 42, 0.52, 0.55, 1.4); this.beam.castShadow = false; S.add(this.beam, this.beam.target); this.sirL = new THREE.PointLight(0xff2020, 0, 16, 1.6); S.add(this.sirL); }
+    const V = this.drive, B = this.beam;
+    if (V && night > 0.12 && V.D.kind !== 'boat' && !(V.headBroken && V.stage >= 9)) { const [fx, fz] = this.fwd(V); B.position.set(V.x + fx * V.D.L * 0.5, V.y + 0.85, V.z + fz * V.D.L * 0.5); B.target.position.set(V.x + fx * 22, V.y - 0.6, V.z + fz * 22); B.intensity = Math.min(1, night * 1.5) * (V.headBroken ? 30 : 55); } else B.intensity = 0;
+    let best = null, bd = 45; for (const C of this.list) { if (!C.siren || C.dead) continue; const d = Math.hypot(C.x - me.pos[0], C.z - me.pos[2]); if (d < bd) { bd = d; best = C; } }
+    const L = this.sirL; if (best) { const ph = Math.floor(this.t * 6) % 2; L.color.setHex(ph ? 0x2a50ff : 0xff2020); L.position.set(best.x, best.y + (best.D.H || 1.5) + 0.6, best.z); L.intensity = 6 + night * 14; } else L.intensity = 0;
+  }
+  // المصابيح على سطح المجسّم نفسه (شعاع يلگى الواجهة والمؤخّرة) — بدل صناديق تطلع منه — والصفّارة على السقف
+  fitLights(V, o) {
+    const D = V.D, rc = new THREE.Raycaster(), hits = [], inv = new THREE.Matrix4().copy(V.m.body.matrixWorld).invert(), bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3());
+    const toLocal = p => p.clone().applyMatrix4(inv), W0 = V.m.body.matrixWorld;
+    const cast = (lx, ly, lz, dx, dy, dz) => { const org = new THREE.Vector3(lx, ly, lz).applyMatrix4(W0), dir = new THREE.Vector3(dx, dy, dz).transformDirection(W0); rc.set(org, dir); rc.far = 12; hits.length = 0; rc.intersectObject(o, true, hits); return hits[0] ? toLocal(hits[0].point) : null; };
+    const yl = bb.min.y - V.m.body.getWorldPosition(new THREE.Vector3()).y, H = sz.y, place = (m, s, front) => { const x = s * Math.min(D.W / 2 - 0.28, sz.x / 2 - 0.25), y = yl + H * (front ? 0.47 : 0.55); const p = cast(x, y, front ? -D.L : D.L, 0, 0, front ? 1 : -1); m.position.set(x, y, p ? p.z + (front ? -0.015 : 0.015) : (front ? -D.L / 2 : D.L / 2)); m.scale.set(1, 1, 0.3); m.material.transparent = false; m.material.opacity = 1; m.visible = true; };
+    V.m.lights.head.forEach((m, i) => place(m, i ? 1 : -1, true)); V.m.lights.tail.forEach((m, i) => place(m, i ? 1 : -1, false));
+    if (V.m.lights.siren.length) { const top = cast(0, yl + H + 2, -0.05, 0, -1, 0), ty = top ? top.y : yl + H; V.m.lights.siren.forEach((m, i) => { m.position.set(i ? 0.24 : -0.24, ty + 0.075, top ? top.z : 0); m.material.transparent = false; m.material.opacity = 1; m.visible = true; });
+      if (!V.m.sirenBar) { const b = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.05, 0.3), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.5 })); b.position.set(0, ty + 0.01, top ? top.z : 0); b.userData.carModel = true; V.m.body.add(b); V.m.sirenBar = b; } }
+    this.mkGlows(V);
+  }
+  mkGlows(V) {
+    if (V.glows) for (const s of V.glows.all) s.parent && s.parent.remove(s);
+    const G = { head: [], tail: [], siren: [], all: [] }, add = (m, col, k, list) => { const s = glowSprite(col); s.position.copy(m.position); s.position.z += m.position.z < 0 ? -0.06 : 0.06; s.userData.k = k; m.parent.add(s); list.push(s); G.all.push(s); };
+    for (const m of V.m.lights.head) add(m, 0xfff0d0, 1.1, G.head); for (const m of V.m.lights.tail) add(m, 0xff2a1a, 0.7, G.tail);
+    V.m.lights.siren.forEach((m, i) => add(m, i ? 0x2a5aff : 0xff2a2a, 1.6, G.siren)); V.glows = G;
   }
   // ===== الضرر الواقعي: انبعاج بمكان الصدمة، قطع تطير، زجاج يتكسّر، ثم دخان ثم نار ثم انفجار =====
   dent(V, wx, wz, imp) {
@@ -242,7 +267,7 @@ export class Vehicles {
   }
   refuelCost(V) { return Math.max(250, Math.round((1 - V.fuel) * 100 * FUEL_L * 1000 / 250) * 250); }
   refuel(V) { const c = this.refuelCost(V); if (V.fuel > 0.97) return 'الخزّان ممتلئ'; if (!Economy.spend(c)) return 'تحتاج ' + fmtIQD(c); V.fuel = 1; this.persist(V); Audio.play('ui'); return '⛽ تمّت التعبئة — ' + fmtIQD(c); }
-  stop() { if (this.drive) this.exit(true); for (const V of this.list) { V.removed = true; this.g.scene.remove(V.m.root); } this.list = []; if (this.g.world) this.g.world.dyn = []; Audio.engineStop(); this.steal = null; }
+  stop() { if (this.beam) { this.g.scene.remove(this.beam, this.beam.target, this.sirL); this.beam = null; } if (this.drive) this.exit(true); for (const V of this.list) { V.removed = true; this.g.scene.remove(V.m.root); } this.list = []; if (this.g.world) this.g.world.dyn = []; Audio.engineStop(); this.steal = null; }
   // ارتفاع الأرض تحت نقطة (أو سطح الماي للزوارق)
   ground(V, x, z) {
     if (V.D.kind === 'boat') { const w = waterAt(this.g.world, x, z); return (w ?? -0.9) - 0.12; }
@@ -306,10 +331,15 @@ export class Vehicles {
       // بقايا محترقة: نار ودخان أسود لمدّة بعد الانفجار
       if (V.dead && V.burnT > 0 && fx && vis) { V.burnT -= dt; if ((V.smokeT -= dt) <= 0) { V.smokeT = 0.06; const p = [V.x + (Math.random() - 0.5) * V.D.W, V.y + 0.6, V.z + (Math.random() - 0.5) * V.D.L * 0.6]; fx.alpha.add(p[0], p[1] + 0.6, p[2], (Math.random() - 0.5) * 0.4, 1.4, (Math.random() - 0.5) * 0.4, 2, 0.5, 2.2, 0.1, 0.1, 0.1, 0.55, -0.3, 0.6); if (V.burnT > 6) fx.add.add(p[0], p[1], p[2], (Math.random() - 0.5) * 0.6, 1.4, (Math.random() - 0.5) * 0.6, 0.6, 0.7, 0.15, 1, 0.45, 0.1, 1, -1, 1); } }
       // الأضوية بالليل، والسارينة
-      const li = drv || V.alarm > 0 ? 1 : 0; for (const h of V.m.lights.head) h.material.emissiveIntensity = V.headBroken && h === V.m.lights.head[0] ? 0 : 0.3 + night * li * 2.5; for (const t of V.m.lights.tail) t.material.emissiveIntensity = 0.25 + (li ? 0.6 + (drv && this.inp && (this.inp.brake || this.inp.thr < -0.1) && V.speed > 0.5 ? 1.5 : 0) : 0);
+      const li = drv || V.alarm > 0 || (V.npc && Math.abs(V.speed) > 0.3) || V.siren ? 1 : 0, on = li && night > 0.12 ? 1 : 0;
+      if (!V.glows && vis) this.mkGlows(V);
+      if (V.glows) { const G = V.glows; G.head.forEach((s, i) => { const b = V.headBroken && i === 0 ? 0 : on * Math.min(1, night * 1.4); s.material.opacity = b * 0.9; s.scale.setScalar(0.3 + b * 0.6); s.visible = b > 0.01; });
+        G.tail.forEach(s => { const br = drv && this.inp && (this.inp.brake || this.inp.thr < -0.1) && V.speed > 0.5 ? 1 : 0, b = Math.max(on * night * 0.7, br * 0.9); s.material.opacity = b * 0.8; s.scale.setScalar(0.2 + b * 0.28); s.visible = b > 0.01; });
+        if (G.siren.length) { const ph = V.siren ? Math.floor(this.t * 6) % 2 : -1; G.siren.forEach((s, i) => { const b = ph === i ? 1 : 0; s.material.opacity = b; s.scale.setScalar(0.6 + b * (1.2 + night * 1.6)); s.visible = b > 0; }); } } for (const h of V.m.lights.head) h.material.emissiveIntensity = V.headBroken && h === V.m.lights.head[0] ? 0 : 0.3 + night * li * 2.5; for (const t of V.m.lights.tail) t.material.emissiveIntensity = 0.25 + (li ? 0.6 + (drv && this.inp && (this.inp.brake || this.inp.thr < -0.1) && V.speed > 0.5 ? 1.5 : 0) : 0);
       if (V.m.lights.siren.length) { const on = V.siren ? (Math.floor(this.t * 6) % 2) : -1; V.m.lights.siren[0].material.emissiveIntensity = on === 0 ? 3 : 0; V.m.lights.siren[1].material.emissiveIntensity = on === 1 ? 3 : 0; }
       if (V.alarm > 0) { V.alarm -= dt; if (Math.floor(V.alarm * 3) % 2 === 0) for (const h of V.m.lights.head) h.material.emissiveIntensity = 3; }
     }
+    this.dynLights(night, me);
     // السرقة: كسر القفل يحتاج ثواني وأنت واگف جنب الباب
     if (this.steal) { const S = this.steal, V = S.V; if (Math.hypot(V.x - me.pos[0], V.z - me.pos[2]) > V.D.L / 2 + 2 || !me.alive) { this.steal = null; g.ui.toast('توقّفت محاولة فتح السيارة'); } else if ((S.t += dt) >= S.dur) { this.steal = null; V.locked = false; this.S.thefts++; this.save(); this.enter(V); if (g.city && g.city.on) g.city.onTheft(V); } }
     if (this.drive) this.follow(me, dt);
@@ -515,4 +545,7 @@ export class Vehicles {
   persist(V) { if (!V.owned || V.slot === undefined) return; this.S.cars[V.slot] = { type: V.type, color: V.color, mods: V.mods, fuel: Math.round(V.fuel * 100) / 100 }; this.save(); }
 }
 function fixNormals(g) { const N = g.attributes.normal; if (!N) return; const a = N.array; for (let i = 0; i < a.length; i += 3) { const l = Math.hypot(a[i], a[i + 1], a[i + 2]); if (!(l > 1e-6) || !isFinite(l)) { a[i] = 0; a[i + 1] = 1; a[i + 2] = 0; } } N.needsUpdate = true; }
+// توهّج المصابيح (سبرايت إضافي): يكبر بالليل ويختفي بالنهار
+let GLOW_T = null; const glowTex = () => { if (GLOW_T) return GLOW_T; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.18, 'rgba(255,255,255,.85)'); g.addColorStop(0.5, 'rgba(255,255,255,.18)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); GLOW_T = new THREE.CanvasTexture(c); return GLOW_T; };
+const glowSprite = (col) => { const m = new THREE.SpriteMaterial({ map: glowTex(), color: col, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0, fog: true }); const s = new THREE.Sprite(m); s.userData.carModel = true; s.renderOrder = 3; return s; };
 const angTo = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };

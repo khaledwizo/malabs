@@ -1,7 +1,7 @@
 // الطقس والأجواء: نهار، غروب، عاصفة (مطر وبرق ورعد)، ليلة مرعبة (ضباب وقمر وأشباح)
 // المطر على كرت الشاشة مع حجبه تحت الأسقف، رذاذ على الأرض، برق ورعد، ضباب أرضي، أضواء تومض، ظل يتبع اللاعب، وانعكاسات البيئة
 import * as THREE from 'three';
-const DIMFOG = new THREE.Color(0x5a5a5e); // رمادي المدينة المطفأة
+const DIMFOG = new THREE.Color(0x5a5a5e); // رمادي محلة الجهاد
 import { Audio } from '../core/audio.js';
 
 const C = h => new THREE.Color(h);
@@ -344,7 +344,7 @@ export class Weather {
     if (this.flashSeq.length && t - this.flashSeq[this.flashSeq.length - 1][0] > 0.3) this.flashSeq = [];
     this.flash = fl;
     for (let i = this.bolts.length - 1; i >= 0; i--) { const b = this.bolts[i], k = t - b.t0; b.mesh.material.opacity = k < 0.45 ? (fl > 0.05 ? 1 : 0.15) : 0; if (k > 0.5) { this.scene.remove(b.mesh); b.mesh.geometry.dispose(); b.mesh.material.dispose(); this.bolts.splice(i, 1); } }
-    // المدينة المطفأة (dim 0..1): ضوء أخفت وضباب رمادي أكثف
+    // محلة الجهاد (dim 0..1): ضوء أخفت وضباب رمادي أكثف
     const dm = this.dim || 0; L.hemi.intensity = (this.hemiI + fl * 2.6) * (1 - 0.42 * dm); L.amb.intensity = (this.ambI + fl * 0.9) * (1 - 0.35 * dm);
     if (this.S) { L.sun.intensity = this.S.sunI * (1 - 0.38 * dm); if (dm > 0.002 || this.dimWas) { this.dimWas = dm > 0.002; this.scene.fog.color.copy(this.S.fog).lerp(DIMFOG, dm * 0.55); this.scene.fog.density = this.fogD * (1 + 0.7 * dm); } }
     this.sky.material.uniforms.flash.value = fl;

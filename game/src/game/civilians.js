@@ -15,7 +15,7 @@ const G = new Map(); const geo = (k, f) => { if (!G.has(k)) G.set(k, f()); retur
 const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qc = new THREE.Quaternion(), _X = new THREE.Vector3(1, 0, 0);
 const SKINS = ['#c48a64', '#b98060', '#d69670', '#a87452', '#c99272'];
 // ألوان ثياب أهل المهن الجدد
-const LOOKC = { hamza: [88, 92, 84],  lablabi: [228, 226, 218], shepherd: [112, 88, 62], tourist: [196, 176, 134], repair: [72, 84, 98], elder2: [240, 238, 232], citizen: [150, 140, 122], youth: [58, 70, 92], gravedigger: [84, 76, 64], spice: [124, 72, 40], pharmacist: [246, 248, 246], baker: [236, 226, 204] };
+const LOOKC = { hamza: [88, 92, 84], kid: [58, 96, 170], invader: [52, 56, 44],  lablabi: [228, 226, 218], shepherd: [112, 88, 62], tourist: [196, 176, 134], repair: [72, 84, 98], elder2: [240, 238, 232], citizen: [150, 140, 122], youth: [58, 70, 92], gravedigger: [84, 76, 64], spice: [124, 72, 40], pharmacist: [246, 248, 246], baker: [236, 226, 204] };
 // وضعيات الصلاة (على طريقة السنّة): الذراعان [أعلى x، أعلى z، الساعد x]، الانحناء، الرأس، طول الثوب وارتفاع الصدر
 const PRAY = {
   stand: { a: [[-0.35, 0.3, -1.9], [-0.35, -0.3, -1.9]], cx: 0, hx: 0.18, s: 1, cy: 1 },
@@ -31,12 +31,12 @@ const ROBES = [[232, 230, 224], [196, 192, 182], [128, 110, 88], [86, 96, 104], 
 export class Civilian {
   constructor(n) {
     this.n = n; let a = n.seed | 0; const R = () => { a = (a * 1103515245 + 12345) & 0x7fffffff; return a / 0x7fffffff; };
-    const woman = n.look === 'woman' || (n.look === 'pilgrim' && R() < 0.45), fatih = n.look === 'sheikhF', sheikh = n.look === 'sheikh' || fatih, masked = n.look === 'masked';
+    const woman = n.look === 'woman' || (n.look === 'pilgrim' && R() < 0.45), fatih = n.look === 'sheikhF', sheikh = n.look === 'sheikh' || fatih, masked = n.look === 'masked' || n.look === 'invader', inv = n.look === 'invader';
     const skinC = SKINS[Math.floor(R() * SKINS.length)];
     const skin = std('skin' + skinC, { color: skinC, roughness: 0.6 });
-    const robeC = woman ? [22, 22, 26] : masked ? [30, 30, 32] : sheikh ? [238, 236, 230] : n.look === 'nursery' ? [70, 112, 72] : LOOKC[n.look] || ROBES[Math.floor(R() * ROBES.length)];
+    const robeC = woman ? [22, 22, 26] : inv ? [56, 60, 46] : masked ? [30, 30, 32] : sheikh ? [238, 236, 230] : n.look === 'nursery' ? [70, 112, 72] : LOOKC[n.look] || ROBES[Math.floor(R() * ROBES.length)];
     const robe = fab('robe' + robeC.join(), robeC);
-    const face = fatih ? faceMat(21, '#c69272', { beard: '#f2f0ea', beardA: 0.95, mustache: '#ecebe6', brow: '#d8d4cc', eye: '#2a1c12', lip: '#8d5446' }) : sheikh ? faceMat(20, '#c08a68', { beard: '#b9b4ac', beardA: 0.85, mustache: '#a8a29a', brow: '#8f8a82', eye: '#2a1c12', lip: '#8d5446' }) : faceMat(Math.floor(R() * 6) + (woman ? 10 : 0), skinC, woman ? { brow: '#1a120c', lip: '#9c5a4a' } : { beard: R() < 0.7 ? (R() < 0.3 ? '#bdb8b0' : '#2a221c') : null, beardA: 0.9, mustache: '#231d18', brow: '#1d1612' });
+    const face = fatih ? faceMat(21, '#c69272', { beard: '#f2f0ea', beardA: 0.95, mustache: '#ecebe6', brow: '#d8d4cc', eye: '#2a1c12', lip: '#8d5446' }) : sheikh ? faceMat(20, '#c08a68', { beard: '#b9b4ac', beardA: 0.85, mustache: '#a8a29a', brow: '#8f8a82', eye: '#2a1c12', lip: '#8d5446' }) : n.look === 'kid' ? faceMat(Math.floor(R() * 6), skinC, { brow: '#1d1612', lip: '#a0604c' }) : faceMat(Math.floor(R() * 6) + (woman ? 10 : 0), skinC, woman ? { brow: '#1a120c', lip: '#9c5a4a' } : { beard: R() < 0.7 ? (R() < 0.3 ? '#bdb8b0' : '#2a221c') : null, beardA: 0.9, mustache: '#231d18', brow: '#1d1612' });
     const root = this.root = new THREE.Group(); root.position.set(n.x, n.y, n.z); root.rotation.y = n.yaw;
     const mesh = (g, m, x, y, z, parent) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; (parent || root).add(o); return o; };
     const sit = n.pose === 'sit';
@@ -56,6 +56,7 @@ export class Civilian {
     // الجذع والرأس (يتنفس ويلتفت)
     const chest = this.chest = new THREE.Group(); chest.position.y = sit ? 0.58 : 1.0; root.add(chest);
     mesh(roundBox(0.44, 0.5, 0.27, 0.1), robe, 0, 0.25, 0, chest);
+    if (inv) { mesh(roundBox(0.47, 0.34, 0.31, 0.06), std('vestI', { color: 0x2c3024, roughness: 0.85 }), 0, 0.29, 0, chest); for (const x of [-0.12, 0, 0.12]) mesh(roundBox(0.09, 0.1, 0.05, 0.02), std('pouchI', { color: 0x3a3e2e, roughness: 0.9 }), x, 0.2, -0.17, chest); }
     mesh(geo('neck', () => new THREE.CylinderGeometry(0.05, 0.056, 0.1, 10)), skin, 0, 0.53, 0, chest);
     const head = this.head = new THREE.Group(); head.position.y = 0.6; chest.add(head);
     mesh(headGeo(), face, 0, 0.05, 0, head);
@@ -63,6 +64,7 @@ export class Civilian {
       mesh(geo('balac', () => new THREE.SphereGeometry(0.133, 16, 12)), std('balac', { color: 0x0c0c0d, roughness: 0.95 }), 0, 0.055, 0.004, head).scale.set(1, 1.12, 1.04);
       mesh(roundBox(0.1, 0.024, 0.02, 0.008), skin, 0, 0.085, -0.128, head);
       for (const s2 of [-1, 1]) mesh(geo('eyeM', () => new THREE.SphereGeometry(0.011, 6, 5)), std('eyeM', { color: 0x050505 }), s2 * 0.026, 0.087, -0.138, head);
+      if (inv) { const hm = std('helmI', { color: 0x4a4e3c, roughness: 0.7, metalness: 0.1 }); mesh(geo('helmI', () => new THREE.SphereGeometry(0.148, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.52)), hm, 0, 0.075, 0.005, head); mesh(geo('helmB', () => new THREE.CylinderGeometry(0.152, 0.155, 0.02, 16)), hm, 0, 0.07, 0.005, head); mesh(roundBox(0.08, 0.04, 0.05, 0.01), std('nvg', { color: 0x1a1a1a, roughness: 0.4 }), 0, 0.17, -0.12, head); } // خوذة وعدّة رؤية ليلية (الغزاة)
     }
     else if (woman) { const h = mesh(geo('hijab', () => new THREE.SphereGeometry(0.135, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.72)), std('abaya', { color: 0x141416, roughness: 0.9, side: THREE.DoubleSide }), 0, 0.06, 0.02, head); h.rotation.x = -0.35; mesh(geo('hijab2', () => new THREE.CylinderGeometry(0.13, 0.2, 0.3, 14, 1, true)), std('abaya', {}), 0, -0.12, 0.02, head); }
     else if (fatih) { // عمامة بيضاء كبيرة ملفوفة ولحية بيضاء طويلة
@@ -80,7 +82,7 @@ export class Civilian {
       mesh(geo('hatBrim', () => new THREE.CylinderGeometry(0.22, 0.22, 0.012, 18)), hm, 0, 0.115, 0.005, head);
     }
     else if (n.look === 'youth') mesh(geo('capY', () => new THREE.SphereGeometry(0.122, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.45)), std('capY', { color: 0x1d2a44 }), 0, 0.08, 0.005, head);
-    else if (sheikh || n.look === 'elder2' || n.look === 'shepherd' || (n.look !== 'pharmacist' && n.look !== 'repair' && R() < 0.75)) {
+    else if (n.look !== 'kid' && (sheikh || n.look === 'elder2' || n.look === 'shepherd' || (n.look !== 'pharmacist' && n.look !== 'repair' && R() < 0.75))) {
       const red = sheikh || R() < 0.55, m = shem(red);
       mesh(geo('shemTop', () => new THREE.SphereGeometry(0.128, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55)), m, 0, 0.07, 0.008, head);
       const dr = mesh(geo('shemDrape', () => new THREE.CylinderGeometry(0.125, 0.17, 0.24, 14, 1, true, Math.PI * 0.2, Math.PI * 1.6)), m, 0, -0.06, 0.02, head); dr.rotation.y = Math.PI;
@@ -152,6 +154,7 @@ export class Civilian {
   // الوضعيات الأساسية لكل ذراع: [دوران العضد x، العضد z، الساعد x]
   basePose() {
     const n = this.n, L = [0.05, 0.12, -0.15], R = [0.05, -0.12, -0.15];
+    if (this.aim) return [[-1.25, 0.45, -0.35], [-1.45, -0.08, -0.08]]; // يصوّب السلاح للأمام
     if (n.pose === 'pray') return [[-0.35, 0.18, -1.55], [-0.35, -0.18, -1.55]];
     if (this.sit) return [[-0.5, 0.1, -0.7], [-0.55, -0.1, this.cup ? -1.35 : -0.85]];
     if (n.look === 'fisher') return [[0.42, -0.18, -1.05], [0.42, 0.18, -1.05]]; // يداه خلف ظهره يتأمّل النهر
@@ -273,6 +276,13 @@ export class Civilian {
     if (!this.sit && (this.prayP || this.body.scale.y !== 1)) { const Q = PRAY[this.prayP] || { s: 1, cy: 1 }, kp = Math.min(1, dt * 6); this.body.scale.y += (Q.s - this.body.scale.y) * kp; this.chest.position.y += (Q.cy - this.chest.position.y) * kp; if (!this.prayP && Math.abs(this.body.scale.y - 1) < 0.01) { this.body.scale.y = 1; this.chest.position.y = 1; } }
     if (this.pot || this.tray) { if (!(this.talkT > 0 || this.wave > 0) || n.look !== 'tea') this.pour = this.pour || 0; else this.pour = 0; this.levelHeld(); }
     if (this.umb && this.umb.visible) { this.root.updateMatrixWorld(true); const qr = this.root.getWorldQuaternion(_qa); this.umb.quaternion.copy(this.umb.parent.getWorldQuaternion(_qb).invert().multiply(qr)).multiply(_qc.setFromAxisAngle(_X, -0.12)); }
+  }
+  // يشهر سلاحاً (رشّاش أو مسدّس) بيده اليمنى ويصوّب — للغزاة والمرتزقة لمّا ينكشف اللاعب
+  arm(rifle = true) {
+    if (this.gun) return this.gun; const g = this.gun = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: 0x1c1d1f, roughness: 0.5, metalness: 0.6 }), w = new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: 0.8 });
+    const b = (sx, sy, sz, x, y, z, mm = m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mm); o.position.set(x, y, z); o.castShadow = true; g.add(o); };
+    if (rifle) { b(0.05, 0.08, 0.62, 0, 0, -0.18); b(0.045, 0.05, 0.22, 0, -0.02, 0.18, w); b(0.04, 0.12, 0.05, 0, -0.09, -0.05); b(0.03, 0.03, 0.2, 0, 0.02, -0.56); } else { b(0.04, 0.08, 0.2, 0, 0, -0.05); b(0.035, 0.1, 0.05, 0, -0.08, 0.02); }
+    g.position.set(0, -0.3, -0.02); g.rotation.x = -Math.PI / 2; this.arms[1].fo.add(g); this.aim = true; return g;
   }
   scare(dur) { if (!this.alive || this.n.pose === 'pray') return; this.cower = dur; this.cowerMax = dur; this.talkT = 0; }
   die(dir) {

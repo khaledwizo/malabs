@@ -120,7 +120,17 @@ export class Combat {
     if (by && by.id === g.me) { V.hitByMe = g.city ? g.city.t : 0; if (V.npc && g.city && Math.random() < 0.3) g.city.crime(V.police ? 1 : 0, V.police ? 'أطلقتَ النار على سيارة الشرطة!' : 'أطلقتَ النار على سيارة', -1, V.police ? 'cop' : true); }
     if (V.hp <= 0) VH.explode(V);
   }
+  // أعداء محلة الجهاد (غزاة ومرتزقة): لا جريمة ولا شرطة — ضربهم يكشفك، وقتلهم يُحسب للمهمّة
+  hurtVillain(T, dmg, at, dir, part, melee) {
+    const g = this.g, w = T.w; w.ehp = (w.ehp ?? 60) - dmg * (part === 'head' ? 1.6 : 1);
+    if (g.fx) g.fx.blood(at, dir, Math.min(40, dmg), part === 'head', g.world); Audio.play(melee ? 'punch' : 'flesh', at);
+    if (w.ehp > 0) { if (g.dark) g.dark.hitVillain(w); return; }
+    w.killed = true; w.path = null; w.dead = true; w.enemy = false; w.c.die(dir); setTimeout(() => { g.scene.remove(w.c.root); }, 45000);
+    if (g.fx && g.fx.bloodPool) setTimeout(() => g.fx.bloodPool([T.n.x, T.n.y || 0, T.n.z], g.world, 0.6), 600);
+    Audio.play('bodyFall', [T.n.x, 0.3, T.n.z]); if (g.dark) g.dark.killVillain(w);
+  }
   hurtPerson(T, dmg, dir, at, by, part, melee) {
+    if (T.w && T.w.villain) return this.hurtVillain(T, dmg, at, dir, part, melee);
     const g = this.g, C = g.city, mine = by && by.id === g.me, key = T.w || T.o || T.a;
     const hp = (this.hp.get(key) ?? (T.kind === 'cop' ? 90 : T.kind === 'animal' ? 30 : 70)) - dmg; this.hp.set(key, hp);
     if (g.fx && T.kind !== 'animal') g.fx.blood(at, dir, Math.min(40, dmg), part === 'head', g.world);

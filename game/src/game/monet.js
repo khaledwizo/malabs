@@ -41,11 +41,13 @@ export class Monet {
   }
   // عرض مكافأة اختيارية بشريط صغير (لا يوقف اللعب ويختفي وحده)
   offer(text, fn, ms = 12000) {
-    if (!Ads.ready('rw') || Ads.busy) return;
+    if (!Ads.ready('rw') || Ads.busy || (this.offNo || 0) > Date.now()) return;
     let el = $('adOffer'); if (!el) { el = document.createElement('div'); el.id = 'adOffer'; document.body.appendChild(el); }
-    el.innerHTML = `<span>📺 ${text}</span><button>شاهد</button><i>✕</i>`; el.classList.add('on');
+    el.innerHTML = `<span>📺 ${text}</span><button class="w">شاهد</button><b class="x">✕</b>`; el.classList.add('on');
     clearTimeout(this.ofT); this.ofT = setTimeout(() => el.classList.remove('on'), ms);
-    el.onpointerdown = e => { e.stopPropagation(); e.preventDefault(); el.classList.remove('on'); if (e.target.tagName === 'BUTTON' || e.target.tagName === 'SPAN') Ads.show('rw', 'offer', got => { if (got) fn(); }); };
+    // ✕ يسدّ (ويوقف العروض دقيقة)، «شاهد» أو النص يفتح الإعلان
+    const tap = e => { e.stopPropagation(); e.preventDefault(); if (!el.classList.contains('on')) return; el.classList.remove('on'); clearTimeout(this.ofT); const x = e.target.closest && e.target.closest('.x'); if (x) { this.offNo = Date.now() + 60000; return; } Ads.show('rw', 'offer', got => { if (got) fn(); }); };
+    el.onpointerdown = tap; el.onclick = e => { e.stopPropagation(); e.preventDefault(); };
   }
   questDone(amt) { if (amt > 0) this.offer(`ضاعف مكافأة المهمّة: +${fmtIQD(r250(amt))}`, () => { const a = Economy.earn(r250(amt)); this.g.ui.toast(`💰 +${fmtIQD(a)} — مكافأة مضاعفة`); }); }
   hospital(fee) { if (fee > 0) this.offer(`استرجع أجور المستشفى: +${fmtIQD(fee)}`, () => { Economy.earn(fee); this.g.ui.toast('🏥 استرجعتَ أجور العلاج'); }); }

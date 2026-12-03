@@ -4,7 +4,7 @@ export function fnv(str) {
   for (let i = 0; i < b.length; i++) { h ^= b[i]; h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(16).padStart(8, '0');
 }
-export const VOICE_NAMES = { b: 'ar-IQ-BasselNeural', r: 'ar-IQ-RanaNeural', h: 'ar-SA-HamedNeural' }; // h: صوت فصيح لمحاضرات الشيخ وإمام الجماعة
+export const VOICE_NAMES = { b: 'ar-IQ-BasselNeural', r: 'ar-IQ-RanaNeural', h: 'ar-SA-HamedNeural', e1: 'en-US-GuyNeural', e2: 'en-GB-RyanNeural', e3: 'en-US-DavisNeural' }; // e*: الغزاة (إنگليزي) // h: صوت فصيح لمحاضرات الشيخ وإمام الجماعة
 export const voiceKey = (per, loud) => `${per.v}|${per.p}|${per.r}|${loud ? 1 : 0}`;
 // الجمل اللي بيها اسم الجلالة انولّدت من جديد بتشكيل صحيح (g2)
 // الترجمة على الشاشة بتشكيل خفيف: نشيل الحركات ونبقي الشدّة بس (نص الصوت يبقى مشكّلاً كاملاً)

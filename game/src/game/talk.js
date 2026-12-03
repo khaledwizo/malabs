@@ -66,7 +66,7 @@ export class TalkManager {
     const c = L.c, per = c.per, id = voiceId(per, L.text, false), rec = Voices.has(id);
     const dur = rec ? Voices.dur(id) : Math.max(1.3, 0.45 + L.text.length * 0.067 * (1 - per.r / 100));
     const cur = u.cur = { c, L, t: 0, dur, el: null, done: false };
-    if (rec) cur.el = Voices.amb(id, this.vol(c), () => { cur.done = true; });
+    if (rec) cur.el = Voices.amb(id, Settings.volume * (Settings.talk ?? 0.9), () => { cur.done = true; }, () => [c.n.x, c.n.z]);
     else if (this.vol(c) > 0.02) Audio.babble([c.n.x, c.n.y + 1.5, c.n.z], dur, 1 + per.p / 100, Math.min(1, (Settings.talk ?? 0.9) * 1.1));
     c.say(dur);
     const cam = this.g.camera.position;
@@ -121,7 +121,7 @@ export class TalkManager {
     if (u.cur) {
       const C = u.cur; C.t += dt;
       if (!C.c.here) { this.stopUnit(u); u.q = u.q.filter(L => L.kind !== 'convo' && L.c !== C.c); return; }
-      if (C.el) C.el.volume = Math.max(0, Math.min(1, this.vol(C.c)));
+      /* الحجم يتحدّث حسب البعد بـ Voices.tick */
       if (C.done || C.t > C.dur + (C.el ? 2.5 : 0.25)) {
         u.cur = null; u.gap = u.q.length ? (C.L.kind === 'story' ? 0.55 : 0.35) + Math.random() * 0.4 : 0.6;
         if (!u.q.length && (C.L.kind === 'convo' || C.L.kind === 'story')) u.cd = 9 + Math.random() * 10;

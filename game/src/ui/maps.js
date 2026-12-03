@@ -81,6 +81,7 @@ export class MapView {
     const L = [], W = g.wps, Q = g.quests;
     if (Q && Q.on && Q.offer && !Q.act) { const p = Q.posOf('g', Q.offer); if (p) L.push({ x: p[0], z: p[1], col: '#f2b51c', glyph: '!', dot: true }); }
     if (g.dark) L.push(...g.dark.marks());
+    if (Q && Q.marks) L.push(...Q.marks());
     if (W) {
       for (const m of W.team.values()) L.push({ x: m.x, z: m.z, col: WP_COL.team, glyph: '' });
       if (W.mine) L.push({ x: W.mine.x, z: W.mine.z, col: WP_COL.mine, glyph: W.mine.route ? '' : '•' });
@@ -122,7 +123,7 @@ export class MapView {
   drawMini(cv, g, R = 42) {
     const x = cv.getContext('2d'), S = cv.width, me = g.mp; if (!me) return;
     const sc = S / (R * 2); // بكسل/متر
-    x.save(); x.clearRect(0, 0, S, S);
+    x.save(); x.fillStyle = '#7d6852'; x.fillRect(0, 0, S, S); // خارج الخريطة = جبال
     x.beginPath(); x.rect(0, 0, S, S); x.clip();
     x.translate(S / 2, S / 2); x.scale(sc / this.k, sc / this.k); x.translate(-this.px(me.pos[0]), -this.pz(me.pos[2]));
     x.drawImage(this.bg, 0, 0);
@@ -163,7 +164,7 @@ export class MapView {
       ox = this.SW * s > W ? Math.min(0, Math.max(W - this.SW * s, ox)) : (W - this.SW * s) / 2; oy = this.SD * s > H ? Math.min(0, Math.max(H - this.SD * s, oy)) : (H - this.SD * s) / 2;
     }
     this.view = { s, ox, oy, W, H };
-    x.fillStyle = '#1a1612'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#7d6852'; x.fillRect(0, 0, W, H);
     x.save(); x.translate(ox, oy); x.scale(s, s); x.drawImage(this.bg, 0, 0);
     // أسماء المناطق
     const info = this.info || {};

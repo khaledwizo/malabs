@@ -41,7 +41,7 @@ const TEMPLATE = HUD_HTML + `
 <section class="scr" id="s-home">
   <div class="home">
     <div class="hleft">
-      <div class="logo"><h1>جبهة الرافدين</h1><small>معركة سوق المجاهدين</small></div>
+      <div class="logo"><h1>جبهة الرافدين</h1><small>معركة محلة المجاهدين</small></div>
       <div class="pcard">
         <div class="av" id="pcAv"></div>
         <div class="pinfo"><input id="nameIn" maxlength="16" spellcheck="false" autocomplete="off"><div class="pid" id="pcId"></div></div>
@@ -195,9 +195,9 @@ const TEMPLATE = HUD_HTML + `
       <button class="btn primary" id="pResume">متابعة القتال</button>
       <button class="btn" id="pLoadout">تغيير العتاد</button>
       <button class="btn" id="pSettings">الإعدادات</button>
+      <div class="natslot"></div>
       <button class="btn" id="pTest" style="display:none">🧪 وضع التجربة</button>
       <button class="btn danger" id="pQuit">مغادرة المعركة</button>
-      <div class="natslot"></div>
     </div><div id="pProg" class="prog"></div></div>
   </div>
 </section>
@@ -371,7 +371,7 @@ export const UI = {
         + `<div class="pr"><span>🍽 الشبع</span><small>${Math.round(S.hunger)}%</small></div><div class="pr"><span>🫃 الدهون</span><small>${Math.round(S.fat * 100)}%</small></div><div class="pr"><span>💪 العضلات</span><small>${Math.round(S.muscle * 100)}%</small></div>`
         + Object.entries(SKILLS).map(([k, o]) => `<div class="pr" title="${o.tip}"><span>${o.icon} ${o.label}</span><small>${'■'.repeat(B.level(k))}${'□'.repeat(10 - B.level(k))}</small></div>`).join(''); })() : '')
       + `<div class="pn">${t ? 'لقبك: <b>' + t + '</b> · ' : ''}${next ? `المكافأة القادمة عند ${next.at}%: ${fmtIQD(next.money)} ولقب «${next.title}»` : 'ختمتَ اللعبة 100% 🏆'}</div>`;
-    $('#pTest').style.display = Settings.testMode ? '' : 'none';
+    $('#pTest').style.display = Settings.testMode && !document.body.classList.contains('android') ? '' : 'none'; // بالهاتف ما يطلع وضع التجربة
     // القسم 9: الأملاك والمقتنيات والإنجازات
     const G = this.game;
     if (G.props && G.ach) {
@@ -704,7 +704,7 @@ export const UI = {
       row('مجال الرؤية', rng('fov', 70, 110, 1)) +
       row('الطقس الافتراضي', chips('weather', WEATHER_OPTIONS.map(o => ({ id: o.id, label: o.label }))));
     else if (this.setTab === 'adv') h =
-      row('وضع التجربة', tog('testMode'), 'زر «🧪 وضع التجربة» في قائمة الاستراحة: انتقال سريع إلى الأماكن، ومال، وطقس، وفتح المهامّ، ومعلومات الأداء — لتجرّب كل قسم بسرعة') +
+      (document.body.classList.contains('android') ? '' : row('وضع التجربة', tog('testMode'), 'زر «🧪 وضع التجربة» في قائمة الاستراحة: انتقال سريع إلى الأماكن، ومال، وطقس، وفتح المهامّ، ومعلومات الأداء — لتجرّب كل قسم بسرعة')) +
       row('الحفظ', `<button class="btn sm" data-sv="copy">📋 نسخ كود الحفظ</button> <button class="btn sm" data-sv="load">📥 استرجاع</button>`, 'كل تقدّمك محفوظ في مكان واحد مع نسخة احتياطية. انسخ الكود لتنقل تقدّمك إلى جهاز آخر') +
       row('بداية جديدة للقصة', `<button class="btn sm danger" data-sv="reset">🗑 مسح تقدّم القصة</button>`, 'يمسح المال والمهامّ ونسبة التختيم — وتبقى الإعدادات والأصدقاء') +
       `<div class="note" id="svNote">${Save.last ? 'آخر حفظ: ' + new Date(Save.last).toLocaleTimeString('ar-IQ') : ''}</div>`;

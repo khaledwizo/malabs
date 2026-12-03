@@ -60,7 +60,8 @@ url = f'https://{region}.tts.speech.microsoft.com/cognitiveservices/v1'
 
 
 def ssml(l):
-    return ('<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ar-IQ">'
+    lang = '-'.join(l['voice'].split('-')[:2]) or 'ar-IQ'
+    return (f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="{lang}">'
             f'<voice name="{l["voice"]}"><prosody pitch="{l["pitch"]}" rate="{l["rate"]}" volume="{l["volume"]}">'
             f'{escape(l["text"])}</prosody></voice></speak>').encode('utf-8')
 

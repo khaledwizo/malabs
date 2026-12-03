@@ -55,14 +55,14 @@ export class Services {
   // ===== الأزياء + التنكّر =====
   cur(me) { const d = CHARS[me.char] || {}, L = this.look(me.char) || {}; return { jacket: L.jacket || (d.jacket && d.jacket.base ? '#' + d.jacket.base.map(v => v.toString(16).padStart(2, '0')).join('') : '#444444'), pants: L.pants || d.pants, shirt: L.shirt || d.shirt, hair: L.hair || d.hair, face: L.face || 'keep' }; }
   setLook(me, part, val) { const L = this.S.looks[me.char] = Object.assign({}, this.S.looks[me.char] || {}); L[part] = val; if (['jacket', 'shirt', 'pants'].includes(part)) delete L.outfit; this.save(); this.redress(); }
-  // ثياب أهل المطفأة (القسم 11): سترة صوف باهتة وقميص ترابي وبنطلون غامق — التنكّر يبطّئ شكّ الغربان كثيراً
+  // ثياب أهل محلة الجهاد (القسم 11): سترة صوف باهتة وقميص ترابي وبنطلون غامق — التنكّر يبطّئ شكّ الغزاة كثيراً
   wearDC() { const me = this.g.mp; if (!me) return; const L = this.S.looks[me.char] = Object.assign({}, this.S.looks[me.char] || {}); L.jacket = '#5a5048'; L.shirt = '#8a7f6c'; L.pants = '#34302c'; L.outfit = 'dc'; this.save(); this.redress(); }
   clothes(p) {
     const me = this.g.mp, parts = [['jacket', 'السترة', 45000], ['shirt', 'القميص', 15000], ['pants', 'البنطلون', 25000]];
     const top = sel => this.menu('أزياء الرافدين', sel ? `اختر لون ${sel[1]} — ${fmtIQD(sel[2])}` : 'غيّر هيأتك: كل قطعة تُشترى مرّة وتلبسها فوراً. ولو كانت الشرطة تبحث عنك وغيّرت لبسك بعيداً عن أعينهم تضيع أثرك.',
       sel ? [...COLORS.map(([n, c]) => ({ icon: '🎨', label: n, price: sel[2], fn: () => { if (!this.pay(sel[2])) return true; this.setLook(me, sel[0], c); this.disguise(); this.g.ui.toast(`👕 لبستَ ${sel[1]} بلون ${n}`); top(sel); return true; } })), { icon: '↩', label: 'رجوع', fn: () => { top(null); return true; } }]
         : [...parts.map(s => ({ icon: s[0] === 'jacket' ? '🧥' : s[0] === 'shirt' ? '👔' : '👖', label: s[1], price: 'يبدأ من ' + fmtIQD(s[2]), fn: () => { top(s); return true; } })),
-          { icon: '🧣', label: 'ثياب أهل المطفأة (تنكّر)', price: 90000, fn: () => { if (!this.pay(90000)) return true; this.wearDC(); this.disguise(); this.g.ui.toast('🧣 لبستَ ثياب أهل المطفأة — الغربان لن يشكّوا بك بسرعة'); return false; } },
+          { icon: '🧣', label: 'ثياب أهل محلة الجهاد (تنكّر)', price: 90000, fn: () => { if (!this.pay(90000)) return true; this.wearDC(); this.disguise(); this.g.ui.toast('🧣 لبستَ ثياب أهل محلة الجهاد — الغزاة ومرتزقتهم لن يشكّوا بك بسرعة'); return false; } },
           { icon: '🔄', label: 'لبسي الأصلي', price: 0, fn: () => { const L = this.S.looks[me.char] || {}; delete L.jacket; delete L.shirt; delete L.pants; delete L.outfit; this.S.looks[me.char] = L; this.save(); this.redress(); this.disguise(); return false; } }]);
     top(null);
   }

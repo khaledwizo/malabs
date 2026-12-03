@@ -28,7 +28,7 @@ export class Jobs {
   say(group, pos) {
     const t = pick(JOB_LINES[group]), P = JOB_PER[JOB_WHO[group]], id = voiceId(P, t, false), me = this.g.mp;
     const d = pos && me ? Math.hypot(pos[0] - me.pos[0], pos[2] - me.pos[2]) : 2;
-    if (Voices.has(id)) Voices.amb(id, Math.max(0.3, Math.min(1, 1.3 - d / 30)) * Settings.volume * (Settings.talk ?? 0.9), () => { });
+    if (Voices.has(id)) Voices.amb(id, Settings.volume * (Settings.talk ?? 0.9), () => { }, pos && d > 4 ? [pos[0], pos[2]] : null);
     this.g.ui.toast(`${P.name}: ${lite(t)}`);
   }
   pay(n, why) { const a = Economy.earn(n * 6); /* القسم 9: أجور الوظائف ×6 مع غلاء الأسعار */ this.S.earned += a; this.save(); Audio.play('buy'); this.g.ui.toast(`💰 +${fmtIQD(a)} — ${why}`); return a; }
@@ -40,7 +40,7 @@ export class Jobs {
   }
   toggle() { if (this.job) { this.end(false, 'أنهيتَ العمل'); return; } const k = this.canStart(); if (k === 'taxi') this.startTaxi(); else if (k === 'police') this.startPolice(); }
   ui() {
-    let b = $('jobBtn'); if (!b) { b = document.createElement('div'); b.id = 'jobBtn'; document.body.appendChild(b); const go = e => { e.stopPropagation(); e.preventDefault(); this.toggle(); }; b.addEventListener('click', e => { if (Input.isTouch) return; go(e); }); if (Input.controls) Input.controls.unshift({ id: 'jobBtn', el: b, tap: () => this.toggle(), tapUp: true, round: false, pad: 6 }); }
+    let b = $('jobBtn'); if (!b) { b = document.createElement('div'); b.id = 'jobBtn'; document.body.appendChild(b); const go = e => { e.stopPropagation(); e.preventDefault(); this.toggle(); }; b.addEventListener('click', e => { if (Input.isTouch) return; go(e); }); b.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; Input.isTouch = true; go(e); }); /* الزر فوگ طبقة اللمس فاللمسة توصله هو مباشرة */ }
     let h = $('jobHud'); if (!h) { h = document.createElement('div'); h.id = 'jobHud'; document.body.appendChild(h); }
     const k = this.on && (this.job ? this.job.kind : this.canStart());
     const lab = this.job ? '⏹ إنهاء العمل' : k === 'taxi' ? '🚕 عمل التكسي' : k === 'police' ? '🚓 دوريّة شرطة' : '';

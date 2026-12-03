@@ -11,13 +11,13 @@ import { TRIP_PER, TRIP_LINES, LINE_PER } from '../src/game/tripdata.js';
 import { CITY_PER, CITY_LINES, LINE_WHO } from '../src/game/citydata.js';
 import { JOB_PER, JOB_LINES, JOB_WHO } from '../src/game/jobdata.js';
 import { INT_NPC, OWNER_LINES } from '../src/game/interiordata.js';
-import { DPER, DSTORY, CROW_LINES, DC_FOLK, DC_FOLK_PER } from '../src/game/darkdata.js';
+import { DPER, DSTORY, INV_LINES, MERC_LINES, DC_FOLK, DC_FOLK_PER, isEN } from '../src/game/darkdata.js';
 
 const out = [], seen = new Set();
 const pct = v => (v >= 0 ? '+' : '') + v + '%';
 const add = (per, text, loud, tag) => {
   const id = voiceId(per, text, loud); if (seen.has(id)) return; seen.add(id);
-  out.push({ id, tag, voice: VOICE_NAMES[per.v], pitch: pct(per.p), rate: pct(per.r + (loud ? 6 : 0)), volume: loud ? '+25%' : '+0%', text: ttsText(text), shown: text });
+  out.push({ id, tag, voice: VOICE_NAMES[per.v], pitch: pct(per.p), rate: pct(per.r + (loud ? 6 : 0)), volume: loud ? '+25%' : '+0%', text: isEN(text) ? text : ttsText(text), shown: text });
 };
 PERSONAS.forEach((P, i) => {
   if (!P) return;
@@ -67,9 +67,10 @@ for (const t of Object.values(OWNER_LINES)) add({ name: 'العامل', v: 'b', 
 // القسم 11: المدينة المطفأة — مهامّ القصة والجانبية (شخصيات '@اسم')، والغربان، وأهل الحيّ
 { const dp = (w, m) => { if (w === 'g') w = m.giver; return w && w[0] === '@' ? DPER[w.slice(1)] : null; };
   const dsay = (w, t, m) => { if (!t || t[0] === '(') return; if (w === 'me') { for (const P of ME) add(P, t, false, 'dark:' + m.id + ':me'); return; } const P = dp(w, m); if (P) add(P, t, false, 'dark:' + m.id); };
-  const walk = (steps, m) => { for (const st of steps) { for (const [w, t] of st.say || []) dsay(w, t, m); if (st.choice) for (const o of st.choice.opts) { walk(o.steps, m); for (const [w, t] of o.after || []) dsay(w, t, m); } } };
+  const walk = (steps, m) => { for (const st of steps) { for (const [w, t] of st.say || []) dsay(w, t, m); for (const [w, t] of (st.home && st.home.scold) || []) dsay('@' + w, t, m); if (st.choice) for (const o of st.choice.opts) { walk(o.steps, m); for (const [w, t] of o.after || []) dsay(w, t, m); } } };
   for (const m of DSTORY) { for (const [w, t] of [...(m.intro || []), ...(m.outro || [])]) dsay(w, t, m); walk(m.steps, m); }
-  for (const [k, L] of Object.entries(CROW_LINES)) for (const t of L) { add(DPER.crow, t, false, 'dark:crow:' + k); add(DPER.crow2, t, false, 'dark:crow:' + k); }
+  for (const [k, L] of Object.entries(INV_LINES)) for (const t of L) for (const p of ['inv', 'inv2', 'officer']) add(DPER[p], t, false, 'dark:inv:' + k);
+  for (const [k, L] of Object.entries(MERC_LINES)) for (const t of L) for (const p of ['merc', 'merc2']) add(DPER[p], t, false, 'dark:merc:' + k);
   for (const t of DC_FOLK) add(DC_FOLK_PER, t, false, 'dark:folk'); }
 for (const [w, t] of FISHER_MEET) say(w === 'n' ? FISHER : w, t, { giver: FISHER }, null, 'quest:fisherMeet');
 fs.mkdirSync(new URL('.', 'file://' + process.argv[2].replace(/^(?!\/)/, process.cwd() + '/')).pathname, { recursive: true });

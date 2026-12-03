@@ -68,7 +68,8 @@ export class Body {
     const g = this.g, sim = g.sim, P = (g.info.pois || []).find(p => /صيدلية/.test(p.name));
     sim.spawn(me, false);
     if (P) { const N = g.world.nav.nodes, n = N[nearestNode(g.world, P.x, 0, P.z)]; if (n) { me.pos[0] = n[0]; me.pos[1] = n[1] + 0.02; me.pos[2] = n[2]; } }
-    const fee = Math.min(HOSPITAL_FEE, Math.floor(Economy.money / 250) * 250); if (fee > 0) Economy.spend(fee);
+    // أجور العلاج: 5% من فلوسك (أقلّها 150 ألف وأكثرها 10 مليون) — والإعلان يرجّعها كلها
+    const fee = Math.min(Math.floor(Economy.money / 250) * 250, Math.max(150000, Math.min(10000000, Math.round(Economy.money * 0.05 / 250) * 250))); if (fee > 0) Economy.spend(fee);
     const S = this.S; S.deaths++; S.hunger = Math.max(S.hunger, 40); S.stamina = 100; S.fat = Math.max(0, S.fat - 0.02); this.save();
     g.ui.toast(`🏥 صحوتَ في مستوصف الشفاء — أجور العلاج ${fmtIQD(fee)}`); setTimeout(() => g.monet && g.monet.hospital(fee), 2000);
   }
