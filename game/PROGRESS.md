@@ -468,3 +468,27 @@ SECTION 12 (Dec 2026, build b51) — محلة الجهاد الختام + حرب
   sayIf (by hamza flag), dawn. dawnDone(): all zones ours, power on, no patrols, more folk, house 'hdc' via props.grantFree.
 - Settings.subs on/big/off (sound tab) → body.subs-big/subs-off; quests cine + #dcSub obey it.
 - Test: /home/claude/work/t/s12.mjs <ids> <predone> runs missions automatically (all 14 pass).
+
+SECTION 13a (Dec 2026, no build sent — user: «لا تجرب اللعب حتى اقول لك جرب… ولا ترسل نسخة حتى نكمل اخر قسم»)
+- Fixes: ds7 fight step spawns Abu Salah's car (dark.js keeps an existing same-type dquest car); pushBodies makes alive civs solid;
+  updEnemies separates hostile walkers ≥0.75 m; combat.corpse/updCorpses keeps dead walkers animating 2.5 s so they fall.
+- world/maps/northdata.js (pure): N {rect [-260,-1660,520,-1160], gorge z −1560…−1500 floor y −34, bridge x 80 (mid −1546…−1514),
+  oldBridge x −200, ew/ns streets, airport, village, base, ridge, supply road, sniperNest, spawn}, SOUTH_AIR (x 700…796, z −70…−56), inNorth().
+- world/maps/north.js buildNorth(B,H) (called from souq.js): snow floor split by the gorge, stepped rock walls, frozen river, rocks,
+  bridge ends static + middle deck colliders recorded in W.northDeck (disabled at runtime by zeroing bf y), arch middle drawn at runtime,
+  old stone bridge, snow city (blocks of 2–5 floor buildings, shops → POIs), north airport, village, supply road, base, sniper nest,
+  south airstrip, nav nodes (one connected component). Visual-only randomness uses Rv() so server/client colliders match.
+- mats: snow, snowDirty, ice, rockGrey, rockDark. mountains.js: palette 'snow'; buildGroundFill tint. weather.js: 'snow'/'snowNight'
+  presets (rain particles with shape uniform → flakes), setZone('north') maps the cycle (night → snowNight) and restores on leave.
+- vehicles.js: VT.plane (kind 'plane'), mesh, flight(): throttle thrL, takeoff when speed > ~24 m/s and camera pitched up, pitch follows
+  camera, roll/yaw from steer, stall, crash on hard landing/obstacle, can't exit in air, HUD altitude/speed/throttle; planeEdge() transit.
+- game/north.js North: snow mountains + fill, north MapView (ground 'snow', gorge/ice zones), region switch (map + weather + banner),
+  north folk (12 + 5 villagers), parked planes at both airports (V.keep), kiosk flights (after rt6, 50k), bridge span halves, collapse()
+  cinematic (g.cine, #nCine letterbox, camera path), convoys (mkArmor tank/apc/truck; tank swaps to the CC0 'tonk' glb if present),
+  mine boom, sniper glint sprite. Persist: localStorage 'rafidain.north.v1' {bridge:'up'|'down', flights}.
+- drone.js: startKami/endKami/kamiControl (always forward, steer by look/stick, jump = faster, crouch = slower, impact by ray).
+- game/darkn.js installDarkN: step types fly, guards, officerCar, detonate, convoy, sniper, drone, fires; photo.at; wantAlso; sniper
+  excluded from suspicion/hostile. darkdata3.js: personas pilot/hazem/elder/sniper, DSPOT3, EN3, NORTH_BARKS, missions rt6 (ch 2 #6)
+  and nf1–nf6 (ch 3). Voice lines 1913.
+- assets: zipfile .glb now treated as a model; tonk_base/tonk_turret (OGA tonk.zip, CC0).
+- Not tested in play (by request). Next: 13b — helicopter, ring A 7–12, two traitors, 6 north side missions.

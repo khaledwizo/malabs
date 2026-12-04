@@ -69,7 +69,7 @@ export function installDarkX(D) {
   P.updFires = function (dt) {
     const F = this.fires; if (!F || !F.length || !this.g.fx) return; this.fires = F.filter(f => f.until > this.t); const me = this.g.mp;
     const near = this.fires.filter(f => !me || Math.hypot(f.x - me.pos[0], f.z - me.pos[2]) < 90); if (near.length) this.g.fx.syncFires(near.slice(0, 6), dt, this.t);
-    if (me && me.alive) for (const f of this.fires) if (Math.hypot(f.x - me.pos[0], f.z - me.pos[2]) < f.r * 0.8 && (this.burnT = (this.burnT || 0) - dt) <= 0) { this.burnT = 0.5; this.g.sim.damage(me, null, 4, 'molotov', false); }
+    if (me && me.alive) for (const f of this.fires) if (Math.hypot(f.x - me.pos[0], f.z - me.pos[2]) < f.r * 0.8 && Math.abs((f.y || 0) - me.pos[1]) < 3 && (this.burnT = (this.burnT || 0) - dt) <= 0) { this.burnT = 0.5; this.g.sim.damage(me, null, 4, 'molotov', false); }
   };
 
   // ============ الطائرة بكشّافها ============

@@ -11,7 +11,7 @@ import { TRIP_PER, TRIP_LINES, LINE_PER } from '../src/game/tripdata.js';
 import { CITY_PER, CITY_LINES, LINE_WHO } from '../src/game/citydata.js';
 import { JOB_PER, JOB_LINES, JOB_WHO } from '../src/game/jobdata.js';
 import { INT_NPC, OWNER_LINES } from '../src/game/interiordata.js';
-import { DPER, DSTORY, INV_LINES, MERC_LINES, DC_FOLK, DC_FOLK_PER, isEN, RAID_LINES } from '../src/game/darkdata.js';
+import { DPER, DSTORY, INV_LINES, MERC_LINES, DC_FOLK, DC_FOLK_PER, isEN, RAID_LINES, NORTH_BARKS } from '../src/game/darkdata.js';
 
 const out = [], seen = new Set();
 const pct = v => (v >= 0 ? '+' : '') + v + '%';
@@ -74,7 +74,8 @@ for (const t of Object.values(OWNER_LINES)) add({ name: 'العامل', v: 'b', 
   for (const [k, L] of Object.entries(MERC_LINES)) for (const t of L) for (const p of ['merc', 'merc2']) add(DPER[p], t, false, 'dark:merc:' + k);
   for (const t of DC_FOLK) add(DC_FOLK_PER, t, false, 'dark:folk');
   for (const L of Object.values(RAID_LINES)) for (const t of L) add(DC_FOLK_PER, t, false, 'dark:raid');
-  add(DPER.inv, 'Search the fields! He is out there!', false, 'dark:heli'); }
+  add(DPER.inv, 'Search the fields! He is out there!', false, 'dark:heli');
+  for (const t of [...NORTH_BARKS.call, ...NORTH_BARKS.snipe]) add(DPER.sniper, t, false, 'dark:sniper'); }
 for (const [w, t] of FISHER_MEET) say(w === 'n' ? FISHER : w, t, { giver: FISHER }, null, 'quest:fisherMeet');
 fs.mkdirSync(new URL('.', 'file://' + process.argv[2].replace(/^(?!\/)/, process.cwd() + '/')).pathname, { recursive: true });
 fs.writeFileSync(process.argv[2], JSON.stringify(out, null, 1));

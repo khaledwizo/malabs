@@ -199,7 +199,7 @@ export const DSTORY = [
     id: 'ds7', title: 'سيّارة أبي صلاح', giver: '@salah', req: 'dc3', reward: 800000, time: 540,
     intro: [['g', 'صادرَ الغزاةُ سيّارتي وأوقفوها أمامَ مقرِّهم.'], ['g', 'هي رزقُ عيالي، أنقلُ بها الخضارَ من البساتين. عليها حارسان.'], ['me', 'سأعيدُها إليكَ يا أبا صلاح.']],
     steps: [
-      { fight: { msg: 'حارسا سيّارة أبي صلاح', foes: [{ x: -352, z: -34.5, who: 'inv' }, { x: -343, z: -33.5, who: 'merc' }] }, label: 'تخلَّص من حارسَي السيّارة' },
+      { fight: { msg: 'حارسا سيّارة أبي صلاح', foes: [{ x: -352, z: -34.5, who: 'inv' }, { x: -343, z: -33.5, who: 'merc' }] }, car: { type: 'classic', x: -347, z: -32.6, yaw: Math.PI / 2, hint: 'السيّارة أمام مقرّ الغزاة — وعليها حارسان' }, label: 'تخلَّص من حارسَي السيّارة أمام مقرّ الغزاة' },
       { go: { x: -151.5, z: 25.5, name: 'أبو صلاح' }, r: 7, drive: true, car: { type: 'classic', x: -347, z: -32.6, yaw: Math.PI / 2, hint: 'السيّارة أمام مقرّ الغزاة' }, label: 'أرجِع السيّارة إلى أبي صلاح', say: [['@salah', 'سيّارتي! ما زالتْ تمشي، الحمدُ لله!']] },
     ],
     outro: [['@salah', 'خُذْ هذا، ومتى احتجتَ سيّارةً فهي سيّارتُك.']],
@@ -241,3 +241,7 @@ if (typeof window !== 'undefined') { window.__DSTORY = DSTORY; window.__DSPOT = 
 import { DPER2, EN2, DSPOT2, DSTORY2 } from './darkdata2.js';
 export { ZONES, RAID_LINES } from './darkdata2.js';
 Object.assign(DPER, DPER2); Object.assign(EN, EN2); Object.assign(DSPOT, DSPOT2); DSTORY.push(...DSTORY2);
+// القسم 13 (أ): جناح للشمال + جبهة الشمال (الحلقة الأولى)
+import { DPER3, EN3, DSPOT3, DSTORY3 } from './darkdata3.js';
+export { NORTH_BARKS } from './darkdata3.js';
+Object.assign(DPER, DPER3); Object.assign(EN, EN3); Object.assign(DSPOT, DSPOT3); DSTORY.push(...DSTORY3);

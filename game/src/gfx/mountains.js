@@ -13,7 +13,8 @@ function fbm(x, z) { let s = 0, a = 0.5, f = 1; for (let i = 0; i < 5; i++) { s 
 // ريدج: قمم حادّة
 function ridge(x, z) { let s = 0, a = 0.55, f = 1; for (let i = 0; i < 4; i++) { const n = 1 - Math.abs(vnoise(x * f, z * f) * 2 - 1); s += a * n * n; a *= 0.5; f *= 2.1; } return s; }
 
-const SAND = new THREE.Color(0xc9a774), ROCK = new THREE.Color(0x8a6a4c), DARK = new THREE.Color(0x5e4a38), TOP = new THREE.Color(0xb8a48c);
+let SAND = new THREE.Color(0xc9a774), ROCK = new THREE.Color(0x8a6a4c), DARK = new THREE.Color(0x5e4a38), TOP = new THREE.Color(0xb8a48c);
+const PALS = { desert: [0xc9a774, 0x8a6a4c, 0x5e4a38, 0xb8a48c], snow: [0xe4e8ee, 0x7a7670, 0x55524e, 0xf4f6fa] };
 
 // شريط جبلي: من (ax,az) إلى (bx,bz) على الحافة الداخلية، ويمتد بعمق depth باتجاه (nx,nz) للخارج
 function strip(P, C, I, ax, az, bx, bz, nx, nz, depth, hMax, seed) {
@@ -29,7 +30,7 @@ function strip(P, C, I, ax, az, bx, bz, nx, nz, depth, hMax, seed) {
       // أطراف الشريط (الزوايا) تنزل تحت الأرض حتى تتداخل الشرائح بلا شقوق
       P.push(x, y, z);
       const k = Math.max(0, Math.min(1, y / (hMax * 0.9))), r = hash(x * 0.37, z * 0.71) * 0.12;
-      if (k < 0.12) tc.copy(SAND).lerp(ROCK, k / 0.12); else if (k < 0.7) tc.copy(ROCK).lerp(DARK, (k - 0.12) / 0.58 * 0.7); else tc.copy(DARK).lerp(TOP, (k - 0.7) / 0.3);
+      if (SAND.r > 0.85 && k > 0.55) tc.copy(DARK).lerp(TOP, Math.min(1, (k - 0.55) / 0.2)); else if (k < 0.12) tc.copy(SAND).lerp(ROCK, k / 0.12); else if (k < 0.7) tc.copy(ROCK).lerp(DARK, (k - 0.12) / 0.58 * 0.7); else tc.copy(DARK).lerp(TOP, (k - 0.7) / 0.3);
       tc.offsetHSL(0, 0, r - 0.06); C.push(tc.r, tc.g, tc.b);
     }
   }
@@ -38,7 +39,8 @@ function strip(P, C, I, ax, az, bx, bz, nx, nz, depth, hMax, seed) {
 }
 
 // bounds: [x0, z0, x1, z1] حافة المنطقة اللي يتمشّى بيها اللاعب؛ extra: شرائح إضافية [ax,az,bx,bz,nx,nz,depth,h]
-export function buildMountains(bounds, extra = []) {
+export function buildMountains(bounds, extra = [], pal = 'desert') {
+  [SAND, ROCK, DARK, TOP] = PALS[pal].map(c => new THREE.Color(c));
   const [x0, z0, x1, z1] = bounds, P = [], C = [], I = [], D = 150, m = 160;
   strip(P, C, I, x1 + m, z0, x0 - m, z0, 0, -1, D, 70, 1.3);  // الشمال
   strip(P, C, I, x1, z1 + m, x1, z0 - m, 1, 0, D, 80, 7.1);   // الشرق
@@ -53,10 +55,10 @@ export function buildMountains(bounds, extra = []) {
   return mesh;
 }
 // أرض ترابية تسدّ الفراغات (بين الشارع والجبل، أو بين الشارع والبنايات): خلايا 4م وين ما تحتها أي أرضية — ما عدا النهر
-export function buildGroundFill(world, bounds, margin = 170) {
+export function buildGroundFill(world, bounds, margin = 170, tint = null) {
   const [x0, z0, x1, z1] = [bounds[0] - margin, bounds[1] - margin, bounds[2] + margin, bounds[3] + margin], S = 4, P = [], C = [], I = [];
   const wet = (x, z) => (world.waters || []).some(w => x > w.x0 - S && x < w.x1 + S && z > w.z0 - S && z < w.z1 + S);
-  const col = (x, z) => { const n = Math.sin(x * 0.13 + z * 0.07) * 0.5 + Math.sin(x * 0.031 - z * 0.047) * 0.5, k = 0.9 + n * 0.08 + (Math.random() - 0.5) * 0.05; return [0.49 * k, 0.408 * k, 0.32 * k]; };
+  const col = (x, z) => { const n = Math.sin(x * 0.13 + z * 0.07) * 0.5 + Math.sin(x * 0.031 - z * 0.047) * 0.5, k = 0.9 + n * 0.08 + (Math.random() - 0.5) * 0.05; return tint ? [tint[0] * k, tint[1] * k, tint[2] * k] : [0.49 * k, 0.408 * k, 0.32 * k]; };
   const quad = (ax, az, bx, bz) => { const i = P.length / 3; P.push(ax, -0.06, az, bx, -0.06, az, bx, -0.06, bz, ax, -0.06, bz); for (const [x, z] of [[ax, az], [bx, az], [bx, bz], [ax, bz]]) C.push(...col(x, z)); I.push(i, i + 2, i + 1, i, i + 3, i + 2); };
   for (let z = z0; z < z1; z += S) { let run = null;
     for (let x = x0; x <= x1; x += S) { const cx = x + S / 2, cz = z + S / 2, need = x < x1 && !wet(cx, cz) && world.groundBelow(cx, 6, cz, 0.3, 40) === null;

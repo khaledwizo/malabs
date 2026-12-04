@@ -127,16 +127,19 @@ export class Combat {
     const g = this.g, w = T.w; w.ehp = (w.ehp ?? 60) - dmg * (part === 'head' ? 1.6 : 1);
     if (g.fx) g.fx.blood(at, dir, Math.min(40, dmg), part === 'head', g.world); Audio.play(melee ? 'punch' : 'flesh', at);
     if (w.ehp > 0) { if (g.dark) g.dark.hitVillain(w); return; }
-    w.killed = true; w.path = null; w.dead = true; w.enemy = false; w.c.die(dir); setTimeout(() => { g.scene.remove(w.c.root); }, 45000);
+    w.killed = true; w.path = null; w.dead = true; w.enemy = false; w.c.die(dir); this.corpse(w.c); setTimeout(() => { g.scene.remove(w.c.root); }, 45000);
     if (g.fx && g.fx.bloodPool) setTimeout(() => g.fx.bloodPool([T.n.x, T.n.y || 0, T.n.z], g.world, 0.6), 600);
     Audio.play('bodyFall', [T.n.x, 0.3, T.n.z]); if (g.dark) g.dark.killVillain(w);
   }
+  // الجثّة تكمل حركة السقوط حتى تستقرّ على الأرض (الماشي الميّت ينشال من قائمة التحديث، فنحدّثه هنا)
+  corpse(c) { (this.corpses = this.corpses || []).push({ c, t: 0 }); }
+  updCorpses(dt) { const L = this.corpses; if (!L || !L.length) return; const cam = this.g.camera.position; for (const o of L) { o.t += dt; try { o.c.update(dt, cam); } catch (e) { o.t = 99; } } this.corpses = L.filter(o => o.t < 2.5); }
   hurtCiv(T, dmg, dir, at, mine, part, melee) {
     const g = this.g, C = g.city, c = T.c, hp = (this.hp.get(c) ?? 110) - dmg * (part === 'head' ? 1.8 : 1); this.hp.set(c, hp);
     if (g.fx) g.fx.blood(at, dir, Math.min(40, dmg), part === 'head', g.world); Audio.play(melee ? 'punch' : 'flesh', at);
     if (g.ambient) g.ambient.flee(at);
     if (hp > 0) { c.scare && c.scare(4); if (mine && C && C.on && !this.crimed.has(c)) { this.crimed.add(c); C.crime(1, 'اعتديتَ على أحد أهل السوق!', -4, true, [c.n.x, c.n.y || 0, c.n.z]); } return; }
-    c.die(dir); Audio.play('bodyFall', [c.n.x, 0.3, c.n.z]); if (g.fx && g.fx.bloodPool) setTimeout(() => g.fx.bloodPool([c.n.x, c.n.y || 0, c.n.z], g.world, 0.6), 600);
+    c.die(dir); this.corpse(c); Audio.play('bodyFall', [c.n.x, 0.3, c.n.z]); if (g.fx && g.fx.bloodPool) setTimeout(() => g.fx.bloodPool([c.n.x, c.n.y || 0, c.n.z], g.world, 0.6), 600);
     if (mine && C && C.on) C.crime(this.crimed.has(c) ? 1 : 2, 'قتلتَ أحد أهل السوق!', -10, true, [c.n.x, c.n.y || 0, c.n.z]);
     // بعد 3 دقائق ولمّا تكون بعيد: يرجع (مثل شخص جديد بمكانه)
     const back = () => { const me = g.mp; if (me && Math.hypot(me.pos[0] - c.n.x, me.pos[2] - c.n.z) < 45) return setTimeout(back, 15000); this.hp.delete(c); this.crimed.delete(c); c.revive(); };
@@ -155,7 +158,7 @@ export class Combat {
       return;
     }
     // قتل
-    if (T.kind === 'ped') { const w = T.w; w.knock = C ? C.t : 1; w.killed = true; w.path = null; w.dead = true; w.c.die(dir); setTimeout(() => { g.scene.remove(w.c.root); }, 45000); if (g.ambient) g.ambient.flee(at); if (mine && C) C.crime(this.crimed.has(key) ? 1 : 2, 'قتلتَ أحد المارّة!', -10, true, [T.n.x, T.n.y || 0, T.n.z]); }
+    if (T.kind === 'ped') { const w = T.w; w.knock = C ? C.t : 1; w.killed = true; w.path = null; w.dead = true; w.c.die(dir); this.corpse(w.c); setTimeout(() => { g.scene.remove(w.c.root); }, 45000); if (g.ambient) g.ambient.flee(at); if (mine && C) C.crime(this.crimed.has(key) ? 1 : 2, 'قتلتَ أحد المارّة!', -10, true, [T.n.x, T.n.y || 0, T.n.z]); }
     else if (T.kind === 'cop') { T.o.dead = true; T.o.dT = 0; T.o.m.deadT = -1; T.o.dieYaw = Math.atan2(dir[0], dir[2]); setTimeout(() => g.scene.remove(T.o.m.root), 40000); if (mine && C) C.crime(this.crimed.has(key) ? 1 : 3, 'قتلتَ شرطياً!', -15, 'cop'); }
     else if (T.kind === 'animal') { T.a.dead = true; if (T.a.m) T.a.m.rotation.z = Math.PI / 2; if (mine && C) C.crime(0, 'قتلتَ حيواناً بريئاً', -2); }
     if (g.fx && g.fx.bloodPool && T.kind !== 'animal') setTimeout(() => g.fx.bloodPool([T.n.x, T.n.y || 0, T.n.z], g.world, 0.6), 600);
@@ -210,7 +213,7 @@ export class Combat {
   openShop(kind) { const ui = this.g.ui; this.sync(); this.g.pause(); ui.shopTab = kind === 'ammo' ? 'ammo' : kind === 'armor' ? 'gear' : 'wpn'; ui.open('shop'); }
   // ===== تحديث كل إطار =====
   update(dt) {
-    if (!this.on) return; const g = this.g, me = g.mp; if (!me) return;
+    if (!this.on) return; const g = this.g, me = g.mp; if (!me) return; this.updCorpses(dt);
     if ((this.syncT -= dt) <= 0) { this.syncT = 2; this.sync(); }
     if (Input.take('score')) this.wheelOn ? this.closeWheel() : this.openWheel();
     const st = g.sim.nades.some(n => n.owner === me.id && n.kind === 'sticky'); document.body.classList.toggle('hasSticky', st);

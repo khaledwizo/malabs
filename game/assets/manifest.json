@@ -697,6 +697,22 @@
       "license": "CC0",
       "author": "Poly Haven (polyhaven.com)",
       "texSize": 512
+    },
+    {
+      "id": "tonk_base",
+      "kind": "zipfile",
+      "url": "https://opengameart.org/sites/default/files/tonk.zip",
+      "file": "tankbase.glb",
+      "license": "CC0",
+      "author": "Adalbertus Michael Georgios Bydgostiensis (opengameart.org/content/cool-low-poly-tonk) — دبّابات قافلة الشمال"
+    },
+    {
+      "id": "tonk_turret",
+      "kind": "zipfile",
+      "url": "https://opengameart.org/sites/default/files/tonk.zip",
+      "file": "turret.glb",
+      "license": "CC0",
+      "author": "Adalbertus Michael Georgios Bydgostiensis (opengameart.org/content/cool-low-poly-tonk) — دبّابات قافلة الشمال"
     }
   ]
 }

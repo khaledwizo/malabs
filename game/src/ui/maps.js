@@ -24,7 +24,7 @@ export class MapView {
   paint() {
     const c = document.createElement('canvas'); c.width = this.SW; c.height = this.SD; const x = c.getContext('2d'), w = this.w, b = w.b, k = this.k;
     // أرضية رملية مع ملمس خفيف
-    const g = x.createLinearGradient(0, 0, this.SW, this.SD); g.addColorStop(0, '#b9a37a'); g.addColorStop(1, '#a8916a'); x.fillStyle = g; x.fillRect(0, 0, this.SW, this.SD);
+    const snow = this.info && this.info.ground === 'snow', g = x.createLinearGradient(0, 0, this.SW, this.SD); g.addColorStop(0, snow ? '#e6eaf0' : '#b9a37a'); g.addColorStop(1, snow ? '#d2d8e0' : '#a8916a'); x.fillStyle = g; x.fillRect(0, 0, this.SW, this.SD);
     for (let i = 0; i < 3200; i++) { x.fillStyle = `rgba(${Math.random() < 0.5 ? '255,240,210' : '70,55,35'},${Math.random() * 0.06})`; x.fillRect(Math.random() * this.SW, Math.random() * this.SD, 2 + Math.random() * 3, 2 + Math.random() * 3); }
     // الماء
     const info = this.info || {};
@@ -38,6 +38,8 @@ export class MapView {
       else if (kind === 'beach') { const gr = x.createLinearGradient(0, Z, 0, Z + Dd); gr.addColorStop(0, '#e2cf9a'); gr.addColorStop(1, '#efe0b4'); x.fillStyle = gr; x.fillRect(X, Z, Wd, Dd); }
       else if (kind === 'quarry') { for (let i = 0; i < 4; i++) { const m = i * 5 * k; x.fillStyle = ['#a8895e', '#957650', '#816444', '#6e5438'][i]; x.fillRect(X + m, Z + m, Wd - 2 * m, Dd - 2 * m); } }
       else if (kind === 'village') { x.fillStyle = 'rgba(170,140,95,.55)'; x.fillRect(X, Z, Wd, Dd); }
+      else if (kind === 'gorge') { const gr = x.createLinearGradient(0, Z, 0, Z + Dd); gr.addColorStop(0, '#5a5650'); gr.addColorStop(0.5, '#2c2a28'); gr.addColorStop(1, '#5a5650'); x.fillStyle = gr; x.fillRect(X, Z, Wd, Dd); x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 1; for (let a = X; a < X + Wd; a += 6) { x.beginPath(); x.moveTo(a, Z); x.lineTo(a + 3, Z + 4); x.stroke(); x.beginPath(); x.moveTo(a, Z + Dd); x.lineTo(a + 3, Z + Dd - 4); x.stroke(); } }
+      else if (kind === 'ice') { x.fillStyle = '#a8c8dc'; x.fillRect(X, Z, Wd, Dd); }
       else if (kind === 'paved') { x.fillStyle = '#8d8a84'; x.fillRect(X, Z, Wd, Dd); }
       else if (kind === 'pen') { x.fillStyle = '#b39a62'; x.fillRect(X, Z, Wd, Dd); x.strokeStyle = '#5a3e20'; x.lineWidth = 2; x.strokeRect(X, Z, Wd, Dd); }
       else if (kind === 'grass') { x.fillStyle = '#5f9a48'; x.beginPath(); x.ellipse(X + Wd / 2, Z + Dd / 2, Wd / 2, Dd / 2, 0, 0, 7); x.fill(); }

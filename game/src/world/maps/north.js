@@ -1,0 +1,200 @@
+// القسم 13 (أ): «جبهة الشمال» — منطقة ثلجية منفصلة شمال العالم (تنوصل بالطيارة):
+// مدينة الثلج بشوارع مبلّطة بخطوط وإشارات وأرصفة وبنايات بثلج على السطوح، مطار الشمال، قرية، الوادي العميق
+// وجسره الحديدي الكبير (قوسان وشبكة دعامات — قسمه الوسطاني يُرسم بالتشغيل حتى ينهار بمهمّة «نسف الجسر»)،
+// وجسر حجري قديم، وطريق إمداد الغزاة ومعسكرهم وراء الوادي. التصادم حتمي (بذرة ثابتة) حتى يبني السيرفر نفس العالم
+import * as THREE from 'three';
+import { N, SOUTH_AIR } from './northdata.js';
+export { N, SOUTH_AIR };
+
+export function buildNorth(B, H) {
+  const { T, vis, MAT, signs, streetLamp } = H;
+  let sd = 1313; const R = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }, pick = a => a[Math.floor(R() * a.length)];
+  // عشوائية للزينة فقط (حتى ما يختلف تسلسل R بين السيرفر بلا رسم والعميل — التصادم لازم يطابق)
+  let sv = 7771; const Rv = () => { sv = (sv * 16807) % 2147483647; return sv / 2147483647; }, pickv = a => a[Math.floor(Rv() * a.length)];
+  const PI = Math.PI, [X0, Z0, X1, Z1] = N.rect, G = N.gorge, hw = N.hw;
+  const vbox = (x0, y0, z0, x1, y1, z1, m, o = {}) => { if (vis) B.box(x0, y0, z0, x1, y1, z1, m, { col: false, ...o }); };
+  const floor = (x0, z0, x1, z1, m, y = 0) => vbox(x0, y - 0.2, z0, x1, y, z1, m, { faces: 'py', ao: null });
+  const sign = (text, x, y, z, ry, w, opt) => { if (vis) signs.push({ text, x, y, z, ry, w, opt: opt || {} }); };
+
+  // ================= الأرض والحدود =================
+  // الأرض صلبة إلا الوادي (أرضه عميقة)
+  B.col(X0, -1, G.z1, X1, 0, Z1, MAT.sand); B.col(X0, -1, Z0, X1, 0, G.z0, MAT.sand);
+  B.col(X0, G.y - 1, G.z0, X1, G.y, G.z1, MAT.stone);
+  floor(X0, G.z1, X1, Z1, 'snow'); floor(X0, Z0, X1, G.z0, 'snow'); floor(X0, G.z0, X1, G.z1, 'snowDirty', G.y);
+  // حدود غير مرئية (الجبال وراها)
+  B.col(X0 - 6, 0, Z0 - 6, X1 + 6, 45, Z0); B.col(X0 - 6, 0, Z1, X1 + 6, 45, Z1 + 6); B.col(X0 - 6, 0, Z0, X0, 45, Z1); B.col(X1, 0, Z0, X1 + 6, 45, Z1);
+  B.col(X0 - 6, G.y, G.z0, X0, 45, G.z1); B.col(X1, G.y, G.z0, X1 + 6, 45, G.z1);
+
+  // ================= الوادي: جدران صخرية متكسّرة، ثلج بالحافّات، نهر متجمّد وصخور =================
+  for (const [ze, s] of [[G.z0, 1], [G.z1, -1]]) { // s: اتجاه داخل الوادي
+    for (let x = X0; x < X1; x += 6) {
+      if (Math.abs(x + 3 - N.bridge.x) < 7 || Math.abs(x + 3 - N.oldBridge.x) < 4) { /* تحت الجسور تبقى الجدران */ }
+      const j = R() * 1.6, steps = 4;
+      for (let k = 0; k < steps; k++) { const y0 = G.y + (k / steps) * -G.y, y1 = G.y + ((k + 1) / steps) * -G.y, inset = (steps - k) * 0.6 + j * (k % 2);
+        const za = s > 0 ? ze : ze - inset - 1.2, zb = s > 0 ? ze + inset + 1.2 : ze;
+        B.box(x, y0, Math.min(za, zb), x + 6.05, y1, Math.max(za, zb), k % 2 ? 'rockGrey' : 'rockDark'); }
+      vbox(x, -0.05, s > 0 ? ze - 1.4 : ze, x + 6.05, 0.12 + R() * 0.15, s > 0 ? ze : ze + 1.4, 'snow', { ao: null }); // ثلج على الحافّة
+      if (vis && Rv() < 0.35) B.geo(() => new THREE.DodecahedronGeometry(0.8 + Rv() * 1.2, 0), T(x + 3, 0.4, ze - s * (2 + Rv() * 3)), 'rockGrey'); // صخور على الحافّة
+    }
+    // حاجز حجري واطئ على الحافّة (ما توقع بالصدفة) عدا عند الجسرين
+    for (let x = X0; x < X1; x += 4) { if (Math.abs(x + 2 - N.bridge.x) < 8 || Math.abs(x + 2 - N.oldBridge.x) < 5) continue; B.box(x, 0, ze - (s > 0 ? 0.9 : -0.3), x + 3.6, 0.7, ze - (s > 0 ? 0.3 : -0.9), 'rockGrey'); }
+  }
+  // قاع الوادي: نهر متجمّد بالنص وصخور كبيرة
+  vbox(X0, G.y, -1533, X1, G.y + 0.05, -1527, 'ice', { faces: 'py', ao: null });
+  for (let i = 0; i < 60; i++) { const x = X0 + R() * (X1 - X0), z = G.z0 + 6 + R() * (G.z1 - G.z0 - 12), r = 0.8 + R() * 2.4; if (Math.abs(x - N.bridge.x) < 10 && i % 3) continue; B.col(x - r * 0.7, G.y, z - r * 0.7, x + r * 0.7, G.y + r * 1.1, z + r * 0.7, MAT.stone); if (vis) B.geo(() => new THREE.DodecahedronGeometry(r, 0), T(x, G.y + r * 0.45, z, Rv() * 6, 1, 0.8, 1), Rv() < 0.5 ? 'rockGrey' : 'rockDark'); }
+
+  // ================= الجسر الحديدي الكبير (طريق الجسر x=80) =================
+  { const Br = N.bridge, x0 = Br.x - Br.w / 2, x1 = Br.x + Br.w / 2, zA = G.z0 - 6, zB = G.z1 + 6, [m0, m1] = Br.mid;
+    // سطح الجسر: التصادم كامل (القسم الوسطاني نفسه يُرسم بالتشغيل ويُحجز بحواجز إذا انهار)
+    // الطرفان ثابتان، والقسم الوسطاني نسجّل أرقام صناديقه حتى نلغيها لمّا ينهار (src/game/north.js)
+    for (const [a, b] of [[zA, m0], [m1, zB]]) { B.col(x0, -1.2, a, x1, 0, b, MAT.metal); B.col(x0 - 0.5, 0, a, x0, 1.2, b, MAT.metal); B.col(x1, 0, a, x1 + 0.5, 1.2, b, MAT.metal); }
+    const W = B.w, k0 = W.mat.length; B.col(x0, -1.2, m0, x1, 0, m1, MAT.metal); B.col(x0 - 0.5, 0, m0, x0, 1.2, m1, MAT.metal); B.col(x1, 0, m0, x1 + 0.5, 1.2, m1, MAT.metal);
+    W.northDeck = [k0, k0 + 1, k0 + 2];
+    if (vis) {
+      // الطرفان الثابتان: بلاطة خرسانية، عوارض حديد، دربزين، أعمدة إنارة
+      for (const [a, b] of [[zA, m0], [m1, zB]]) {
+        B.box(x0, -1.2, a, x1, 0.02, b, 'asphalt', { col: false });
+        B.box(x0 - 0.6, -2.4, a, x0, 0.05, b, 'rust', { col: false }); B.box(x1, -2.4, a, x1 + 0.6, 0.05, b, 'rust', { col: false });
+        for (let z = a; z < b; z += 2) for (const xx of [x0 - 0.35, x1 + 0.35]) B.box(xx - 0.06, 0, z, xx + 0.06, 1.15, z + 0.12, 'iron', { col: false });
+        for (const xx of [x0 - 0.35, x1 + 0.35]) { B.box(xx - 0.09, 1.05, a, xx + 0.09, 1.2, b, 'iron', { col: false }); B.box(xx - 0.07, 0.55, a, xx + 0.07, 0.65, b, 'iron', { col: false }); }
+        for (let z = a; z < b; z += 3) B.box(Br.x - 0.08, 0.021, z, Br.x + 0.08, 0.03, z + 1.5, 'paintWhite', { col: false, faces: 'py', ao: null });
+      }
+      // القوسان الحديديّان تحت السطح: من الدعامتين (عمق 26م) للنص، بمقاطع متتالية
+      const arcY = t => -26 + 24 * Math.sin(Math.PI * t), aZ0 = G.z0 + 1, aZ1 = G.z1 - 1;
+      for (const xr of [x0 + 0.6, x1 - 0.6]) {
+        const n = 26; for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, za = aZ0 + (aZ1 - aZ0) * t0, zb = aZ0 + (aZ1 - aZ0) * t1, ya = arcY(t0), yb = arcY(t1), L = Math.hypot(zb - za, yb - ya), ang = Math.atan2(yb - ya, zb - za);
+          const zm = (za + zb) / 2; if (zm > m0 - 0.5 && zm < m1 + 0.5) continue; // قوس الوسط يُرسم بالتشغيل (ينهار ويّا الجسر)
+          B.geo(() => new THREE.BoxGeometry(1.1, 1.3, L + 0.1), T(xr, (ya + yb) / 2, zm, 0, 1, 1, 1, -ang), 'rust');
+          if (i % 2 === 0 && (za < m0 || za > m1)) { const yt = -1.2, h = yt - ya; if (h > 1) B.geo(() => new THREE.BoxGeometry(0.45, h, 0.45), T(xr, ya + h / 2, za), 'iron'); } }
+        // دعامات خرسانية على جدار الوادي
+        for (const zz of [aZ0, aZ1]) B.box(xr - 1.4, G.y, zz - 2, xr + 1.4, -24, zz + 2, 'concrete', { col: false });
+      }
+      // شبكة حديد بين القوسين (تقاطعات)
+      for (let i = 1; i < 13; i++) { const t = i / 13, z = aZ0 + (aZ1 - aZ0) * t, y = arcY(t); if (z > m0 - 1 && z < m1 + 1) continue; B.box(x0 + 0.6, y - 0.2, z - 0.2, x1 - 0.6, y + 0.2, z + 0.2, 'iron', { col: false }); }
+      // أعمدة إنارة على الجسر
+      for (const z of [zA + 2, zB - 2]) for (const xx of [x0 - 0.4, x1 + 0.4]) { B.box(xx - 0.1, 0, z - 0.1, xx + 0.1, 6, z + 0.1, 'iron', { col: false }); B.glow(xx + (xx < Br.x ? 0.8 : -0.8), 6, z, 0.4, 0xffd8a0, 1); }
+      sign('جسر الصمود', Br.x, 3.2, zB + 1.2, 0, 3.4, { bg: '#1d3a5a', fg: '#ffffff', nopoi: true });
+    }
+    // دعامات تصادم القوس (حتى ما تعبر من خلالها بقاع الوادي)
+    for (const xr of [x0 + 0.6, x1 - 0.6]) for (const zz of [G.z0 + 1, G.z1 - 1]) B.col(xr - 1.4, G.y, zz - 2, xr + 1.4, -24, zz + 2, MAT.stone);
+  }
+  // الجسر الحجري القديم (غرب): ضيّق بثلاث قناطر
+  { const x = N.oldBridge.x, w = N.oldBridge.w / 2, zA = G.z0 - 3, zB = G.z1 + 3;
+    B.col(x - w, -1.4, zA, x + w, 0, zB, MAT.stone); B.col(x - w - 0.5, 0, zA, x - w, 0.9, zB, MAT.stone); B.col(x + w, 0, zA, x + w + 0.5, 0.9, zB, MAT.stone);
+    if (vis) { B.box(x - w, -1.4, zA, x + w, 0.02, zB, 'stone', { col: false }); B.box(x - w - 0.5, 0, zA, x - w, 0.9, zB, 'brickPale', { col: false }); B.box(x + w, 0, zA, x + w + 0.5, 0.9, zB, 'brickPale', { col: false });
+      for (const z of [G.z0 + 14, -1530, G.z1 - 14]) B.box(x - w, G.y, z - 3, x + w, -1.4, z + 3, 'brickPale', { col: false }); }
+    for (const z of [G.z0 + 14, -1530, G.z1 - 14]) B.col(x - w, G.y, z - 3, x + w, -1.4, z + 3, MAT.stone);
+  }
+
+  // ================= مدينة الثلج =================
+  const cx0 = -230, cx1 = 120, cz0 = -1476, cz1 = -1236;
+  // الشوارع: إسفلت بخطوط وسط، أرصفة، أكوام ثلج
+  for (const z of N.ew) { floor(cx0, z - hw, cx1 + (z === N.ew[0] ? 400 : 0), z + hw, 'asphalt', 0.01); if (vis) { for (let x = cx0 + 2; x < cx1 + (z === N.ew[0] ? 395 : 0); x += 6) vbox(x, 0.015, z - 0.08, x + 3, 0.02, z + 0.08, 'paintWhite', { faces: 'py', ao: null }); for (const s of [-1, 1]) vbox(cx0, 0, z + s * hw - (s > 0 ? 0 : 1.8), cx1, 0.16, z + s * hw + (s > 0 ? 1.8 : 0), 'concrete', { ao: null }); } }
+  for (const x of N.ns) { floor(x - hw, cz0 - (x === N.bridge.x ? 24 : 0), x + hw, cz1 + hw, 'asphalt', 0.012); if (vis) for (let z = cz0; z < cz1; z += 6) vbox(x - 0.08, 0.017, z, x + 0.08, 0.022, z + 3, 'paintWhite', { faces: 'py', ao: null }); }
+  // إشارات المرور على التقاطعات
+  for (const x of N.ns) for (const z of N.ew) { const px = x + hw + 0.6, pz = z + hw + 0.6; B.col(px - 0.1, 0, pz - 0.1, px + 0.1, 4, pz + 0.1, MAT.metal);
+    if (vis) { B.box(px - 0.08, 0, pz - 0.08, px + 0.08, 4, pz + 0.08, 'iron', { col: false }); B.box(px - 0.22, 3.1, pz - 0.18, px + 0.22, 4.3, pz + 0.18, 'dark', { col: false }); const on = Rv(); B.glow(px, 4.05, pz - 0.2, 0.16, on < 0.5 ? 0xff2a1a : 0x2a2a2a, 1); B.glow(px, 3.7, pz - 0.2, 0.16, on > 0.5 && on < 0.6 ? 0xffb020 : 0x2a2a2a, 1); B.glow(px, 3.35, pz - 0.2, 0.16, on >= 0.6 ? 0x2aff5a : 0x2a2a2a, 1); } }
+  // إنارة الشوارع
+  for (const z of N.ew) for (let x = cx0 + 8; x < cx1; x += 22) streetLamp(x, z - hw - 0.9, 0xffe2b8, 2.4, 13, 0, 0);
+  // البنايات: كتل بين الشوارع، بنايات 2–5 طوابق بنوافذ وشرفات، وثلج على السطوح والحافّات
+  const WALLS = ['brickPale', 'plasterWhite', 'concrete', 'brickRed', 'plasterBlue', 'plasterOchre'];
+  const SHOPS = ['مطعم الثلج', 'حلاق الجبهة', 'أزياء الشمال الشتوية', 'نادي الصمود', 'بنادق ومسدسات الشمال', 'مقهى الشتاء', 'صيدلية الجبهة', 'مخبز الشمال', 'مطعم الجبل'];
+  let shopI = 0;
+  const bld = (x0, z0, x1, z1, face) => {
+    const fl = 2 + Math.floor(R() * 4), h = fl * 3.3 + 0.6, wall = pick(WALLS);
+    B.box(x0, 0, z0, x1, h, z1, wall);
+    if (!vis) return;
+    // الثلج على السطح وحافّته المتدلّية
+    B.box(x0 - 0.15, h, z0 - 0.15, x1 + 0.15, h + 0.28, z1 + 0.15, 'snow', { col: false });
+    for (let k = 0; k < 3; k++) if (Rv() < 0.6) B.geo(() => new THREE.SphereGeometry(0.6 + Rv() * 0.6, 7, 5, 0, PI * 2, 0, PI / 2), T(x0 + 1 + Rv() * (x1 - x0 - 2), h + 0.25, z0 + 1 + Rv() * (z1 - z0 - 2), 0, 1, 0.5, 1), 'snow');
+    // الواجهة: نوافذ بكل طابق وحافّة ثلج تحت كل صف
+    const fz = face === 's' ? z1 : z0, out = face === 's' ? 1 : -1, L = x1 - x0;
+    for (let f = 0; f < fl; f++) { const y = f * 3.3 + 1.2; if (f === 0 && L > 7) continue;
+      for (let u = 0.9; u < L - 1.4; u += 2.4) { vbox(x0 + u, y, fz - 0.04 * -out, x0 + u + 1.2, y + 1.5, fz + 0.05 * out, Rv() < 0.25 ? 'glow' : 'glassDark'); vbox(x0 + u - 0.1, y - 0.12, Math.min(fz, fz + 0.35 * out), x0 + u + 1.3, y, Math.max(fz, fz + 0.35 * out), 'snow'); }
+      if (f > 0 && Rv() < 0.35) { const u = 1 + Rv() * (L - 4); vbox(x0 + u, y - 0.25, Math.min(fz, fz + 1.1 * out), x0 + u + 2.6, y - 0.1, Math.max(fz, fz + 1.1 * out), 'concrete'); vbox(x0 + u, y - 0.1, fz + 1.05 * out - 0.04, x0 + u + 2.6, y + 0.8, fz + 1.05 * out + 0.04, 'iron'); } }
+    // الطابق الأرضي: محل بلافتة إذا الواجهة عريضة
+    if (L > 7) { vbox(x0 + 1, 0, Math.min(fz, fz + 0.06 * out), x1 - 1, 2.6, Math.max(fz, fz + 0.06 * out), 'glassDark'); vbox(x0 + 0.6, 2.7, Math.min(fz, fz + 0.9 * out), x1 - 0.6, 2.85, Math.max(fz, fz + 0.9 * out), pickv(['paintRed', 'woodGreen', 'woodBlue', 'iron']));
+      if (shopI < SHOPS.length && Rv() < 0.75) sign(SHOPS[shopI++], (x0 + x1) / 2, 3.35, fz + 0.12 * out, face === 's' ? 0 : PI, Math.min(5, L - 2), { bg: pickv(['#1d3a5a', '#5a1d1d', '#1d4a2a', '#3a2a1a']), fg: '#ffffff' }); }
+    else { const u = L / 2 - 0.6; vbox(x0 + u, 0, Math.min(fz, fz + 0.07 * out), x0 + u + 1.2, 2.2, Math.max(fz, fz + 0.07 * out), pickv(['woodBlue', 'paintRed', 'woodDark'])); }
+  };
+  const xs = N.ns, zs = N.ew;
+  for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < zs.length - 1; j++) {
+    const bx0 = xs[i] + hw + 2, bx1 = xs[i + 1] - hw - 2, bz0 = zs[j + 1] + hw + 2, bz1 = zs[j] - hw - 2; // (z سالب: zs[j] أكبر)
+    if (bx1 - bx0 < 8) continue; const depth = Math.min(16, (bz1 - bz0) / 2 - 2);
+    for (const face of ['s', 'n']) { let x = bx0; while (x < bx1 - 6) { const w = Math.min(bx1 - x, 8 + R() * 8); if (bx1 - x - w < 6) { bld(x, face === 's' ? bz1 - depth : bz0, bx1, face === 's' ? bz1 : bz0 + depth, face); break; } bld(x, face === 's' ? bz1 - depth : bz0, x + w - 0.3, face === 's' ? bz1 : bz0 + depth, face); x += w; } }
+    // ساحة داخلية: ثلج وأشجار صنوبر عارية
+    if (vis) for (let k = 0; k < 3; k++) { const tx = bx0 + 4 + Rv() * (bx1 - bx0 - 8), tz = (bz0 + bz1) / 2 + (Rv() - 0.5) * 4; B.geo(() => new THREE.ConeGeometry(1.2, 4.5, 7), T(tx, 2.6, tz), 'leafGreen'); B.geo(() => new THREE.ConeGeometry(1.25, 1.4, 7), T(tx, 4.4, tz), 'snow'); B.box(tx - 0.12, 0, tz - 0.12, tx + 0.12, 0.9, tz + 0.12, 'woodDark', { col: false }); }
+  }
+  // ساحة وسط المدينة ونصب ولافتة
+  sign('مدينة الثلج — جبهة الشمال', -95, 4.2, N.ew[0] + hw + 0.2, PI, 6, { bg: '#1d3a5a', fg: '#ffffff', nopoi: true });
+  // سيّارات واقفة مغطّاة ثلج (كتل) على جوانب الشوارع
+  if (vis) for (let i = 0; i < 26; i++) { const z = pickv(zs), x = cx0 + 10 + Rv() * (cx1 - cx0 - 20), s = Rv() < 0.5 ? -1 : 1, zz = z + s * (hw - 1.3); if (N.ns.some(nx => Math.abs(nx - x) < hw + 4)) continue; const col = pickv(['paintRed', 'woodBlue', 'paintWhite', 'dark', 'iron']);
+    B.box(x - 2.1, 0.25, zz - 0.85, x + 2.1, 1.05, zz + 0.85, col, { col: false }); B.box(x - 1.2, 1.05, zz - 0.8, x + 1.0, 1.55, zz + 0.8, 'glassDark', { col: false }); B.box(x - 1.25, 1.55, zz - 0.82, x + 1.05, 1.7, zz + 0.82, 'snow', { col: false });
+    for (const a of [-1.4, 1.4]) for (const b of [-0.8, 0.8]) B.geo(() => new THREE.CylinderGeometry(0.33, 0.33, 0.22, 10), T(x + a, 0.33, zz + b, 0, 1, 1, 1, PI / 2), 'rubber'); }
+
+  // ================= مطار الشمال =================
+  { const A = N.airport;
+    floor(A.x0, A.z0, A.x1, A.z1, 'asphalt', 0.02); floor(240, -1243, 410, A.z0, 'concrete', 0.015); // المدرج والساحة بينه وبين الشارع
+    if (vis) { for (let x = A.x0 + 6; x < A.x1 - 6; x += 12) vbox(x, 0.025, -1205.3, x + 6, 0.03, -1204.7, 'paintWhite', { faces: 'py', ao: null });
+      for (let x = A.x0; x <= A.x1; x += 10) for (const z of [A.z0 + 0.4, A.z1 - 0.4]) B.glow(x, 0.25, z, 0.22, 0xffe08a, 1);
+      for (const x of [A.x0 + 4, A.x1 - 4]) for (let z = A.z0 + 2; z < A.z1 - 1; z += 2.2) vbox(x - 0.4, 0.025, z, x + 0.4, 0.03, z + 1.2, 'paintWhite', { faces: 'py', ao: null }); }
+    // الحظيرة (ظهرها للشارع ومفتوحة صوب المدرج) وبرج المراقبة ومبنى المطار
+    const hx0 = 290, hx1 = 322, hz0 = -1242, hz1 = -1220; B.box(hx0, 0, hz0, hx1, 9, hz0 + 0.6, 'iron'); B.box(hx0, 0, hz0, hx0 + 0.6, 9, hz1, 'iron'); B.box(hx1 - 0.6, 0, hz0, hx1, 9, hz1, 'iron');
+    if (vis) { B.box(hx0 - 0.5, 9, hz0 - 0.5, hx1 + 0.5, 9.5, hz1 + 0.5, 'iron', { col: false }); B.box(hx0 - 0.6, 9.5, hz0 - 0.6, hx1 + 0.6, 9.8, hz1 + 0.6, 'snow', { col: false }); sign('حظيرة الطائرات', (hx0 + hx1) / 2, 8, hz1 + 0.1, 0, 4, { bg: '#2a2a2a', fg: '#ffffff', nopoi: true }); }
+    B.box(352, 0, -1242, 360, 15, -1234, 'concrete'); if (vis) { B.box(350.5, 15, -1243.5, 361.5, 18, -1232.5, 'glassDark', { col: false }); B.box(350, 18, -1244, 362, 18.5, -1232, 'snow', { col: false }); B.glow(356, 19.2, -1238, 0.4, 0xff3020, 1); }
+    B.box(372, 0, -1242, 396, 4.2, -1230, 'plasterWhite'); if (vis) { B.box(371.8, 4.2, -1242.2, 396.2, 4.5, -1229.8, 'snow', { col: false }); sign('مطار الشمال', 384, 3.4, -1229.9, 0, 5, { bg: '#1d3a5a', fg: '#ffffff' }); }
+    sign('موقف النقل — مطار الشمال', A.kiosk[0], 2.4, A.kiosk[1] - 0.6, 0, 3.4, { bg: '#1d3a5a', fg: '#ffffff', nopoi: true });
+    B.col(A.kiosk[0] - 1.2, 0, A.kiosk[1] - 1.6, A.kiosk[0] + 1.2, 2.2, A.kiosk[1] - 0.8, MAT.wood); vbox(A.kiosk[0] - 1.2, 0, A.kiosk[1] - 1.6, A.kiosk[0] + 1.2, 2.2, A.kiosk[1] - 0.8, 'woodBlue');
+    // سياج وراء المدرج
+    if (vis) for (let x = A.x0 - 6; x < A.x1 + 6; x += 3) vbox(x, 0, A.z1 + 5.9, x + 0.08, 2.2, A.z1 + 6.05, 'iron');
+    B.col(A.x0 - 6, 0, A.z1 + 5.9, A.x1 + 6, 2.2, A.z1 + 6.05, MAT.metal, 0);
+  }
+
+  // ================= قرية الشمال (شرق المدينة) =================
+  { const V = N.village; floor(V.x0, V.z0, V.x1, V.z1, 'snowDirty', 0.01);
+    for (let i = 0; i < 11; i++) { const x = V.x0 + 6 + (i % 6) * 19 + R() * 3, z = i < 6 ? V.z0 + 6 : V.z1 - 18, w = 7 + R() * 4, d = 7 + R() * 4; B.box(x, 0, z, x + w, 3.2 + R() * 1.2, z + d, pick(['mud', 'brickPale', 'plasterWhite']));
+      if (vis) { B.geo(() => new THREE.ConeGeometry(Math.max(w, d) * 0.72, 2.2, 4), T(x + w / 2, 5.1, z + d / 2, PI / 4), 'snow'); const dz = i < 6 ? z + d : z; B.box(x + w / 2 - 0.6, 0, dz - 0.05, x + w / 2 + 0.6, 2.1, dz + 0.05, pickv(['woodBlue', 'woodDark', 'paintRed']), { col: false }); } }
+    floor(cx1, V.c[1] - 3.5, V.x0, V.c[1] + 3.5, 'snowDirty', 0.011); // درب ترابي من المدينة للقرية
+    sign('قرية الجبل', V.x0 - 1, 2.6, V.c[1], -PI / 2, 3, { bg: '#3a2a1a', fg: '#fff0d0', nopoi: true });
+  }
+
+  // ================= طريق الإمداد ومعسكر الغزاة (شمال الوادي) =================
+  { const S = N.supply; for (let i = 0; i < S.length - 1; i++) floor(Math.min(S[i][0], S[i + 1][0]), S[i][1] - 5, Math.max(S[i][0], S[i + 1][0]), S[i][1] + 5, 'snowDirty', 0.012);
+    floor(N.bridge.x - 6, G.z0 - 16, N.bridge.x + 6, G.z0 - 6, 'snowDirty', 0.013); floor(N.oldBridge.x - 3, S[0][1] + 5, N.oldBridge.x + 3, G.z0 - 3, 'snowDirty', 0.013);
+    const Bs = N.base; floor(Bs.x0, Bs.z0, Bs.x1, Bs.z1 - 3, 'snowDirty', 0.014);
+    // سواتر رملية، أبراج، خيم، حاويات
+    const bag = (x0, z0, x1, z1) => { B.box(x0, 0, z0, x1, 1.1, z1, 'sack'); if (vis) B.box(x0, 1.1, z0, x1, 1.25, z1, 'snow', { col: false }); };
+    bag(Bs.x0, Bs.z1 - 3, Bs.c[0] - 8, Bs.z1 - 2); bag(Bs.c[0] + 8, Bs.z1 - 3, Bs.x1, Bs.z1 - 2); bag(Bs.x0, Bs.z0, Bs.x0 + 1, Bs.z1 - 3); bag(Bs.x1 - 1, Bs.z0, Bs.x1, Bs.z1 - 3);
+    for (const [tx, tz] of [[Bs.x0 + 4, Bs.z1 - 6], [Bs.x1 - 4, Bs.z1 - 6]]) { for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) B.box(tx + a * 1.3 - 0.12, 0, tz + b * 1.3 - 0.12, tx + a * 1.3 + 0.12, 6, tz + b * 1.3 + 0.12, 'iron'); B.box(tx - 1.8, 6, tz - 1.8, tx + 1.8, 6.2, tz + 1.8, 'wood'); if (vis) { B.box(tx - 1.8, 6.2, tz - 1.8, tx + 1.8, 7.2, tz - 1.7, 'sack', { col: false }); B.box(tx - 2, 8.4, tz - 2, tx + 2, 8.7, tz + 2, 'snow', { col: false }); for (const [a, b] of [[-1, -1], [1, 1]]) B.box(tx + a * 1.7 - 0.06, 6.2, tz + b * 1.7 - 0.06, tx + a * 1.7 + 0.06, 8.4, tz + b * 1.7 + 0.06, 'iron', { col: false }); } }
+    for (let i = 0; i < 5; i++) { const x = Bs.x0 + 18 + i * 26, z = Bs.z0 + 14; B.box(x - 4, 0, z - 3, x + 4, 0.2, z + 3, 'wood'); if (vis) { B.geo(() => new THREE.CylinderGeometry(3, 3, 8, 3, 1, false, 0, PI), T(x, 0.2, z, PI / 2, 1, 1, 1, 0, PI / 2), 'clothGreen'); B.geo(() => new THREE.CylinderGeometry(3.05, 3.05, 7.6, 3, 1, false, PI / 3, PI / 3), T(x, 0.25, z, PI / 2, 1, 1, 1, 0, PI / 2), 'snow'); } B.col(x - 3.2, 0, z - 2.6, x + 3.2, 2.4, z + 2.6, MAT.cloth); }
+    for (let i = 0; i < 4; i++) { const x = Bs.x0 + 30 + i * 30, z = Bs.z1 - 14; B.box(x - 1.2, 0, z - 3, x + 1.2, 2.6, z + 3, pick(['woodGreen', 'rust', 'iron'])); if (vis) B.box(x - 1.25, 2.6, z - 3.05, x + 1.25, 2.85, z + 3.05, 'snow', { col: false }); }
+    sign('RESTRICTED — NO ENTRY', Bs.c[0], 2.2, Bs.z1 - 1.9, 0, 4, { bg: '#c8b020', fg: '#1a1a1a', nopoi: true });
+    // عشّ القنّاص: برج حجري على حافّة الوادي الشمالية (غرب)
+    // عشّ القنّاص: نصف دائرة أكياس رمل مفتوحة من الخلف، وسقيفة خشب مغطّاة ثلجاً، يطلّ على الوادي والجسر الحجري
+    { const [sx, sz] = N.sniperNest; bag(sx - 3, sz + 1.6, sx + 3, sz + 2.4); bag(sx - 3, sz - 1.6, sx - 2.2, sz + 1.6); bag(sx + 2.2, sz - 1.6, sx + 3, sz + 1.6);
+      for (const [a, b] of [[-2.6, -1.8], [2.6, -1.8], [-2.6, 2.0], [2.6, 2.0]]) B.box(sx + a - 0.08, 0, sz + b - 0.08, sx + a + 0.08, 2.4, sz + b + 0.08, 'wood');
+      if (vis) { B.box(sx - 3, 2.4, sz - 2.2, sx + 3, 2.5, sz + 2.6, 'wood', { col: false }); B.box(sx - 3.1, 2.5, sz - 2.3, sx + 3.1, 2.75, sz + 2.7, 'snow', { col: false }); B.box(sx - 1, 1.1, sz + 2.0, sx + 1, 1.3, sz + 2.45, 'clothGreen', { col: false }); } }
+  }
+  // ================= شبكة الملاحة: حتى يمشي أهل المدينة والحرّاس والجنود بالشوارع والمعسكر (بدونها يحسبون الطريق من بغداد!) =================
+  { const nd = (x, z) => B.node(x, 0, z), S = 7;
+    for (const z of N.ew) for (let x = cx0 + 2; x <= (z === N.ew[0] ? 500 : cx1); x += S) { nd(x, z - 3.2); nd(x, z + 3.2); }
+    for (const x of N.ns) for (let z = cz0 - (x === N.bridge.x ? 20 : 0); z <= cz1; z += S) { nd(x - 3.2, z); nd(x + 3.2, z); }
+    for (let x = N.bridge.x + 7; x < N.village.x0; x += S) nd(x, N.village.c[1]);
+    for (let x = N.village.x0 + 3; x < N.village.x1; x += S) for (let z = N.village.z0 + 3; z < N.village.z1; z += S) nd(x, z);
+    for (let x = 242; x < 410; x += S) for (let z = -1241; z < -1206; z += S) nd(x, z);
+    for (let x = X0 + 6; x < X1 - 6; x += S) { nd(x, N.supply[0][1]); nd(x, G.z1 + 6); nd(x, G.z1 + 13); }
+    for (let x = X0 + 6; x < 30; x += S) { nd(x, G.z0 - 5); nd(x, G.z0 - 11); }
+    for (const bx of [N.bridge.x, N.oldBridge.x]) for (let z = G.z0 - 8; z <= G.z1 + 8; z += 6) nd(bx, z);
+    const Bs = N.base; for (let x = Bs.x0 + 3; x < Bs.x1 - 2; x += S) for (let z = Bs.z0 + 3; z < Bs.z1 - 3; z += S) nd(x, z);
+    for (let z = Bs.z1 - 2; z <= N.supply[0][1]; z += 3) nd(Bs.c[0], z); // البوّابة
+    for (let x = N.ridge[0] - 14; x <= N.ridge[0] + 14; x += S) nd(x, N.ridge[1] + 4);
+  }
+  // ================= المطار الصغير (جنوب — آخر الطريق السريع) =================
+  { const A = SOUTH_AIR; floor(A.x0, A.z0, A.x1, A.z1, 'asphalt', 0.02);
+    if (vis) { for (let x = A.x0 + 4; x < A.x1 - 4; x += 10) vbox(x, 0.025, -63.2, x + 5, 0.03, -62.8, 'paintWhite', { faces: 'py', ao: null }); for (let x = A.x0; x <= A.x1; x += 8) for (const z of [A.z0 + 0.3, A.z1 - 0.3]) B.glow(x, 0.22, z, 0.2, 0xffe08a, 1);
+      sign('المطار الصغير — رحلات جبهة الشمال', 766, 3, -45.9, 0, 5, { bg: '#1d3a5a', fg: '#ffffff' }); B.box(762, 0, -52, 772, 3.2, -46, 'plasterWhite', { col: false }); B.glow(745, 6, -50, 0.4, 0xff3020, 1); B.box(744.8, 0, -50.2, 745.2, 6, -49.8, 'iron', { col: false }); }
+    B.col(762, 0, -52, 772, 3.2, -46, MAT.plaster);
+    sign('موقف النقل — المطار الصغير', A.kiosk[0], 2.4, A.kiosk[1] - 0.75, PI, 3.2, { bg: '#1d3a5a', fg: '#ffffff', nopoi: true });
+    B.col(A.kiosk[0] - 1.2, 0, A.kiosk[1] - 0.7, A.kiosk[0] + 1.2, 2.2, A.kiosk[1] + 0.1, MAT.wood); vbox(A.kiosk[0] - 1.2, 0, A.kiosk[1] - 0.7, A.kiosk[0] + 1.2, 2.2, A.kiosk[1] + 0.1, 'woodBlue');
+  }
+}

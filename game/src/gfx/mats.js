@@ -92,6 +92,12 @@ export function makeMaterials(Q) {
   mk('plasterBurnt', TX.plaster(S, { base: [118, 104, 92], seed: 93, cracks: 9 }), 2.6, { rough: 0.97 });
   mk('graveDirt', TX.sand(half, { base: [104, 90, 74], seed: 23 }), 4, { rough: 1 });
   mk('basalt', TX.stoneFloor(half, { base: [44, 44, 48], tiles: 1, seed: 87 }), 1.4, { rough: 0.6, metal: 0.05 });
+  // القسم 13 — جبهة الشمال: ثلج، جليد، صخور الوادي
+  mk('snow', TX.sand(half, { base: [232, 236, 242], seed: 131 }), 5, { rough: 0.85 });
+  mk('snowDirty', TX.sand(half, { base: [196, 198, 200], seed: 137 }), 4, { rough: 0.9 });
+  mk('ice', TX.plaster(half, { base: [190, 214, 228], seed: 141, cracks: 4 }), 3, { rough: 0.25, metal: 0.05 });
+  mk('rockGrey', TX.plaster(half, { base: [112, 108, 104], seed: 151, cracks: 8 }), 3.5, { rough: 0.95 });
+  mk('rockDark', TX.plaster(half, { base: [78, 74, 72], seed: 157, cracks: 9 }), 3, { rough: 0.95 });
   mk('grass', TX.sand(half, { base: [78, 108, 56], seed: 12 }), 3, { rough: 1 });
   mk('tileGreen', TX.tile(half, { bg: '#1d6a3c', acc: '#d8b44a', line: '#f2e6b4', white: '#e6efe0', n: 2 }), 0.9, { rough: 0.35 });
   mk('paintRed', null, 1, { color: 0xa3221e, rough: 0.5, metal: 0.35 });

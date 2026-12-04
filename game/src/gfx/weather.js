@@ -29,6 +29,9 @@ export class Weather {
     // طقس متغيّر: مطر قصير، غبار الإعصار، وليل هادئ
     PRESETS.rain = { ...PRESETS.storm, sunI: 1.0, hemiI: 0.85, fogD: 0.011, rain: 0.85, wet: 0.7, bolt: 0.35, exp: 1.12, cloud: 0.88, mist: 0.25 };
     PRESETS.dust = { ...PRESETS.day, sunCol: 0xffc890, sunI: 1.5, hemiSky: 0xc8a070, hemiI: 0.8, sky: [0x8a6a48, 0xc49a6a, 0xd8b88a], fog: 0xc29a6a, fogD: 0.032, cloud: 0.8, cloudCol: 0xb08a5a, amb: 'dustwind', grade: [1.06, 0.98, 0.88, 0.95], mist: 0.2, sand: 1 };
+    // القسم 13: ثلج جبهة الشمال (نهار غائم بارد، وليل ثلجي) — نفس جزيئات المطر تصير ندف بطيئة عريضة
+    PRESETS.snow = { ...PRESETS.day, sunCol: 0xe8eef8, sunI: 1.7, hemiSky: 0xc8d4e4, hemiGround: 0xd8dde4, hemiI: 1.15, ambCol: 0xe6eef8, ambI: 0.3, sky: [0x6f82a0, 0xb4c0d0, 0xdfe4ea], fog: 0xd2d8e0, fogD: 0.0115, exp: 1.02, cloud: 0.85, cloudCol: 0xe4e8ee, amb: 'day', mist: 0.18, snow: 1, grade: [0.98, 1, 1.04, 0.9], lamps: 0.5 };
+    PRESETS.snowNight = { ...PRESETS.snow, sunDir: [0.34, 0.6, -0.58], sunCol: 0x9fb6e6, sunI: 0.7, hemiSky: 0x4a5a7c, hemiGround: 0x5a6070, hemiI: 0.85, ambCol: 0x8898c0, sky: [0x060a14, 0x182234, 0x2a3446], fog: 0x2a3240, fogD: 0.0125, exp: 1.45, night: 1, sunVis: 0, moon: 1, lamps: 2.6, glow: 1.8, amb: 'night', grade: [0.94, 1, 1.08, 0.78] };
     PRESETS.night = { ...PRESETS.horror, ghosts: 0, rain: 0, wet: 0, bolt: 0, mist: 0.12, fogD: 0.011, exp: 1.5, amb: 'night', lamps: 2.9, glow: 1.9 };
     this.cur = null;
     this.buildRoofMap();
@@ -73,10 +76,10 @@ export class Weather {
     const a = new Float32Array(n * 4); for (let i = 0; i < a.length; i++) a[i] = Math.random();
     g.setAttribute('aRnd', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = n;
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
-    this.rainU = { wRect2: { value: this.lakeRect() }, wRect: { value: this.riverRect() }, wY: { value: this.riverY }, t: { value: 0 }, cam: { value: new THREE.Vector3() }, rgt: { value: new THREE.Vector3(1, 0, 0) }, box: { value: new THREE.Vector3(34, 20, 34) }, speed: { value: 15 }, wind: { value: new THREE.Vector2(1.6, 0.6) }, alpha: { value: 0 }, roof: { value: this.roof.tex }, rect: { value: this.roof.rect }, col: { value: C(0xaebccc) } };
+    this.rainU = { wRect2: { value: this.lakeRect() }, wRect: { value: this.riverRect() }, wY: { value: this.riverY }, t: { value: 0 }, cam: { value: new THREE.Vector3() }, rgt: { value: new THREE.Vector3(1, 0, 0) }, box: { value: new THREE.Vector3(34, 20, 34) }, speed: { value: 15 }, shape: { value: new THREE.Vector2(1, 1) }, wind: { value: new THREE.Vector2(1.6, 0.6) }, alpha: { value: 0 }, roof: { value: this.roof.tex }, rect: { value: this.roof.rect }, col: { value: C(0xaebccc) } };
     const m = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, fog: false, uniforms: this.rainU,
-      vertexShader: `attribute vec4 aRnd; uniform float t, speed, wY; uniform vec3 cam, box, rgt; uniform vec2 wind; uniform sampler2D roof; uniform vec4 rect, wRect, wRect2; varying float vA; varying vec2 vU;
+      vertexShader: `attribute vec4 aRnd; uniform float t, speed, wY; uniform vec3 cam, box, rgt; uniform vec2 wind, shape; uniform sampler2D roof; uniform vec4 rect, wRect, wRect2; varying float vA; varying vec2 vU;
         void main(){
           float sp = speed * (0.8 + aRnd.w * 0.4), fall = t * sp;
           vec3 o = cam - box * 0.5;
@@ -90,8 +93,9 @@ export class Weather {
           if (p.x > wRect.x && p.x < wRect.z && p.z > wRect.y && p.z < wRect.w && rh < 0.05) rh = wY; if (p.x > wRect2.x && p.x < wRect2.z && p.z > wRect2.y && p.z < wRect2.w && rh < 0.05) rh = wY; // فوگ النهر: المطر يوصل لسطح الماي
           vec3 dir = normalize(vec3(wind.x, sp, wind.y));
           vec3 toC = p - cam; float dist = length(toC);
-          float len = 0.42 + aRnd.w * 0.25;
-          vec3 w = p + rgt * (position.x * (0.006 + dist * 0.0042)) + dir * (position.y * len);
+          float len = (0.42 + aRnd.w * 0.25) * shape.x;
+          p.x += sin(t * 1.3 + aRnd.x * 40.0) * (shape.y - 1.0) * 0.06; p.z += cos(t * 1.1 + aRnd.z * 40.0) * (shape.y - 1.0) * 0.06; // الندف تتمايل
+          vec3 w = p + rgt * (position.x * (0.006 + dist * 0.0042) * shape.y) + dir * (position.y * len);
           vA = (p.y > rh + 0.02 ? 1.0 : 0.0) * smoothstep(0.7, 2.2, dist) * (1.0 - smoothstep(box.x * 0.35, box.x * 0.5, dist));
           vU = position.xy + vec2(0.5, 0.0);
           gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
@@ -175,12 +179,12 @@ export class Weather {
   stateOf(id) {
     const P = PRESETS[id], c = h => new THREE.Color(h);
     return { id, P, sunDir: new THREE.Vector3(...P.sunDir).normalize(), sunCol: c(P.sunCol), sunI: P.sunI, hemiSky: c(P.hemiSky), hemiGround: c(P.hemiGround), hemiI: P.hemiI, ambCol: c(P.ambCol), ambI: P.ambI,
-      sky: P.sky.map(c), fog: c(P.fog), fogD: P.fogD, exp: P.exp, cloud: P.cloud, cloudCol: c(P.cloudCol), night: P.night, sunVis: P.sunVis, moon: P.moon, rain: P.rain, sand: P.sand || 0, wet: P.wet, lamps: P.lamps, glow: P.glow, mist: P.mist, deep: c(P.deep), grade: P.grade.slice(), bolt: P.bolt, ghosts: P.ghosts, amb: P.amb, mistCol: c(id.startsWith('horror') ? 0x55626f : 0x9aa6b2) };
+      sky: P.sky.map(c), fog: c(P.fog), fogD: P.fogD, exp: P.exp, cloud: P.cloud, cloudCol: c(P.cloudCol), night: P.night, sunVis: P.sunVis, moon: P.moon, rain: P.rain, sand: P.sand || 0, snow: P.snow || 0, wet: P.wet, lamps: P.lamps, glow: P.glow, mist: P.mist, deep: c(P.deep), grade: P.grade.slice(), bolt: P.bolt, ghosts: P.ghosts, amb: P.amb, mistCol: c(id.startsWith('horror') ? 0x55626f : 0x9aa6b2) };
   }
   mix(A, B, k) {
     const lc = (a, b) => a.clone().lerp(b, k), ln = (a, b) => a + (b - a) * k;
     return { id: k < 0.5 ? A.id : B.id, P: k < 0.5 ? A.P : B.P, sunDir: A.sunDir.clone().lerp(B.sunDir, k).normalize(), sunCol: lc(A.sunCol, B.sunCol), sunI: ln(A.sunI, B.sunI), hemiSky: lc(A.hemiSky, B.hemiSky), hemiGround: lc(A.hemiGround, B.hemiGround), hemiI: ln(A.hemiI, B.hemiI), ambCol: lc(A.ambCol, B.ambCol), ambI: ln(A.ambI, B.ambI),
-      sky: A.sky.map((x, i) => lc(x, B.sky[i])), fog: lc(A.fog, B.fog), fogD: ln(A.fogD, B.fogD), exp: ln(A.exp, B.exp), cloud: ln(A.cloud, B.cloud), cloudCol: lc(A.cloudCol, B.cloudCol), night: ln(A.night, B.night), sunVis: ln(A.sunVis, B.sunVis), moon: ln(A.moon, B.moon), rain: ln(A.rain, B.rain), sand: ln(A.sand || 0, B.sand || 0), wet: ln(A.wet, B.wet), lamps: ln(A.lamps, B.lamps), glow: ln(A.glow, B.glow), mist: ln(A.mist, B.mist), deep: lc(A.deep, B.deep), grade: A.grade.map((x, i) => ln(x, B.grade[i])), bolt: k < 0.6 ? A.bolt : B.bolt, ghosts: k < 0.5 ? A.ghosts : B.ghosts, amb: k < 0.5 ? A.amb : B.amb, mistCol: lc(A.mistCol, B.mistCol) };
+      sky: A.sky.map((x, i) => lc(x, B.sky[i])), fog: lc(A.fog, B.fog), fogD: ln(A.fogD, B.fogD), exp: ln(A.exp, B.exp), cloud: ln(A.cloud, B.cloud), cloudCol: lc(A.cloudCol, B.cloudCol), night: ln(A.night, B.night), sunVis: ln(A.sunVis, B.sunVis), moon: ln(A.moon, B.moon), rain: ln(A.rain, B.rain), sand: ln(A.sand || 0, B.sand || 0), snow: ln(A.snow || 0, B.snow || 0), wet: ln(A.wet, B.wet), lamps: ln(A.lamps, B.lamps), glow: ln(A.glow, B.glow), mist: ln(A.mist, B.mist), deep: lc(A.deep, B.deep), grade: A.grade.map((x, i) => ln(x, B.grade[i])), bolt: k < 0.6 ? A.bolt : B.bolt, ghosts: k < 0.5 ? A.ghosts : B.ghosts, amb: k < 0.5 ? A.amb : B.amb, mistCol: lc(A.mistCol, B.mistCol) };
   }
   apply(S) {
     this.S = S; const L = this.L, sky = this.sky.material.uniforms;
@@ -198,10 +202,11 @@ export class Weather {
     // البلل يتجمّع تدريجياً (update): هنا نحفظ الهدف فقط
     this.wetTarget = S.wet; this.rainNow = S.rain; if (this.wetNow === undefined) this.wetNow = S.wet * 0.3;
     // نفس جزيئات المطر تصير غبار بالعجاج: خيوط ترابية أفقية بطيئة
-    const sand = S.rain > 0.02 ? 0 : (S.sand || 0), R = this.rainU;
-    this.rain.visible = S.rain > 0.02 || sand > 0.02;
-    if (sand > 0.02) { R.alpha.value = 0.6 * sand; R.speed.value = 1.6; R.wind.value.set(11, 4); R.col.value.setHex(0xc9a06a); }
-    else { R.alpha.value = 0.5 * S.rain + (S.rain > 0.02 ? 0.12 : 0) * Math.min(1, S.rain * 4); R.speed.value = 15; R.wind.value.set(1.6, 0.6); R.col.value.setHex(0xaebccc); }
+    const sand = S.rain > 0.02 ? 0 : (S.sand || 0), snow = S.snow || 0, R = this.rainU;
+    this.rain.visible = S.rain > 0.02 || sand > 0.02 || snow > 0.02;
+    if (snow > 0.02) { R.alpha.value = 0.9 * snow; R.speed.value = 1.9; R.wind.value.set(0.9, 0.35); R.col.value.setHex(0xffffff); R.shape.value.set(0.16, 7); }
+    else if (sand > 0.02) { R.shape.value.set(1, 1); R.alpha.value = 0.6 * sand; R.speed.value = 1.6; R.wind.value.set(11, 4); R.col.value.setHex(0xc9a06a); }
+    else { R.shape.value.set(1, 1); R.alpha.value = 0.5 * S.rain + (S.rain > 0.02 ? 0.12 : 0) * Math.min(1, S.rain * 4); R.speed.value = 15; R.wind.value.set(1.6, 0.6); R.col.value.setHex(0xaebccc); }
     this.splash.visible = S.rain > 0.02; this.splU.alpha.value = S.rain;
     if (this.mist) { this.mist.visible = S.mist > 0.02; this.mistU.alpha.value = 0.2 * S.mist; this.mistU.col.value.copy(S.mistCol); }
     if (this.ambKind !== S.amb) { this.ambKind = S.amb; Audio.setAmbience(S.amb); }
@@ -219,7 +224,7 @@ export class Weather {
     const pm = this.kit.mats.puddle; if (pm) { const p = Math.max(0, w - 0.12) / 0.88; pm.mat.opacity = Math.min(0.8, p * 1.1); if (pm.mat.userData.th) pm.mat.userData.th.value = 0.95 - 0.7 * p; }
   }
   set(want) {
-    const id = this.pick(want); this.id = id; this.blend = null; this.plan = null;
+    const id = this.pick(want); this.id = id; this.blend = null; this.plan = null; this.zone = null;
     this.ambKind = null; this.apply(this.stateOf(id)); this.wetNow = this.wetTarget * 0.3; this.applyWet(this.wetNow); // بداية المطر: الأرض رطبة شوي بس
     this.ghost.visible = false; this.ghostState = null; this.ghostT = 20 + Math.random() * 25;
     this.boltT = 3 + Math.random() * 6; this.flash = 0;
@@ -241,10 +246,18 @@ export class Weather {
     // عجاج 40ث ← مطر 35ث ← نهار 3د ← غروب ينزل تدريجياً ← ليل ~3د ← ويعيد (نفسه باللوبي وبالمعارك)
     return [[T + 40, 'rain', 15], [T + 75, 'day', 25], [T + 255, 'sunset', 70], [T + 330, 'night', 110], [T + 520, 'dust', 30], [T + 520, 'again']]; // الليل ينزل تدريجياً (غروب دقيقة وربع، ليل دقيقتين)
   }
+  // منطقة بطقس خاص (الشمال: ثلج دائم) — جدول الطقس يستمرّ بالخلفية، وعند الخروج نرجع لطقسه الحالي
+  zoneMap(id) { return /night|horror/.test(id || '') ? 'snowNight' : 'snow'; }
+  setZone(z) {
+    if ((this.zone || null) === (z || null)) return;
+    if (z) { this.zoneBase = this.id; this.zone = z; this.blendTo(this.zoneMap(this.id), 2.5); }
+    else { const b = this.zoneBase || 'day'; this.zone = null; this.blendTo(b === 'menu' ? 'day' : b, 2.5); }
+  }
   tick(matchT) {
     if (!this.plan) return;
     while (this.plan.length && matchT >= this.plan[0][0]) {
       const [t0, id, dur] = this.plan.shift();
+      if (this.zone && id !== 'again') { if (id !== 'tornado') { this.zoneBase = id; const m = this.zoneMap(id); if (m !== this.id) this.blendTo(m, dur || 20); } continue; }
       if (id === 'again') { this.plan = this.cyclePlan(t0); continue; }
       if (id === 'tornado') { this.startTornado(15); continue; }
       if (dur) { this.blendTo(id, dur); continue; }

@@ -790,3 +790,12 @@ body.cine #dcTip{visibility:hidden}
 body.passed #hud,body.passed .touchUI,body.passed #toast2{opacity:.0;transition:opacity .3s}
 body.subs-big #dcSub{font-size:18px;max-width:min(760px,90vw)}body.subs-big #dcSub small{font-size:13px}
 body.subs-big #cine .ctext small.cen{font-size:15px}body.subs-big #cine .ctext{font-size:1.18em}
+/* القسم 13: مشهد انهيار الجسر (شريطان أسودان وعنوان) */
+#nCine{position:fixed;inset:0;pointer-events:none;z-index:45;display:none}
+#nCine.on{display:block;animation:ncIn .5s ease-out}
+#nCine i{position:absolute;left:0;right:0;height:11vh;background:#000}
+#nCine i:first-child{top:0}#nCine i:last-child{bottom:0}
+#nCine b{position:absolute;left:0;right:0;bottom:13vh;text-align:center;color:#fff;font:800 20px var(--fb);text-shadow:0 2px 10px #000;padding:0 8vw}
+@keyframes ncIn{from{opacity:0}to{opacity:1}}
+body.ncine #bottom,body.ncine #touch,body.ncine #mini,body.ncine #topbar,body.ncine #tl,body.ncine #qTrack,body.ncine #lobbyBar,body.ncine #cross,body.ncine #talk,body.ncine #useHint,body.ncine #vehHud,body.ncine #dcEye{visibility:hidden}
+body.kami #gl{filter:saturate(.4) contrast(1.25) brightness(1.08)}

@@ -75,7 +75,7 @@ export const Audio = {
   // صوت المحرّك (القسم 4): نبض أسطوانات + هدير + صفير، يتغيّر حسب السرعة والدواسة. kind: car | bike | tuk | truck | boat
   engineStart(kind) {
     if (!this.ctx) return; this.engineStop(); const c = this.ctx, t = c.currentTime, g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.setTargetAtTime(kind === 'boat' ? 0.14 : 0.18, t, 0.25); g.connect(this.out || c.destination);
-    const base = { car: 42, bike: 70, tuk: 58, truck: 28, boat: 48, sport: 55 }[kind] || 42;
+    const base = { car: 42, bike: 70, tuk: 58, truck: 28, boat: 48, sport: 55, plane: 34 }[kind] || 42;
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; lp.connect(g);
     const os = [[1, 'sawtooth', 0.5], [2, 'square', 0.12], [0.5, 'triangle', 0.45], [3.02, 'sawtooth', 0.06]].map(([m, ty, v]) => { const o = c.createOscillator(); o.type = ty; o.frequency.value = base * m; const og = c.createGain(); og.gain.value = v; o.connect(og); og.connect(lp); o.start(); return o; });
     const n = c.createBufferSource(); n.buffer = this.noise; n.loop = true; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = kind === 'boat' ? 380 : 260; bp.Q.value = 0.7; const ng = c.createGain(); ng.gain.value = kind === 'boat' ? 0.5 : 0.22; n.connect(bp); bp.connect(ng); ng.connect(g); n.start();
@@ -297,6 +297,10 @@ const SOUNDS = {
   heli: (A, pos, t) => { const o = A.out(pos, 1, 30, 220); for (let i = 0; i < 16; i++) A.nz(o, t + i * 0.14, 0.11, 160, 90, 1.2, 'lowpass', 0.9, 0.005); A.osc(o, t, 2.3, 92, 90, 'sawtooth', 0.04, 0.2); },
   fire: (A, pos, t) => { const o = A.out(pos, 0.8, 4, 60); A.nz(o, t, 1.2, 1200, 300, 0.6, 'lowpass', 0.9, 0.05); },
   bounce: (A, pos, t) => { const o = A.out(pos, 0.4, 2, 40); A.osc(o, t, 0.08, 900 + Math.random() * 400, 500, 'triangle', 0.4); },
+  // القسم 13: هدير قافلة المدرّعات، طلقة القنّاص البعيدة (صدى بالوادي)، وتنبيه لمعة المنظار
+  rumble: (A, pos, t) => { const o = A.out(pos, 1.1, 14, 160); A.nz(o, t, 3.6, 120, 90, 0.9, 'lowpass', 0.8, 0.6); A.osc(o, t, 3.4, 38, 34, 'sawtooth', 0.12, 0.5); },
+  sniper: (A, pos, t) => { const o = A.out(pos, 1.6, 20, 400); A.nz(o, t, 0.25, 3200, 300, 1.2, 'lowpass', 1); A.osc(o, t, 0.2, 120, 40, 'sine', 0.8); for (let i = 1; i < 4; i++) A.nz(o, t + i * 0.32, 0.4, 900, 200, 0.35 / i, 'lowpass', 0.8); },
+  glint: (A, pos, t) => { const o = A.out(null, 0.25); A.osc(o, t, 0.08, 2600, 3200, 'sine', 0.3); A.osc(o, t + 0.1, 0.08, 2600, 3200, 'sine', 0.25); },
   pin: (A, pos, t) => { const o = A.out(pos, 0.4, 1, 20); A.osc(o, t, 0.05, 3000, 2500, 'square', 0.2); A.nz(o, t + 0.05, 0.05, 4000, 2000, 2, 'bandpass', 0.5); },
   ring: (A, pos, t, o) => { const out = A.out(null, 0.25); A.osc(out, t, o.dur || 3, 3600, 3500, 'sine', 0.25); },
   roundStart: (A, pos, t) => { const o = A.out(null, 0.5); [523, 659, 784].forEach((f, i) => A.osc(o, t + i * 0.12, 0.35, f, f, 'triangle', 0.45)); },

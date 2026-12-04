@@ -66,7 +66,7 @@ for (const a of M.assets) {
       const ext = a.kind === 'glb' ? 'glb' : a.kind === 'ogg' ? 'ogg' : path.extname(a.url).slice(1) || 'bin';
       raw = path.join(cache, 'raw', a.id + '.' + ext); console.log(tag, await get(a.url, raw), (fs.statSync(raw).size / 1e6).toFixed(2) + ' MB');
     }
-    const isModel = a.kind === 'glb' || a.kind === 'polyhaven' || a.kind === 'zipobj' || a.kind === 'fbx7z', isOgg = a.kind === 'ogg' || (a.kind === 'zipfile' && /\.ogg$/i.test(a.file));
+    const isModel = a.kind === 'glb' || a.kind === 'polyhaven' || a.kind === 'zipobj' || a.kind === 'fbx7z' || (a.kind === 'zipfile' && /\.glb$/i.test(a.file)), isOgg = a.kind === 'ogg' || (a.kind === 'zipfile' && /\.ogg$/i.test(a.file));
     const key = crypto.createHash('sha1').update(JSON.stringify(a) + fs.statSync(raw).size + 'v2').digest('hex').slice(0, 10);
     const sub = isModel ? 'models' : isOgg ? 'sounds' : 'textures';
     const outExt = isModel ? 'glb' : isOgg ? 'ogg' : 'ktx2';

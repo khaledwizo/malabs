@@ -9,6 +9,7 @@ import { buildEastRoad } from './eastroad.js';
 import { buildInteriors } from './interiors.js';
 import { buildDarkCity } from './darkcity.js';
 import { buildNorthRoad } from './northroad.js';
+import { buildNorth } from './north.js';
 import { buildHighway, roadZ, MAP_ZONES } from './highway.js';
 
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), EU = new THREE.Euler();
@@ -786,6 +787,7 @@ export function buildSouq(B) {
   buildInteriors(B, { T, vis }); // دواخل المحلات
   buildDarkCity(B, { T, vis, MAT, F, signs }); // القسم 11: محلة الجهاد
   buildNorthRoad(B, { vis, streetLamp, signs, MAT }); // طريق الشمال: محلة الجهاد ↔ شارع أبي نؤاس
+  buildNorth(B, { T, vis, MAT, signs, streetLamp }); // القسم 13: جبهة الشمال الثلجية + المطار الصغير جنوباً
   return SOUQ_INFO;
 
   function boat(x, z, ry) {

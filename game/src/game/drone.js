@@ -18,13 +18,41 @@ export class Drone {
     Audio.droneStart && Audio.droneStart(); document.body.classList.add('drone');
     return true;
   }
+  // القسم 13: درون انتحاري (مهمّة «نسف الجسر») — يطير للأمام دائماً، تلفّه بالسحب أو العصا، القفز يسرّعه والانحناء يبطّئه،
+  // وينفجر بأوّل شي يصطدم بيه. o: { from:[x,y,z], yaw, time, onImpact(p), onEnd(reason) }
+  startKami(o) {
+    const g = this.g, me = g.mp; if (!me || !me.alive || this.on) return false;
+    this.on = true; this.kami = o; this.t = 0; this.home = me.pos.slice(); this.bomb = false; this.sp = 24;
+    this.pos = new THREE.Vector3(o.from[0], o.from[1], o.from[2]); this.vel = new THREE.Vector3(); this.yaw = o.yaw || 0; this.pitch = -0.15; this.tilt = 0;
+    const b = document.getElementById('dBomb'); if (b) b.classList.add('off'); const r = document.querySelector('#droneHud .rec'); if (r) r.textContent = '● REC · درون انتحاري — وجِّهه إلى الهدف';
+    Audio.droneStart && Audio.droneStart(); document.body.classList.add('drone', 'kami'); return true;
+  }
+  endKami(reason, p) {
+    const K = this.kami; if (!K) return; this.kami = null; this.on = false;
+    Audio.droneStop && Audio.droneStop(); document.body.classList.remove('drone', 'kami'); for (const m of this.marks) m.visible = false;
+    const r = document.querySelector('#droneHud .rec'); if (r) r.textContent = '● REC · درون استطلاع';
+    if (reason === 'impact' && K.onImpact) K.onImpact(p); else if (K.onEnd) K.onEnd(reason);
+  }
+  kamiControl(dt, mx, mz, up, down, lx, ly) {
+    this.yaw -= lx + mx * 1.4 * dt; this.pitch = Math.max(-1.3, Math.min(0.35, this.pitch - ly - mz * 0.9 * dt));
+    this.sp += ((up ? 36 : down ? 15 : 25) - this.sp) * Math.min(1, dt * 2);
+    const f = new THREE.Vector3(-Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), -Math.cos(this.yaw) * Math.cos(this.pitch));
+    this.vel.copy(f).multiplyScalar(this.sp); this.tilt += ((-mx * 0.35 - lx * 6) - this.tilt) * Math.min(1, dt * 4);
+    const W = this.g.world, p = this.pos, n = p.clone().addScaledVector(this.vel, dt); n.y = Math.min(140, n.y);
+    // اصطدام: جدار/أرض/سطح الجسر — أو نزل تحت قاع الوادي
+    const hit = W.ray(p.x, p.y, p.z, f.x, f.y, f.z, this.sp * dt + 0.4, 6);
+    if (hit || W.overlap(n.x, n.y - 0.25, n.z, 0.3, 0.5) || n.y < -60) { const q = hit ? p.clone().addScaledVector(f, hit.t) : n; this.endKami('impact', [q.x, q.y, q.z]); return; }
+    p.copy(n); Audio.droneSet && Audio.droneSet(Math.min(1, this.sp / 30), p);
+  }
   stop() {
+    if (this.kami) { this.endKami('abort'); return; }
     if (!this.on) return; this.on = false; this.cdUntil = this.g.t + DRONE_CD;
     Audio.droneStop && Audio.droneStop(); document.body.classList.remove('drone');
     for (const m of this.marks) m.visible = false;
   }
   // تحكّم: الجويستك يحرّك، السحب يلفّ الكاميرا، القفز يصعد والانحناء ينزل
   control(dt, mx, mz, up, down, lx, ly) {
+    if (this.kami) return this.kamiControl(dt, mx, mz, up, down, lx, ly);
     this.yaw -= lx; this.pitch = Math.max(-1.45, Math.min(0.5, this.pitch - ly));
     const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw), rx = Math.cos(this.yaw), rz = -Math.sin(this.yaw), SP = 15;
     const want = new THREE.Vector3((fx * mz + rx * mx) * SP, ((up ? 1 : 0) - (down ? 1 : 0)) * 7, (fz * mz + rz * mx) * SP);
@@ -45,6 +73,7 @@ export class Drone {
     const g = this.g, me = g.mp;
     if (this.on) {
       this.t += dt;
+      if (this.kami) { if (this.t >= this.kami.time || !me || !me.alive) this.endKami('time'); return; }
       if (this.t >= DRONE_TIME || !me || !me.alive) { this.stop(); g.ui && g.ui.toast('عاد الدرون'); return; }
       this.scan();
     }
