@@ -713,6 +713,94 @@
       "file": "turret.glb",
       "license": "CC0",
       "author": "Adalbertus Michael Georgios Bydgostiensis (opengameart.org/content/cool-low-poly-tonk) — دبّابات قافلة الشمال"
+    },
+    {
+      "id": "ph_vintage_radio_transceiver",
+      "kind": "polyhaven",
+      "ph": "vintage_radio_transceiver",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_old_military_compressor",
+      "kind": "polyhaven",
+      "ph": "old_military_compressor",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_binoculars",
+      "kind": "polyhaven",
+      "ph": "binoculars",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_medical_box",
+      "kind": "polyhaven",
+      "ph": "medical_box",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_small_lpg_tank",
+      "kind": "polyhaven",
+      "ph": "small_lpg_tank",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_metal_office_desk",
+      "kind": "polyhaven",
+      "ph": "metal_office_desk",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_worn_metal_rack",
+      "kind": "polyhaven",
+      "ph": "worn_metal_rack",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_concrete_road_barrier_02",
+      "kind": "polyhaven",
+      "ph": "concrete_road_barrier_02",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_steel_frame_shelves_01",
+      "kind": "polyhaven",
+      "ph": "steel_frame_shelves_01",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_wooden_crate_01",
+      "kind": "polyhaven",
+      "ph": "wooden_crate_01",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
+    },
+    {
+      "id": "ph_metal_stool_01",
+      "kind": "polyhaven",
+      "ph": "metal_stool_01",
+      "license": "CC0",
+      "author": "Poly Haven (polyhaven.com)",
+      "texSize": 512
     }
   ]
 }

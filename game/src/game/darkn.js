@@ -22,7 +22,7 @@ export function installDarkN(D) {
     const g = this.g, A = this.act, NO = g.north;
     if (st.guards) A.guards = st.guards.map(G => this.addCrow(G.x, G.z, { route: G.route, yaw: G.yaw, mission: true, who: G.who || 'inv', guard: !G.route })).filter(Boolean);
     if (st.officerCar) { const c = st.officerCar; g.vehicles.removeTemp('dprop'); const V = g.vehicles.spawnTemp(c.type || 'suv', c.x, c.z, c.yaw || 0, 'dprop', { color: 0x111214 }); V.keep = true; V.locked = true; A.ocar = V; }
-    if (st.convoy && NO) { A.cv = NO.startConvoy(st.convoy); A.cvSeen = false; g.ui.toast('🚚 القافلة تقترب على طريق الإمداد...'); }
+    if (st.convoy && NO) { A.cv = NO.startConvoy(st.convoy); A.cvSeen = false; g.ui.toast('🚚 القافلة تقترب على ' + (st.convoy.road || 'طريق الإمداد') + '...'); }
     if (st.drone && NO) { A.dr = { left: st.drone.tries || 3 }; A.cv = NO.startConvoy(st.drone.convoy); A.drHit = false; g.ui.toast('🚚 قافلة مدرّعات في الطريق إلى الجسر!'); }
     if (st.sniper) { const [x, z] = st.sniper.at, C = this.addCrow(x, z, { who: 'sniper', hp: st.sniper.hp || 60, mission: true, yaw: 0 }); if (C) { C.sniper = true; C.w.stop(); C.gun = C.w.c.arm(true); C.ammo = 7; C.fT = 1; C.burst = 0; C.pistol = true; C.see = false; A.sn = C; A.snT = 3.5; A.snPh = 'wait'; } }
     if (st.fires) for (const [x, z, r] of st.fires) this.burn(x, z, r || 2.4, 220);
@@ -39,10 +39,14 @@ export function installDarkN(D) {
     if (st.persuade) { A.pr = 0; A.prBusy = false; }
     if (st.escort && st.escort.whos) { A.esc = st.escort.whos.map(id => this.actors[id]).filter(Boolean); for (const id of st.escort.whos) A.own[id] = 1; }
     if (st.fly) A.flyMsg = 0;
+    // القسم 14 (ب)
+    if (st.beam) A.beamT = 0;
+    if (st.fortFlag && NO) { NO.S.fort = 'ours'; NO.save(); NO.setFlag(true); }
   };
   // يرجع true إذا الخطوة من خطوات الشمال (وتكفّل بيها)
   P.tickN = function (st, dt, me) {
     const g = this.g, A = this.act, W = g.wps, set = (x, z, l) => W.setQuest(x, z, l || st.label);
+    if (st.beam) this.tickBeam(dt, me);
     if (st.fly) {
       const V = g.drive, here = inNorth(me.pos[0], me.pos[2]);
       if (!here) { if (V && V.type === 'plane') set(200, -320, V.air ? 'طِر شمالاً — اخرج من حدود بغداد بالجوّ' : 'أقلِع: البنزين، ثمّ ارفع النظر للأعلى'); else { const p = SOUTH_AIR.park; set(p[0], p[1], 'اركب الطائرة في المطار الصغير'); } return true; }
@@ -197,5 +201,13 @@ export function installDarkN(D) {
     if (A && A.sn) { if (!A.sn.w.killed) A.sn.w.remove(); this.crows = this.crows.filter(C => C !== A.sn); }
     if (A && A.cv && g.north) { const C = A.cv; setTimeout(() => g.north && g.north.dropConvoy(C), A.drHit || C.state === 'boom' ? 120000 : 0); }
     if (g.north) g.north.glint(null); if (g.drone && g.drone.kami) { g.drone.kami.onEnd = null; g.drone.endKami('abort'); }
+  };
+  // كشّاف البرج: إذا لمسك ضوؤه وأنت واقف ومكشوف (ليلاً) يُنذِر الحرّاس
+  P.tickBeam = function (dt, me) {
+    const g = this.g, A = this.act, NO = g.north, Z = NO && NO.zc; if (!Z || !Z.tower || NO.S.tower === 'down' || A.beamHit) return;
+    const [tx, tz] = N.C.tower, dx = me.pos[0] - tx, dz = me.pos[2] - tz, d = Math.hypot(dx, dz); if (d < 6 || d > 40) return;
+    const yaw = Z.tower.L.rotation.y, fx = Math.sin(yaw), fz = Math.cos(yaw), cosA = (dx * fx + dz * fz) / d; if (cosA < 0.965) { A.beamT = Math.max(0, (A.beamT || 0) - dt); return; }
+    if ((me.crouch || 0) > 0.5 && d > 14) return; if (!g.world.los(tx, 17, tz, me.pos[0], 1.2, me.pos[2])) return;
+    A.beamT = (A.beamT || 0) + dt; if (A.beamT > 0.45) { A.beamHit = true; g.ui.toast('🔦 ضوء الكشّاف كشفك! الحرّاس ينتبهون'); Audio.play('ui'); this.alarm(me.pos[0], me.pos[2], 40); }
   };
 }

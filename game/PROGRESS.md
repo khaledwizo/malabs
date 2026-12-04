@@ -519,3 +519,16 @@ SECTION 13b (Dec 2026, build b52 sent) — section 13 complete
 - Sequential story map marks; brawls.js 6 one-time brawl cutscenes; citylife events paused during dark missions.
 - darkdata4: nb1–nb12, tr3, tr4; darkn steps heliTo, drones, mines, airdrop, escortV, persuade. Plane pitch/roll NaN guard.
 - Tests: s14.mjs (all ring B pass), sys.mjs (slots/brawl), sc.mjs (scope).
+
+## Section 14b (b55)
+- N.rect z0 -1660 → -1900; N.C (northdata): line (trench, gaps, bunkers), road x=234, croad z=-1834, tower, guns, ammo, comms,
+  gully (z -1818..-1802, y -6, stairs both ends hugging south wall, bridge at road), snow, pad, fort, sabri (city west).
+- world/maps/north.js: zone C builder + nav (gully floor nodes at y -6 = separate component by design); fence() helper (chain-link
+  visuals, same collision) now used for depot/prison/jammer/site/ammo/comms fences.
+- game/northc.js (installNorthC(North.prototype)): tower+beam (fall), 4 howitzers (shelling flashes/rumble), comms mast (fall),
+  ammo wreck, enemy helis parked at pad (V.enemyHeli), fort flag canvas (invader → Iraqi when S.fort='ours'). blowProp routes
+  tower/guns/ammo/comms/helis → blowC.
+- darkn: st.beam (searchlight alarm), st.fortFlag; convoy.road name. dark.js: m.storm / st.storm (weather 'blizzard', reverted on
+  cleanup), st.clearSky. weather.js: PRESETS.blizzard + gust wind.
+- darkdata5: rc1–rc12, tr5 (Sabri, giver ummsami), tr6 (Firas, giver soldierN). NORTH_FOLK nizar/rayyan/sabri/firas/free.
+- Tests: s15.mjs (all 14 pass), cshot.mjs / bz.mjs shots, probe4 (nav) / probe5 (positions) clear.

@@ -252,3 +252,5 @@ Object.assign(DPER, DPER3); Object.assign(EN, EN3); Object.assign(DSPOT, DSPOT3)
 // القسم 14 (أ): الحلقة ب + الخائنان نزار وريّان
 import { DPER4, EN4, DSPOT4, DSTORY4 } from './darkdata4.js';
 Object.assign(DPER, DPER4); Object.assign(EN, EN4); Object.assign(DSPOT, DSPOT4); DSTORY.push(...DSTORY4);
+import { DPER5, EN5, DSPOT5, DSTORY5 } from './darkdata5.js';
+Object.assign(DPER, DPER5); Object.assign(EN, EN5); Object.assign(DSPOT, DSPOT5); DSTORY.push(...DSTORY5);

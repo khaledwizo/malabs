@@ -32,6 +32,7 @@ export class Weather {
     // القسم 13: ثلج جبهة الشمال (نهار غائم بارد، وليل ثلجي) — نفس جزيئات المطر تصير ندف بطيئة عريضة
     PRESETS.snow = { ...PRESETS.day, sunCol: 0xe8eef8, sunI: 1.7, hemiSky: 0xc8d4e4, hemiGround: 0xd8dde4, hemiI: 1.15, ambCol: 0xe6eef8, ambI: 0.3, sky: [0x6f82a0, 0xb4c0d0, 0xdfe4ea], fog: 0xd2d8e0, fogD: 0.0072, exp: 1.02, cloud: 0.85, cloudCol: 0xe4e8ee, amb: 'day', mist: 0.18, snow: 1, grade: [0.98, 1, 1.04, 0.9], lamps: 0.5 };
     PRESETS.snowNight = { ...PRESETS.snow, sunDir: [0.34, 0.6, -0.58], sunCol: 0x9fb6e6, sunI: 0.7, hemiSky: 0x4a5a7c, hemiGround: 0x5a6070, hemiI: 0.85, ambCol: 0x8898c0, sky: [0x060a14, 0x182234, 0x2a3446], fog: 0x2a3240, fogD: 0.0095, exp: 1.45, night: 1, sunVis: 0, moon: 1, lamps: 2.6, glow: 1.8, amb: 'night', grade: [0.94, 1, 1.08, 0.78] };
+    PRESETS.blizzard = { ...PRESETS.snow, sunI: 0.9, hemiI: 0.95, sky: [0x8a96a6, 0xb8c2cc, 0xd4dae0], fog: 0xc8d0d8, fogD: 0.026, exp: 0.98, cloud: 1, cloudCol: 0xb8c0c8, mist: 0.5, snow: 1, amb: 'storm', grade: [0.97, 1, 1.05, 0.82] }; // القسم 14 (ب): عاصفة الثلوج العالية
     PRESETS.night = { ...PRESETS.horror, ghosts: 0, rain: 0, wet: 0, bolt: 0, mist: 0.12, fogD: 0.011, exp: 1.5, amb: 'night', lamps: 2.9, glow: 1.9 };
     this.cur = null;
     this.buildRoofMap();
@@ -204,7 +205,7 @@ export class Weather {
     // نفس جزيئات المطر تصير غبار بالعجاج: خيوط ترابية أفقية بطيئة
     const sand = S.rain > 0.02 ? 0 : (S.sand || 0), snow = S.snow || 0, R = this.rainU;
     this.rain.visible = S.rain > 0.02 || sand > 0.02 || snow > 0.02;
-    if (snow > 0.02) { R.alpha.value = 0.9 * snow; R.speed.value = 1.9; R.wind.value.set(0.9, 0.35); R.col.value.setHex(0xffffff); R.shape.value.set(0.16, 7); }
+    if (snow > 0.02) { const gust = Math.max(0, Math.min(1, (S.fogD - 0.012) / 0.012)); R.alpha.value = 0.9 * snow; R.speed.value = 1.9 + gust * 1.6; R.wind.value.set(0.9 + gust * 2.6, 0.35); R.col.value.setHex(0xffffff); R.shape.value.set(0.16, 7); }
     else if (sand > 0.02) { R.shape.value.set(1, 1); R.alpha.value = 0.6 * sand; R.speed.value = 1.6; R.wind.value.set(11, 4); R.col.value.setHex(0xc9a06a); }
     else { R.shape.value.set(1, 1); R.alpha.value = 0.5 * S.rain + (S.rain > 0.02 ? 0.12 : 0) * Math.min(1, S.rain * 4); R.speed.value = 15; R.wind.value.set(1.6, 0.6); R.col.value.setHex(0xaebccc); }
     this.splash.visible = S.rain > 0.02; this.splU.alpha.value = S.rain;
@@ -247,7 +248,7 @@ export class Weather {
     return [[T + 40, 'rain', 15], [T + 75, 'day', 25], [T + 255, 'sunset', 70], [T + 330, 'night', 110], [T + 520, 'dust', 30], [T + 520, 'again']]; // الليل ينزل تدريجياً (غروب دقيقة وربع، ليل دقيقتين)
   }
   // منطقة بطقس خاص (الشمال: ثلج دائم) — جدول الطقس يستمرّ بالخلفية، وعند الخروج نرجع لطقسه الحالي
-  zoneMap(id) { return /night|horror/.test(id || '') ? 'snowNight' : 'snow'; }
+  zoneMap(id) { return id === 'blizzard' ? 'blizzard' : /night|horror/.test(id || '') ? 'snowNight' : 'snow'; }
   setZone(z) {
     if ((this.zone || null) === (z || null)) return;
     if (z) { this.zoneBase = this.id; this.zone = z; this.blendTo(this.zoneMap(this.id), 2.5); }

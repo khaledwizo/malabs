@@ -59,6 +59,26 @@ add('painted_wooden_bench', 702, -24, 0); add('painted_wooden_bench', 756, -24, 
 // على الرمل نخلّي القاعدة على ارتفاع الشاطئ
 for (const p of PLACE) if (p[1] > 600 && p[1] < 792 && p[3] > 33.3 && p[3] < 150 && p[2] === 0) p[2] = lakeY(p[1], p[3]);
 
+// ===== القسم 14 (ب): «تلّ الحسم» — أغراض عسكرية حقيقية (Poly Haven، CC0) بالخندق والمدفعية والذخيرة والاتصالات والمهبط والقلعة =====
+for (const x of [-30, 160, 310, 420]) { add('ammo_box', x, -1685.4, x * 0.01); add('metal_jerrycan_green', x + 1.2, -1685.6, 0.8); }
+add('binoculars', 150.4, -1680.5, 0.3, 1, 1.25); add('binoculars', -120.3, -1680.6, 2.6, 1, 1.25);
+add('concrete_road_barrier_02', 222, -1675.5, 0); add('concrete_road_barrier_02', 246, -1675.5, 0); add('flood_lights', 244, -1677.5, -0.5);
+add('portable_searchlight', -141, -1733.5, 0.8, 1.4); add('propane_tank', -142.5, -1749, 0.2); add('wooden_crate_01', -143, -1738, 0.4);
+for (const x of [284, 300, 316]) { add('ammo_box', x, -1751.5, 0.2); add('ammo_box', x + 0.2, -1751.6, 1.3, 1, 0.31); }
+add('wooden_crate_01', 270, -1741, 0.4); add('wooden_crate_01', 271.1, -1741.2, 1.1); add('binoculars', 330, -1744, 0.3, 1, 0.9);
+for (const [x, z, r] of [[395, -1779, 0.1], [397.2, -1779.2, 1.5], [452, -1779, 0.6], [454.2, -1779.4, 2.2]]) add('wooden_military_crate', x, z, r);
+add('old_military_crate', 424, -1781, 0.2); add('ammo_box', 426.2, -1781.4, 1.1); add('metal_jerrycan_green', 384, -1770, 0.4); add('metal_jerrycan_green', 385, -1770.4, 1.7); add('small_lpg_tank', 466, -1770, 0.3);
+add('vintage_radio_transceiver', 91.5, -1787.4, 0, 1, 0.85); add('vintage_radio_transceiver', 102.5, -1787.4, 0.1, 1, 0.85); add('metal_stool_01', 91.5, -1785.6, 0.4); add('metal_stool_01', 102.5, -1785.6, 2.2);
+add('worn_metal_rack', 104.9, -1780.5, -H); add('medical_box', 89.2, -1779, 0.4); add('portable_generator', 131.5, -1775, 0.5); add('old_military_compressor', 84, -1760, 1.2);
+add('small_lpg_tank', 406, -1852, 0.3); add('metal_jerrycan', 409, -1851, 0.6); add('metal_jerrycan', 409.6, -1851.6, 2.1); add('old_tyre', 498, -1890, 0.3); add('old_tyre', 496.8, -1889.4, 1.2);
+add('portable_searchlight', 500, -1849, -2.4, 1.4); add('flood_lights', 404, -1880, 0.6); add('ammo_box', 490, -1860, 0.2);
+add('vintage_radio_transceiver', 118, -1891.9, 0, 1, 0.8); add('binoculars', 121.5, -1891.8, 0.6, 1, 0.8); add('steel_frame_shelves_01', 128.4, -1886, -H); add('medical_box', 112.5, -1884, 0.4); add('metal_office_desk', 124, -1884.5, Math.PI);
+for (const [x, z, r] of [[96, -1860, 0.1], [97.3, -1860.2, 1.4], [96.6, -1860.1, 0.6]]) add('wooden_military_crate', x, z, r);
+add('wooden_military_crate', 96.6, -1860.1, 0.2, 1, 0.42); add('ammo_box', 180, -1862, 0.4); add('ammo_box', 181, -1862.6, 1.6);
+add('concrete_road_barrier_02', 134, -1844.5, 0); add('concrete_road_barrier_02', 150, -1844.5, 0); add('flood_lights', 131, -1851, 0.5); add('old_military_compressor', 196, -1880, 1.2); add('portable_generator', 200, -1888, 0.4);
+add('barrel_02', 204, -1870, 0.3); add('barrel_01', 205, -1871, 1.1); add('barrel_02', 204.4, -1872, 2.1);
+add('wooden_crate_01', -168, -1866, 0.3); add('metal_jerrycan_green', -172, -1866.5, 1.1);
+add('cardboard_box_01', -245, -1294.6, 0.3); add('plastic_crate_01', -231, -1294.2, 0.5); add('plastic_crate_01', -230.4, -1294.4, 1.4, 1, 0.3); add('hand_truck', -235, -1295, 0.7);
 const live = [];
 // القسم 7: أغراض حقيقية بدكاكين السلاح والسكاكين والعتاد
 function shopProps() {

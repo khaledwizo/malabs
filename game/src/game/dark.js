@@ -294,6 +294,7 @@ export class Dark {
     const g = this.g; this.offer = null; this.mark.visible = false;
     this.act = { m, steps: m.steps.slice(), i: -1, left: m.time || 0, item: null, clean: true, shot: {}, pts: [], own: {}, flags: {} };
     if (m.night) g.weather.set('night');
+    if (m.storm) { g.weather.set('blizzard'); this.act.storm = true; }
     Audio.play('questNew'); g.ui.toast2 && g.ui.toast2((m.main ? (m.ch === 4 ? '★ الخونة: ' : m.ch === 3 ? '★ جبهة الشمال: ' : m.ch === 2 ? '★ الطريق والبحيرة: ' : '★ القصة: ') : 'بدأت المهمّة: ') + m.title);
     this.next();
   }
@@ -303,6 +304,8 @@ export class Dark {
   enter(st) {
     const g = this.g, A = this.act, me = g.mp; A.stepLeft = st.time || 0; A.stT = 0;
     if (st.night) g.weather.set('night');
+    if (st.storm) { g.weather.set('blizzard'); A.storm = true; }
+    if (st.clearSky && A.storm) { g.weather.set('day'); A.storm = false; }
     if (st.spawn) { const s = st.spawn; this.dropActor(s.who); const w = this.spawnActor(s.who, s.at[0], s.at[1], { sit: s.sit, lie: s.lie }); A.own[s.who] = 1; if (w) w.home = null; }
     if (st.spawnAt) { const s = DSPOT[st.spawnAt]; if (s && !this.actors[st.spawnAt]) { const w = this.spawnActor(st.spawnAt, s[0], s[1], { yaw: s[2] }); if (w) w.home = s; } }
     if (st.car) { const c = st.car, ex = g.vehicles.list.find(v => v.temp === 'dquest' && v.type === c.type && !v.dead && !v.removed); if (!ex) { g.vehicles.removeTemp('dquest'); const V = g.vehicles.spawnTemp(c.type, c.x, c.z, c.yaw || 0, 'dquest'); V.keep = true; if (c.cargo) V.cargo = true; g.ui.toast('🚗 سيّارة المهمّة جاهزة — ' + (c.hint || 'اركبها')); } }
@@ -482,6 +485,7 @@ export class Dark {
   fail(why) { const st0 = this.act && this.act.steps[this.act.i]; if (st0 && st0.boom) this.boom(st0.boom); const m = this.act && this.act.m; this.cleanup(); this.act = null; this.cd = this.cd || {}; if (m) this.cd[m.id] = this.t + 20; Audio.play('questFail'); this.g.ui.toast2 && this.g.ui.toast2(`فشلت المهمّة «${m ? m.title : ''}» — ${why} ارجع إلى صاحبها لتعيدها.`); }
   endMission() { if (this.act) { this.cleanup(); this.act = null; } }
   cleanup() {
+    if (this.act && this.act.storm && this.g.weather) { this.g.weather.set('day'); this.act.storm = false; }
     const g = this.g, A = this.act; g.wps.clearQuest(); g.vehicles.removeTemp('dquest'); g.vehicles.removeTemp('dchase'); this.calm = false;
     if (A) { for (const id of Object.keys(A.own || {})) this.dropActor(id); for (const D of [A.foes, A.foesDone]) if (D) { for (const C of D) if (!C.w.killed) C.w.remove(); this.crows = this.crows.filter(C => !D.includes(C) || C.w.killed); }
       if (A.sleepers) { for (const C of A.sleepers) if (C && !C.w.dead) C.w.remove(); this.crows = this.crows.filter(C => !A.sleepers.includes(C)); } if (A.guard) { if (!A.guard.w.dead) A.guard.w.remove(); this.crows = this.crows.filter(C => C !== A.guard); } }

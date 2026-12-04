@@ -11,6 +11,7 @@ import { Economy, fmtIQD } from './economy.js';
 import { Input } from '../core/input.js';
 import { Assets } from '../core/assets.js';
 import { NORTH_FOLK, DPER } from './darkdata.js';
+import { installNorthC } from './northc.js';
 
 const KEY = 'rafidain.north.v1';
 const load = () => { try { return Object.assign({ bridge: 'up', flights: 0 }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { bridge: 'up', flights: 0 }; } };
@@ -72,14 +73,14 @@ export class North {
     const pois = ((g.info && g.info.pois) || []).filter(p => inNorth(p.x, p.z));
     this.view = new MapView(g.world, {
       mapRect: [X0 - 2, Z0 - 2, X1 + 2, Z1 + 2], ground: 'snow', pois,
-      zones: [['gorge', X0, N.gorge.z0, X1, N.gorge.z1], ['ice', X0, -1533, X1, -1527], ['paved', N.airport.x0, N.airport.z0, N.airport.x1, N.airport.z1], ['village', N.village.x0, N.village.z0, N.village.x1, N.village.z1]],
-      roads: [[[N.supply[0][0], N.supply[0][1]], [N.supply[3][0], N.supply[3][1]]]],
-      areas: [{ name: 'جبهة الشمال', x: -60, z: -1300, big: true }, { name: 'مدينة الثلج', x: -95, z: -1355 }, { name: 'مطار الشمال', x: 345, z: -1222 }, { name: 'قرية الجبل', x: 360, z: -1415 }, { name: 'الوادي العميق', x: -60, z: -1530 }, { name: 'جسر الصمود', x: N.bridge.x, z: -1508 }, { name: 'معسكر الغزاة', x: N.base.c[0], z: N.base.c[1] }, { name: 'طريق الإمداد', x: 340, z: -1580 }],
+      zones: [['gorge', X0, N.gorge.z0, X1, N.gorge.z1], ['ice', X0, -1533, X1, -1527], ['paved', N.airport.x0, N.airport.z0, N.airport.x1, N.airport.z1], ['village', N.village.x0, N.village.z0, N.village.x1, N.village.z1], ['gorge', X0, N.C.gully.z0, X1, N.C.gully.z1], ['paved', N.C.pad.x0, N.C.pad.z0, N.C.pad.x1, N.C.pad.z1], ['village', N.C.fort.x0, N.C.fort.z0, N.C.fort.x1, N.C.fort.z1]],
+      roads: [[[N.supply[0][0], N.supply[0][1]], [N.supply[3][0], N.supply[3][1]]], [[N.C.road, N.supply[0][1]], [N.C.road, Z0 + 6]], [[X0 + 6, N.C.croad], [X1 - 6, N.C.croad]]],
+      areas: [{ name: 'جبهة الشمال', x: -60, z: -1300, big: true }, { name: 'مدينة الثلج', x: -95, z: -1355 }, { name: 'مطار الشمال', x: 345, z: -1222 }, { name: 'قرية الجبل', x: 360, z: -1415 }, { name: 'الوادي العميق', x: -60, z: -1530 }, { name: 'جسر الصمود', x: N.bridge.x, z: -1508 }, { name: 'معسكر الغزاة', x: N.base.c[0], z: N.base.c[1] }, { name: 'طريق الإمداد', x: 340, z: -1580 }, { name: 'تلّ الحسم', x: 60, z: -1760, big: true }, { name: 'خطّ الخندق', x: -40, z: -1696 }, { name: 'وادي الجليد', x: -120, z: -1810 }, { name: 'الثلوج العالية', x: -160, z: -1868 }, { name: 'قلعة الحسم', x: N.C.fort.c[0], z: N.C.fort.c[1] }, { name: 'المهبط', x: N.C.pad.c[0], z: N.C.pad.c[1] }],
     });
     if (this.mainView) this.view.g = this.mainView.g;
     this.mkSpan();
     if (this.bridgeDown) this.applyDown(true);
-    this.mkRadar(); this.applyProps();
+    this.mkRadar(); this.applyProps(); try { this.mkZoneC(); } catch (e) { console.warn('zoneC', e); }
   }
   // ===================== المنطقة: الخريطة، الثلج، الشعار =====================
   update(dt) {
@@ -92,7 +93,7 @@ export class North {
     if (this.inN) this.tickFolk(dt, me);
     this.tickGlint(dt);
     if (this.fall) this.tickFall(dt);
-    this.tickDrones(dt); this.tickCrates(dt);
+    this.tickDrones(dt); this.tickCrates(dt); this.tickZoneC(dt);
     if (this.radar && !this.radar.down) this.radar.dish.rotation.y += dt * 0.9; else if (this.radar && this.radar.fallT < 1.4) { this.radar.fallT += dt; this.radar.G.rotation.z = Math.min(1.35, this.radar.fallT * this.radar.fallT * 0.9); }
   }
   enter() { const g = this.g; this.inN = true; this.popFolk(); if (this.view) g.mapView = this.view; if (g.weather) g.weather.setZone('north'); if (g.ui.banner) g.ui.banner('جبهة الشمال', 'مدينة الثلج · الوادي العميق · جسر الصمود', '', 3.2); }
@@ -111,13 +112,13 @@ export class North {
     if (!this.folk) return; const D = this.g.dark, hot = D && D.hot && D.hot();
     for (const w of this.folk) { if (w.dead || !w.c.alive) continue;
       if (hot && !w.fled && Math.hypot(w.n.x - me.pos[0], w.n.z - me.pos[2]) < 45) { w.fled = true; w.sp = 3.4; const a = Math.atan2(w.n.z - me.pos[2], w.n.x - me.pos[0]); w.goTo(w.n.x + Math.cos(a) * 30, w.n.z + Math.sin(a) * 30); continue; }
-      if (D && Math.hypot(w.n.x - me.pos[0], w.n.z - me.pos[2]) < 2.6 && (w.talkCd || 0) < this.t && !this.g.cine) { w.talkCd = this.t + 45; const S = D.S.done || {}, L = [...NORTH_FOLK.general, ...(!S.tr1 ? NORTH_FOLK.mukhtar : []), ...(!S.tr2 ? NORTH_FOLK.salwan : []), ...(S.nf6 ? NORTH_FOLK.after : [])]; D.bark(w, DPER.nfolk, L[Math.floor(Math.random() * L.length)]); w.c.focus && w.c.focus(me.pos[0], me.pos[2], 3); }
+      if (D && Math.hypot(w.n.x - me.pos[0], w.n.z - me.pos[2]) < 2.6 && (w.talkCd || 0) < this.t && !this.g.cine) { w.talkCd = this.t + 45; const S = D.S.done || {}, L = [...NORTH_FOLK.general, ...(!S.tr1 ? NORTH_FOLK.mukhtar : []), ...(!S.tr2 ? NORTH_FOLK.salwan : []), ...(S.nf6 && !S.rc12 ? NORTH_FOLK.after : []), ...(S.tr2 && !S.tr3 ? NORTH_FOLK.nizar : []), ...(S.tr3 && !S.tr4 ? NORTH_FOLK.rayyan : []), ...(S.rc3 && !S.tr5 ? NORTH_FOLK.sabri : []), ...(S.rc7 && !S.tr6 ? NORTH_FOLK.firas : []), ...(S.rc12 ? NORTH_FOLK.free : [])]; D.bark(w, DPER.nfolk, L[Math.floor(Math.random() * L.length)]); w.c.focus && w.c.focus(me.pos[0], me.pos[2], 3); }
       if (!w.path && (w.wait -= dt) <= 0) { if (w.village) { const V = N.village; w.goTo(V.x0 + 10 + Math.random() * (V.x1 - V.x0 - 20), V.c[1] + (Math.random() - 0.5) * 10); } else { const [x, z] = this.streetPt(); w.goTo(x, z); } w.wait = 3 + Math.random() * 8; w.fled = false; w.sp = 0.9 + Math.random() * 0.3; }
     }
   }
   // ===================== الطائرات الواقفة والرحلات =====================
   parkPlanes() {
-    const VH = this.g.vehicles; if (!VH || !VH.list) return;
+    const VH = this.g.vehicles; if (!VH || !VH.list) return; this.parkEnemyHelis();
     for (const [hx, hz] of [N.heliPad, SOUTH_AIR.heliPad]) { if (VH.list.some(V => V.type === 'heli' && !V.dead && Math.hypot(V.x - hx, V.z - hz) < 30)) continue; const me = this.g.mp; if (me && Math.hypot(me.pos[0] - hx, me.pos[2] - hz) < 10) continue; const V = VH.spawn('heli', hx, hz, Math.PI / 2, { color: 0x3a4a32, fuel: 1 }); V.keep = true; V.locked = false; }
     for (const A of [N.airport, SOUTH_AIR]) { const [x, z, yaw] = A.park; if (VH.list.some(V => V.type === 'plane' && !V.dead && Math.hypot(V.x - x, V.z - z) < 40)) continue; const me = this.g.mp; if (me && Math.hypot(me.pos[0] - x, me.pos[2] - z) < 12) continue; const V = VH.spawn('plane', x, z, yaw, { color: 0xf2f2f0, fuel: 1 }); V.keep = true; V.locked = false; V.northPlane = true; }
     // الحطام القديم يختفي بعد مدّة
@@ -193,6 +194,7 @@ export class North {
     if (this.S.jammer === 'down' && !this.jamW) { this.jamW = new THREE.Group(); g.scene.add(this.jamW); const [jx, jz] = N.jammer.c; const b = new THREE.Mesh(new THREE.BoxGeometry(2.6, 18, 2.6), ch); b.position.set(jx, 9, jz); this.jamW.add(b); const top = new THREE.Mesh(new THREE.BoxGeometry(0.3, 14, 0.3), ch); top.position.set(jx + 6, 1, jz); top.rotation.z = 1.5; this.jamW.add(top); }
   }
   blowProp(kind) {
+    if (['tower', 'guns', 'ammo', 'comms', 'helis'].includes(kind)) return this.blowC(kind);
     const g = this.g, D = g.dark, pts = kind === 'depot' ? N.depot.tanks : kind === 'jammer' ? [N.jammer.c, [N.jammer.c[0] + 8, N.jammer.c[1]]] : []; if (!pts.length || this.S[kind] === 'down') return;
     this.S[kind] = 'down'; this.save();
     pts.forEach(([x, z], i) => setTimeout(() => { if (g.fx) { g.fx.explosion([x, 2, z], 'frag'); g.fx.explosion([x + 2, 5, z - 1], 'frag'); } Audio.play('boom', [x, 3, z]); g.shake = Math.min(3, (g.shake || 0) + 1); if (D && D.burn) D.burn(x, z + 5, 3.2, 300); }, i * 650));
@@ -347,3 +349,4 @@ export class North {
   }
   tickGlint(dt) { if (!this.gl || !this.gl.visible) return; this.glT += dt; const s = 1.2 + Math.sin(this.glT * 22) * 0.5; this.gl.scale.set(s, s, 1); }
 }
+installNorthC(North.prototype);
