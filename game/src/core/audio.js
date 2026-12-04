@@ -11,8 +11,11 @@ export const Audio = {
     this.master = c.createGain(); this.master.gain.value = Settings.volume; this.master.connect(c.destination);
     const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6; comp.connect(this.master);
     this.sfx = c.createGain(); this.sfx.connect(comp);
-    this.amb = c.createGain(); this.amb.gain.value = 0.55; this.amb.connect(this.master);
-    this.mus = c.createGain(); this.mus.gain.value = 0; this.mus.connect(this.master);
+    // القسم 14 (أ): مكسر احترافي — «الخلفية» (موسيقى + أجواء وطقس + محرّكات) تنخفض تلقائياً تحت الكلام، والمؤثّرات القريبة تبقى واضحة
+    this.bed = c.createGain(); this.bed.connect(this.master);
+    this.amb = c.createGain(); this.amb.gain.value = 0.5; this.amb.connect(this.bed);
+    this.mus = c.createGain(); this.mus.gain.value = 0; this.mus.connect(this.bed);
+    this.eng = c.createGain(); this.eng.gain.value = 0.85; this.eng.connect(this.bed);
     const len = c.sampleRate * 2, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     this.noise = b;
@@ -26,6 +29,11 @@ export const Audio = {
     setTimeout(() => this.startMusic(), 400);
   },
   setVolume(v) { if (this.master) this.master.gain.value = v; },
+  // كل إطار: speech = حوار مهمّة/كاتسين شغّال، chat = كلام مارّة قريب، fan = لحن فوز — الخلفية تنزل بنعومة وترجع
+  mixTick(speech, chat) {
+    if (!this.bed) return; const t = this.ctx.currentTime, k = this.fanOn ? 0.15 : speech ? 0.34 : chat ? 0.62 : 1;
+    if (Math.abs((this.bedK ?? 1) - k) > 0.01) { this.bedK = k; this.bed.gain.setTargetAtTime(k, t, k < 1 ? 0.12 : 0.6); this.sfx.gain.setTargetAtTime(speech ? 0.75 : 1, t, 0.2); }
+  },
   // التطبيق بالخلفية: نوقف سياق الصوت (الموسيقى والأجواء) ونوقف الأذان والحچي المسجّل، ونرجّعهم بعد الرجوع
   bgEls: new Set(),
   track(a) { this.bgEls.add(a); a.addEventListener('ended', () => this.bgEls.delete(a)); if (this.bg) try { a.pause(); a.dataset.bgp = '1'; } catch (e) { } return a; },
@@ -66,7 +74,7 @@ export const Audio = {
   setRainCover(k) { if (this.rainNode) this.rainNode.f.frequency.setTargetAtTime(k > 0.5 ? 750 : 9000, this.ctx.currentTime, 0.25); },
   // مراوح الدرون: طنين متعدد مع نفخة هواء، طبقته تتبع السرعة
   droneStart() {
-    if (!this.ctx || this.droneN) return; const c = this.ctx, t = c.currentTime, g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.setTargetAtTime(0.16, t, 0.3); g.connect(this.out || c.destination);
+    if (!this.ctx || this.droneN) return; const c = this.ctx, t = c.currentTime, g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.setTargetAtTime(0.16, t, 0.3); g.connect(this.eng);
     const os = [[185, 'sawtooth', 0.35], [372, 'sawtooth', 0.18], [557, 'square', 0.05], [93, 'triangle', 0.4]].map(([f, ty, v]) => { const o = c.createOscillator(); o.type = ty; o.frequency.value = f; const og = c.createGain(); og.gain.value = v; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800; o.connect(lp); lp.connect(og); og.connect(g); o.start(); return o; });
     const n = c.createBufferSource(); n.buffer = this.noise; n.loop = true; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 0.8; const ng = c.createGain(); ng.gain.value = 0.25; n.connect(bp); bp.connect(ng); ng.connect(g); n.start();
     this.droneN = { g, os, n, base: [185, 372, 557, 93] };
@@ -74,7 +82,7 @@ export const Audio = {
   droneSet(k) { const D = this.droneN; if (!D) return; const t = this.ctx.currentTime, m = 1 + Math.min(1, k) * 0.35; D.os.forEach((o, i) => o.frequency.setTargetAtTime(D.base[i] * m, t, 0.15)); },
   // صوت المحرّك (القسم 4): نبض أسطوانات + هدير + صفير، يتغيّر حسب السرعة والدواسة. kind: car | bike | tuk | truck | boat
   engineStart(kind) {
-    if (!this.ctx) return; this.engineStop(); const c = this.ctx, t = c.currentTime, g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.setTargetAtTime(kind === 'boat' ? 0.14 : 0.18, t, 0.25); g.connect(this.out || c.destination);
+    if (!this.ctx) return; this.engineStop(); const c = this.ctx, t = c.currentTime, g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.setTargetAtTime(kind === 'boat' ? 0.14 : 0.18, t, 0.25); g.connect(this.eng);
     const base = { car: 42, bike: 70, tuk: 58, truck: 28, boat: 48, sport: 55, plane: 34, heli: 26 }[kind] || 42;
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; lp.connect(g);
     const os = [[1, 'sawtooth', 0.5], [2, 'square', 0.12], [0.5, 'triangle', 0.45], [3.02, 'sawtooth', 0.06]].map(([m, ty, v]) => { const o = c.createOscillator(); o.type = ty; o.frequency.value = base * m; const og = c.createGain(); og.gain.value = v; o.connect(og); og.connect(lp); o.start(); return o; });

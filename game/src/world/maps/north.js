@@ -216,6 +216,46 @@ export function buildNorth(B, H) {
     if (vis) for (let k = 0; k < 14; k++) { const a = k / 14 * PI * 2 + 0.2, r = 19 + Rv() * 3; B.geo(() => new THREE.SphereGeometry(2.4 + Rv() * 1.6, 8, 6, 0, PI * 2, 0, PI / 2), T(hx + Math.cos(a) * r, 0, hz + Math.sin(a) * r, Rv() * 3, 1.3, 0.55, 1), 'snow'); }
     sign('تلّ الصمود', hx, 1.8, hz + 12.6, 0, 2.6, { bg: '#1d3a5a', fg: '#ffffff', nopoi: true }); }
 
+  // ================= القسم 14 (أ): مواقع الحلقة ب =================
+  // مدرسة الشمال الابتدائية: بناية بطابقين حول ساحة، سور وبوّابة، ولافتة
+  { const S0 = N.school; floor(S0.x0 - 1, S0.z0 - 1, S0.x1 + 1, S0.z1 + 1, 'concrete', 0.012);
+    B.box(S0.x0, 0, S0.z0, S0.x1, 7, S0.z0 + 8, 'plasterOchre'); B.box(S0.x0, 0, S0.z0 + 8, S0.x0 + 7, 7, S0.z1 - 8, 'plasterOchre'); B.box(S0.x1 - 7, 0, S0.z0 + 8, S0.x1, 7, S0.z1 - 8, 'plasterOchre');
+    for (const [a0, a1] of [[S0.x0, S0.c[0] - 3], [S0.c[0] + 3, S0.x1]]) B.box(a0, 0, S0.z1 - 0.4, a1, 2.2, S0.z1, 'brickPale');
+    if (vis) { B.box(S0.x0 - 0.2, 7, S0.z0 - 0.2, S0.x1 + 0.2, 7.3, S0.z0 + 8.2, 'snow', { col: false }); for (const [a0, a1] of [[S0.x0 - 0.2, S0.x0 + 7.2], [S0.x1 - 7.2, S0.x1 + 0.2]]) B.box(a0, 7, S0.z0 + 8, a1, 7.3, S0.z1 - 8, 'snow', { col: false });
+      for (let f = 0; f < 2; f++) for (let x = S0.x0 + 1.5; x < S0.x1 - 2; x += 3) vbox(x, 1.2 + f * 3.4, S0.z0 + 8, x + 1.5, 2.6 + f * 3.4, S0.z0 + 8.06, Rv() < 0.3 ? 'glow' : 'glassDark');
+      B.box(S0.c[0] - 0.06, 0, S0.z0 + 14, S0.c[0] + 0.06, 6, S0.z0 + 14.12, 'iron', { col: false }); B.box(S0.c[0] + 0.06, 4.6, S0.z0 + 14, S0.c[0] + 1.6, 5.8, S0.z0 + 14.05, 'woodGreen', { col: false }); }
+    sign('مدرسة الشمال الابتدائية', S0.c[0], 3, S0.z1 + 0.1, 0, 5, { bg: '#1d4a2a', fg: '#ffffff', nopoi: true }); }
+  // مخزن قديم (راديو الخائن) — كوخ بباب
+  { const S0 = N.shed; B.box(S0.x0, 0, S0.z0, S0.x1, 3, S0.z0 + 0.3, 'brickPale'); B.box(S0.x0, 0, S0.z0, S0.x0 + 0.3, 3, S0.z1, 'brickPale'); B.box(S0.x1 - 0.3, 0, S0.z0, S0.x1, 3, S0.z1, 'brickPale'); B.box(S0.x0, 0, S0.z1 - 0.3, S0.c[0] - 0.8, 3, S0.z1, 'brickPale'); B.box(S0.c[0] + 0.8, 0, S0.z1 - 0.3, S0.x1, 3, S0.z1, 'brickPale');
+    if (vis) { B.box(S0.x0 - 0.3, 3, S0.z0 - 0.3, S0.x1 + 0.3, 3.25, S0.z1 + 0.3, 'iron', { col: false }); B.box(S0.x0 - 0.4, 3.25, S0.z0 - 0.4, S0.x1 + 0.4, 3.45, S0.z1 + 0.4, 'snow', { col: false }); B.box(S0.c[0] - 0.1, 3.4, S0.c[1] - 0.1, S0.c[0] + 0.1, 6.5, S0.c[1] + 0.1, 'iron', { col: false }); }
+    B.box(S0.x0 + 1, 0, S0.z0 + 1, S0.x0 + 3, 0.8, S0.z0 + 2.2, 'woodDark'); }
+  // مستودع وقود الغزاة: ثلاثة خزّانات كبيرة وسواتر وسياج
+  { const S0 = N.depot; floor(S0.x0, S0.z0, S0.x1, S0.z1, 'snowDirty', 0.013); floor(S0.c[0] - 4, S0.z1, S0.c[0] + 4, N.supply[0][1] - 5, 'snowDirty', 0.013);
+    for (const [tx, tz] of S0.tanks) { B.col(tx - 4.2, 0, tz - 4.2, tx + 4.2, 6, tz + 4.2, MAT.metal); if (vis) { B.geo(() => new THREE.CylinderGeometry(4.2, 4.2, 6, 20), T(tx, 3, tz), 'paintWhite'); B.geo(() => new THREE.CylinderGeometry(4.3, 4.3, 0.3, 20), T(tx, 6.1, tz), 'snow'); B.box(tx - 0.3, 0, tz + 4.1, tx + 0.3, 6, tz + 4.4, 'iron', { col: false }); } }
+    for (let x = S0.x0; x < S0.x1; x += 3) { if (Math.abs(x + 1.5 - S0.c[0]) < 5) continue; B.box(x, 0, S0.z1 - 0.1, x + 2.9, 2.4, S0.z1, 'iron'); }
+    B.box(S0.x0, 0, S0.z0, S0.x0 + 0.1, 2.4, S0.z1, 'iron'); B.box(S0.x1 - 0.1, 0, S0.z0, S0.x1, 2.4, S0.z1, 'iron');
+    for (let k = 0; k < 4; k++) { const x = S0.x0 + 8 + k * 16; B.box(x - 1.2, 0, S0.z1 - 9, x + 1.2, 1.3, S0.z1 - 7.6, 'sack'); if (vis) B.box(x - 1.2, 1.3, S0.z1 - 9, x + 1.2, 1.45, S0.z1 - 7.6, 'snow', { col: false }); }
+    sign('FUEL DEPOT — NO SMOKING', S0.c[0], 2.6, S0.z1 + 0.05, 0, 4, { bg: '#c8b020', fg: '#1a1a1a', nopoi: true }); }
+  // معسكر الأسرى: سياج عالٍ، ثلاثة أقفاص، برجا حراسة، كوخ الحرّاس
+  { const S0 = N.prison; floor(S0.x0, S0.z0, S0.x1, S0.z1, 'snowDirty', 0.013); floor(S0.gate[0] - 3, S0.z1, S0.gate[0] + 3, N.supply[0][1] - 5, 'snowDirty', 0.013);
+    for (let x = S0.x0; x < S0.x1; x += 3) { if (Math.abs(x + 1.5 - S0.gate[0]) < 4) continue; B.box(x, 0, S0.z1 - 0.12, x + 2.95, 3.2, S0.z1, 'iron'); }
+    B.box(S0.x0, 0, S0.z0, S0.x0 + 0.12, 3.2, S0.z1, 'iron'); B.box(S0.x1 - 0.12, 0, S0.z0, S0.x1, 3.2, S0.z1, 'iron'); B.box(S0.x0, 0, S0.z0, S0.x1, 3.2, S0.z0 + 0.12, 'iron');
+    if (vis) for (let x = S0.x0; x < S0.x1; x += 2) B.box(x, 3.2, S0.z1 - 0.15, x + 1.6, 3.5, S0.z1 + 0.05, 'rust', { col: false });
+    for (const [cx, cz] of S0.cages) { B.box(cx - 4, 0, cz - 3, cx + 4, 2.8, cz - 2.85, 'iron'); B.box(cx - 4, 0, cz - 3, cx - 3.85, 2.8, cz + 3, 'iron'); B.box(cx + 3.85, 0, cz - 3, cx + 4, 2.8, cz + 3, 'iron');
+      for (const [a0, a1] of [[cx - 4, cx - 1], [cx + 1, cx + 4]]) B.box(a0, 0, cz + 2.85, a1, 2.8, cz + 3, 'iron');
+      if (vis) { for (let x = cx - 3.6; x < cx + 3.8; x += 0.5) B.box(x - 0.03, 0, cz + 2.86, x + 0.03, 2.8, cz + 2.94, 'iron', { col: false }); B.box(cx - 4.1, 2.8, cz - 3.1, cx + 4.1, 2.95, cz + 3.1, 'rust', { col: false }); B.box(cx - 4.1, 2.95, cz - 3.1, cx + 4.1, 3.1, cz + 3.1, 'snow', { col: false }); } }
+    for (const tx of [S0.x0 + 4, S0.x1 - 4]) { const tz = S0.z1 - 5; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) B.box(tx + a * 1.2 - 0.1, 0, tz + b * 1.2 - 0.1, tx + a * 1.2 + 0.1, 5.5, tz + b * 1.2 + 0.1, 'wood'); B.box(tx - 1.6, 5.5, tz - 1.6, tx + 1.6, 5.7, tz + 1.6, 'wood'); if (vis) B.box(tx - 1.8, 7.4, tz - 1.8, tx + 1.8, 7.7, tz + 1.8, 'snow', { col: false }); }
+    B.box(S0.x1 - 18, 0, S0.z0 + 4, S0.x1 - 8, 3, S0.z0 + 11, 'woodDark'); if (vis) B.box(S0.x1 - 18.2, 3, S0.z0 + 3.8, S0.x1 - 7.8, 3.3, S0.z0 + 11.2, 'snow', { col: false });
+    sign('PRISONER HOLDING', S0.gate[0], 3.6, S0.z1 + 0.05, 0, 3.5, { bg: '#c8b020', fg: '#1a1a1a', nopoi: true }); }
+  // محطّة التشويش: برج هوائيّات عالٍ ومولّدة وكابينة تحكّم
+  { const S0 = N.jammer; floor(S0.x0, S0.z0, S0.x1, S0.z1, 'snowDirty', 0.013); floor(S0.c[0] - 3, S0.z1, S0.c[0] + 3, N.supply[0][1] - 5, 'snowDirty', 0.013);
+    const [jx, jz] = S0.c; for (const [a, b] of [[-1.2, -1.2], [1.2, -1.2], [-1.2, 1.2], [1.2, 1.2]]) B.box(jx + a - 0.1, 0, jz + b - 0.1, jx + a + 0.1, 18, jz + b + 0.1, 'iron');
+    if (vis) { for (let y = 2; y < 18; y += 2.5) { B.box(jx - 1.3, y, jz - 1.3, jx + 1.3, y + 0.08, jz - 1.2, 'iron', { col: false }); B.box(jx - 1.3, y, jz + 1.2, jx + 1.3, y + 0.08, jz + 1.3, 'iron', { col: false }); } B.box(jx - 0.05, 18, jz - 0.05, jx + 0.05, 23, jz + 0.05, 'iron', { col: false }); for (const yy of [19, 20.5, 22]) B.box(jx - 1.4, yy, jz - 0.04, jx + 1.4, yy + 0.06, jz + 0.04, 'iron', { col: false }); B.glow(jx, 23.2, jz, 0.35, 0xff2020, 1); }
+    B.box(jx + 5, 0, jz - 2, jx + 11, 2.8, jz + 2, 'paintWhite'); B.box(jx - 10, 0, jz - 1.5, jx - 6, 1.8, jz + 1.5, 'iron');
+    if (vis) { B.box(jx + 4.9, 2.8, jz - 2.1, jx + 11.1, 3, jz + 2.1, 'snow', { col: false }); B.box(jx - 10.1, 1.8, jz - 1.6, jx - 5.9, 1.95, jz + 1.6, 'snow', { col: false }); }
+    for (let x = S0.x0; x < S0.x1; x += 3) { if (Math.abs(x + 1.5 - S0.c[0]) < 4) continue; B.box(x, 0, S0.z1 - 0.1, x + 2.9, 2.2, S0.z1, 'iron'); }
+    sign('SIGNAL STATION', S0.c[0], 2.6, S0.z1 + 0.05, 0, 3, { bg: '#c8b020', fg: '#1a1a1a', nopoi: true }); }
+
   // ================= شبكة الملاحة: حتى يمشي أهل المدينة والحرّاس والجنود بالشوارع والمعسكر (بدونها يحسبون الطريق من بغداد!) =================
   { const nd = (x, z) => B.node(x, 0, z), S = 7;
     for (const z of N.ew) for (let x = cx0 + 2; x <= (z === N.ew[0] ? 500 : cx1); x += S) { nd(x, z - 3.2); nd(x, z + 3.2); }
@@ -232,6 +272,10 @@ export function buildNorth(B, H) {
     for (let x = 86; x <= 122; x += S) for (let z = -1384; z <= -1324; z += S) nd(x, z);
     { const S0 = N.site; for (let x = S0.x0 + 2; x < S0.x1; x += S) for (let z = S0.z0 + 3; z < S0.z1; z += S) nd(x, z); for (let z = S0.z1; z <= N.supply[0][1]; z += 3) nd(S0.gate[0], z); }
     { const O = N.outpost; for (let x = O.x0 + 3; x < O.x1 - 2; x += S) for (let z = O.z0 + 3; z < O.z1 - 1; z += S) nd(x, z); for (let z = O.z1; z <= N.supply[0][1]; z += 3) nd(O.c[0], z); }
+    for (const S0 of [N.school, N.depot, N.prison, N.jammer]) { for (let x = S0.x0 + 2; x < S0.x1 - 1; x += S) for (let z = S0.z0 + 2; z < S0.z1 - 1; z += S) nd(x, z); }
+    for (const S0 of [N.depot, N.prison, N.jammer]) for (let z = S0.z1; z <= N.supply[0][1]; z += 3) nd(S0.gate ? S0.gate[0] : S0.c[0], z);
+    for (let z = N.school.z1; z <= N.school.z1 + 6; z += 3) nd(N.school.c[0], z);
+    for (let x = 88; x <= 118; x += S) for (let z = -1452; z <= -1396; z += S) nd(x, z);
     { const [hx, hz] = N.hill; for (let x = hx - 21; x <= hx + 21; x += S) for (let z = hz - 15; z <= hz + 15; z += S) nd(x, z); for (let z = hz + 15; z <= N.village.z0 + 4; z += 5) nd(hx - 12, z); }
   }
   // ================= المطار الصغير (جنوب — آخر الطريق السريع) =================

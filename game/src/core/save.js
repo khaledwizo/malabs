@@ -3,7 +3,7 @@
 // - النسخة الدائمة: IndexedDB «rafidain» ← سجل main + سجل bak (النسخة اللي قبلها) + نسخة بالتطبيق (RafidainAndroid.saveKV)
 // - إذا انمسحت بيانات المتصفح (كاش WebView) والحفظ موجود بـ IndexedDB أو بالتطبيق: نرجّعه ونعيد التحميل مرّة وحدة
 // - أي localStorage.setItem لمفتاح يبدي بـ rafidain. يعلّم الحفظ «متغيّر»، ونكتبه كل 4 ثواني وعند الخروج
-const PREFIX = 'rafidain.', STAMP = 'rafidain.save.t', DB = 'rafidain', ST = 'save', SKIP = /^rafidain\.(save\.t|hub)/;
+const PREFIX = 'rafidain.', STAMP = 'rafidain.save.t', DB = 'rafidain', ST = 'save', SKIP = /^rafidain\.(save\.t|hub|slots)/;
 let dirty = false, timer = 0, db = null, lastJson = '';
 const native = () => { try { return window.RafidainAndroid && window.RafidainAndroid.saveKV ? window.RafidainAndroid : null; } catch (e) { return null; } };
 function snapshot() {
@@ -37,6 +37,10 @@ export const Save = {
     if (best && best.data && !local && Object.keys(best.data).length && !sessionStorage.getItem('rafidain.restored')) {
       restore(best); sessionStorage.setItem('rafidain.restored', '1'); location.reload(); return false;
     }
+    // الحفظ التلقائي مطفي (مثل سان أندرياس): كل تشغيل جديد للعبة يرجع لآخر خانة حفظتها — التقدّم بعدها ما ينحسب
+    try { const st = JSON.parse(localStorage.getItem('rafidain.settings.v2') || '{}'), SL = JSON.parse(localStorage.getItem('rafidain.slots.v1') || '{}');
+      if (st.autosave === false && SL.last && SL[SL.last] && SL[SL.last].snap && !sessionStorage.getItem('rafidain.slotBoot')) { sessionStorage.setItem('rafidain.slotBoot', '1'); this.ready = true; await this.loadSnap(SL[SL.last].snap); location.reload(); return false; }
+      sessionStorage.setItem('rafidain.slotBoot', '1'); } catch (e) { }
     this.ready = true; this.mark();
     addEventListener('pagehide', () => this.flush()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.flush(); });
     return true;
@@ -51,6 +55,13 @@ export const Save = {
     if (db) { const prev = await idbGet('main'); if (prev && prev.data) await idbPut('bak', prev); await idbPut('main', s); }
     try { const n = native(); if (n) n.saveKV('save', JSON.stringify(s)); } catch (e) { }
     this.last = s.t;
+  },
+  // القسم 14 (أ): خانات الحفظ مثل سان أندرياس — لقطة كاملة لتقدّم اللعب (بدون الإعدادات)
+  snap() { const s = snapshot(); for (const k of Object.keys(s.data)) if (/^rafidain\.(settings|intro|errlog|restored)/.test(k)) delete s.data[k]; return s; },
+  async loadSnap(s) {
+    if (!s || !s.data) return false;
+    for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith(PREFIX) && !SKIP.test(k) && !/^rafidain\.(settings|intro|errlog)/.test(k)) localStorage.removeItem(k); }
+    for (const [k, v] of Object.entries(s.data)) localStorage.setItem(k, v); dirty = true; await this.flush(); return true;
   },
   // كود نسخ احتياطي (للنقل بين الأجهزة أو قبل التجربة) واسترجاعه
   exportCode() { return btoa(unescape(encodeURIComponent(JSON.stringify(snapshot())))); },

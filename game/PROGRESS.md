@@ -511,3 +511,11 @@ SECTION 13b (Dec 2026, build b52 sent) — section 13 complete
   ummali, soldierN, medic, nfolk; missions nf7–nf12, tr1–tr2 (ch 4), ns1–ns6. Voice lines 2031.
 - weather: snow fog lighter (0.0072 / night 0.0095). Collapse cine camera now inside the gorge.
 - Tests: /home/claude/work/t/s13.mjs <ids> <predone> (all 21 pass), fly.mjs / fly2.mjs (plane + heli), cine.mjs, nshot.mjs.
+
+## Section 14a (b54)
+- Audio: bed bus (mus/amb/eng) + Audio.mixTick ducking; voices never overlap (amb skipped while talking), HEAR 34 fade; adhan by distance
+  to mudhif; passed.js fanfare(big) Hijaz oud/ney/daf. Slots (slots.js): save points, 3 slots, +6h, autosave setting.
+- dark.protects(w) (only during a mission); killed actors respawn after 150s. Scope default x4 + cycleScope via ammo tap.
+- Sequential story map marks; brawls.js 6 one-time brawl cutscenes; citylife events paused during dark missions.
+- darkdata4: nb1–nb12, tr3, tr4; darkn steps heliTo, drones, mines, airdrop, escortV, persuade. Plane pitch/roll NaN guard.
+- Tests: s14.mjs (all ring B pass), sys.mjs (slots/brawl), sc.mjs (scope).

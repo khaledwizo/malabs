@@ -492,8 +492,8 @@ export class Vehicles {
       if (rot && V.speed > stall * 1.05 && want > 0.08) { V.air = true; V.vy = 2.5; V.airT = 0; if (drv) g.ui.toast('✈ أقلعتَ! حرّك الكاميرا للأعلى والأسفل لتتحكّم بالارتفاع'); }
       if (drv && !V.tipT && V.speed > 8) { V.tipT = 1; g.ui.toast('زِد السرعة ثم ارفع النظر للأعلى لتقلع'); }
     } else {
-      V.pitch += (want - (V.pitch || 0)) * Math.min(1, dt * 1.5);
-      V.roll += ((drv ? -(I.steer || 0) * 0.8 : 0.4) - (V.roll || 0)) * Math.min(1, dt * 1.8);
+      V.pitch = (V.pitch || 0) + (want - (V.pitch || 0)) * Math.min(1, dt * 1.5);
+      V.roll = (V.roll || 0) + ((drv ? -(I.steer || 0) * 0.8 : 0.4) - (V.roll || 0)) * Math.min(1, dt * 1.8);
       V.yaw += V.roll * 0.7 * dt * Math.min(1, V.speed / 30);
       V.speed += (V.thrL * D.acc * 1.15 - V.speed * V.speed * 0.0017 - 9.8 * Math.sin(V.pitch) * 0.85) * dt; V.speed = cl(V.speed, 0, D.max * 1.15);
       const lift = cl((V.speed - 12) / (stall - 12), 0, 1), vyT = V.speed * Math.sin(V.pitch) * lift - (1 - lift) * 16;

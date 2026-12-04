@@ -241,7 +241,14 @@ if (typeof window !== 'undefined') { window.__DSTORY = DSTORY; window.__DSPOT = 
 import { DPER2, EN2, DSPOT2, DSTORY2 } from './darkdata2.js';
 export { ZONES, RAID_LINES } from './darkdata2.js';
 Object.assign(DPER, DPER2); Object.assign(EN, EN2); Object.assign(DSPOT, DSPOT2); DSTORY.push(...DSTORY2);
+// القسم 14 (أ): شخصيات الشجارات
+import { BRAWL_PER } from './brawls.js';
+Object.assign(DPER, BRAWL_PER);
+export { BRAWLS } from './brawls.js';
 // القسم 13 (أ): جناح للشمال + جبهة الشمال (الحلقة الأولى)
 import { DPER3, EN3, DSPOT3, DSTORY3 } from './darkdata3.js';
 export { NORTH_BARKS, NORTH_FOLK } from './darkdata3.js';
 Object.assign(DPER, DPER3); Object.assign(EN, EN3); Object.assign(DSPOT, DSPOT3); DSTORY.push(...DSTORY3);
+// القسم 14 (أ): الحلقة ب + الخائنان نزار وريّان
+import { DPER4, EN4, DSPOT4, DSTORY4 } from './darkdata4.js';
+Object.assign(DPER, DPER4); Object.assign(EN, EN4); Object.assign(DSPOT, DSPOT4); DSTORY.push(...DSTORY4);

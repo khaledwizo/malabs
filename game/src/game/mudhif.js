@@ -123,6 +123,8 @@ export class Mudhif {
     // الموسيقى تنطفئ مع الأذان (وترجع بعده بثانيتين) وداخل المضيف والمرقد
     const me = g.mp, P = this.pray, inShrine = me && me.pos[0] > -83.5 && me.pos[0] < -74.5 && me.pos[2] > -8.5 && me.pos[2] < 0.5;
     Audio.musicMute((P && P.t < P.adhanEnd + 2) || this.inside || inShrine || !!this.sess);
+    // القسم 14 (أ): الأذان من سمّاعة المضيف — يعلى كلّما اقتربت ويخفت بالابتعاد (ما يختفي كلّياً بالمدينة، ويخفت أكثر بالشمال البعيد)
+    if (this.adhan && me) { const [x0, z0, x1, z1] = ROOM, d = Math.hypot(me.pos[0] - (x0 + x1) / 2, me.pos[2] - (z0 + z1) / 2), k = d < 12 ? 1 : Math.max(d > 600 ? 0 : 0.1, Math.min(1, 12 / d * 1.1)); const v = Math.min(1, 0.85 * Math.max(0.4, Settings.volume) * k); if (Math.abs((this.adV ?? -1) - v) > 0.01) { this.adV = v; try { this.adhan.volume = v; } catch (e) { } } }
   }
   interact(me) {
     if (!this.on || this.sess || !me) return null;

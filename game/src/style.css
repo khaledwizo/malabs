@@ -799,3 +799,4 @@ body.subs-big #cine .ctext small.cen{font-size:15px}body.subs-big #cine .ctext{f
 @keyframes ncIn{from{opacity:0}to{opacity:1}}
 body.ncine #bottom,body.ncine #touch,body.ncine #mini,body.ncine #topbar,body.ncine #tl,body.ncine #qTrack,body.ncine #lobbyBar,body.ncine #cross,body.ncine #talk,body.ncine #useHint,body.ncine #vehHud,body.ncine #dcEye{visibility:hidden}
 body.kami #gl{filter:saturate(.4) contrast(1.25) brightness(1.08)}
+#ammo{pointer-events:auto;cursor:pointer}

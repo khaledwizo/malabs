@@ -62,6 +62,7 @@ export class Dark {
     if (P.kid) { w.c.root.scale.setScalar(0.64); w.sp = 1.5; }
     if (o.lie) w.lie = true; this.actors[id] = w; return w;
   }
+  protects(w) { if (!this.act) return false; for (const v of Object.values(this.actors)) if (v === w) return true; return !!(this.act.esc && this.act.esc.includes(w)); }
   dropActor(id) { const w = this.actors[id]; if (!w) return; w.remove(); const A = this.g.ambient; if (A) A.walkers = A.walkers.filter(o => o !== w); delete this.actors[id]; }
   // ====================== العلامة الذهبيّة فوق صاحب المهمّة ======================
   mkMark() {
@@ -73,11 +74,13 @@ export class Dark {
   }
   available() {
     if (this.act) return []; const Q = this.g.quests; if (Q && Q.act) return [];
-    return DSTORY.filter(m => !this.S.done[m.id] && (!m.req || this.S.done[m.req]) && !((this.cd || {})[m.id] > this.t));
+    // القسم 14 (أ): مهامّ القصة بالتتابع — تظهر وحدة بس (أوّل مهمّة قصة ما انتهت وشرطها متحقّق)، والجانبية كلّها متاحة
+    const ok = m => !this.S.done[m.id] && (!m.req || this.S.done[m.req]) && !((this.cd || {})[m.id] > this.t), nx = DSTORY.find(m => m.main && ok(m));
+    return DSTORY.filter(m => ok(m) && (!m.main || m === nx));
   }
   giverSpot(m) { const id = m.giver.slice(1); const s = DSPOT[id]; return s ? [s[0], s[1]] : null; }
   // للخريطة: نجوم ذهبيّة لكل مهمّة متاحة (القصة بحرف «ح» حمزة)
-  marks() { const L = []; if (!this.on) return L; for (const m of this.available()) { const p = this.giverSpot(m); if (p) L.push({ x: p[0], z: p[1], col: m.main ? '#e8c040' : '#f2b51c', glyph: m.main ? 'ح' : '!', dot: true }); } return L; }
+  marks() { const L = []; if (!this.on) return L; for (const m of this.available()) { const p = this.giverSpot(m); if (p) L.push({ x: p[0], z: p[1], col: m.main ? '#ffd23a' : 'rgba(200,170,90,.55)', glyph: m.main ? 'ح' : '!', dot: true, faint: !m.main, big: !!m.main }); } return L; }
   // ====================== كل إطار ======================
   update(dt) {
     if (!this.on) return; this.t += dt; const g = this.g, me = g.mp; if (!me) return;
@@ -323,7 +326,7 @@ export class Dark {
     if (st.spawnAtChase && A.chasePos) { const id = st.spawnAtChase; this.dropActor(id); const w = this.spawnActor(id, A.chasePos[0] + 1.5, A.chasePos[1] + 1.5, { free: true }); if (w) { w.home = null; A.own[id] = 1; } }
     if (st.fight) { A.wave = 0; }
     if (st.free) { A.freed = 0; this.hostages(st.free); }
-    if (st.escort && st.escort.who) { A.esc = [this.actors[st.escort.who]].filter(Boolean); A.own[st.escort.who] = 1; } else if (st.escort) A.esc = (this.hostL || []).filter(w => !w.dead);
+    if (st.escort && st.escort.who) { A.esc = [this.actors[st.escort.who]].filter(Boolean); A.own[st.escort.who] = 1; } else if (st.escort && st.escort.whos) { A.esc = st.escort.whos.map(id => this.actors[id]).filter(Boolean); for (const id of st.escort.whos) A.own[id] = 1; } else if (st.escort) A.esc = (this.hostL || []).filter(w => !w.dead);
     if (st.search) { const S = st.search, p = S.spots[Math.floor(Math.random() * S.spots.length)]; A.kid = p; this.dropActor(S.who); const kw = this.spawnActor(S.who, p[0], p[1], { free: true }); if (kw) kw.home = null; A.own[S.who] = 1; const a = Math.random() * 6.28; A.hint = [p[0] + Math.cos(a) * 9, p[1] + Math.sin(a) * 9]; }
     if (st.points) A.pts = st.points.list.map(() => 0);
     this.calm = !!st.calm;
@@ -472,7 +475,7 @@ export class Dark {
     this.playLines(lines, { q: this.q(m), done: () => {
       const got = Economy.earn(m.reward + bonus); this.S.done[m.id] = 1; this.save(); Progress.mark(m.main ? 'story' : 'side', m.id);
       this.cleanup(); this.act = null; if (m.id === 'dc14') this.dawnDone();
-      missionPassed(g, m.title, got, bonus ? 'تسلّلٌ نظيف +25%' : m.id === 'dc4' ? (this.S.flags.hamza === 'saved' ? '💚 أنقذتَ حمزة — سيتذكّر ذلك' : '🖤 لحقتَ المورِّد... وحمزة؟') : '');
+      missionPassed(g, m.title, got, bonus ? 'تسلّلٌ نظيف +25%' : m.id === 'dc4' ? (this.S.flags.hamza === 'saved' ? '💚 أنقذتَ حمزة — سيتذكّر ذلك' : '🖤 لحقتَ المورِّد... وحمزة؟') : '', !!m.big);
       setTimeout(() => g.monet && g.monet.questDone && g.monet.questDone(got), 5000);
     } });
   }

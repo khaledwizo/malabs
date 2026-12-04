@@ -125,6 +125,7 @@ export const HUD = {
       C('bUse', { round: false, tapUp: true, pad: 8, tap: () => game.useAction() }),
       C('bWheel', { round: true, tapUp: true, tap: () => { const c = game.combat; if (c) c.wheelOn ? c.closeWheel() : c.openWheel(); } }),
       C('bDet', { round: true, tapUp: true, tap: () => { game.queued.det = true; } }),
+      C('ammo', { round: false, tapUp: true, pad: 6, tap: () => game.cycleScope() }), // القسم 14 (أ): النقر على الذخيرة يبدّل السكوب
       C('bZoomIn', { round: true, tap: () => game.zoomStep(1) }),
       C('bZoomOut', { round: true, tap: () => game.zoomStep(-1) }),
       // السياقة مثل ببجي (القسم 5): تبين بس وانت تسوق
@@ -137,7 +138,7 @@ export const HUD = {
     $('dBack').addEventListener('click', e => { e.stopPropagation(); game.toggleDrone(); });
     $('dBomb').addEventListener('click', e => { e.stopPropagation(); if (game.drone.drop()) HUD.toast('رُمِيَت قنبلة!'); });
     $('dBomb').addEventListener('touchstart', e => { e.stopPropagation(); }, { passive: true });
-    for (const id of ['hPause', 'hNvg', 'hDrone', 'hScore', 'mini', 'rsLoad', 'warmLoad']) $(id).addEventListener('click', e => { if (Input.isTouch) return; e.stopPropagation(); controls.find(c => c.id === id).tap(); });
+    for (const id of ['hPause', 'hNvg', 'hDrone', 'hScore', 'mini', 'rsLoad', 'warmLoad', 'ammo']) $(id).addEventListener('click', e => { if (Input.isTouch) return; e.stopPropagation(); controls.find(c => c.id === id).tap(); });
     slotsEl.addEventListener('click', e => { if (Input.isTouch) return; const b = e.target.closest('[data-slot]'); if (b) game.queueSlot(+b.dataset.slot); });
     this.layout();
     addEventListener('resize', () => this.layout());

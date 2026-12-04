@@ -110,6 +110,8 @@ export class Combat {
     if (!this.on) return null; const g = this.g; let best = null;
     for (const T of this.people()) { if (Math.abs(T.n.x - ox) > maxT + 2 && Math.abs(T.n.z - oz) > maxT + 2) continue; const h = this.hitPerson(T, ox, oy, oz, d, best ? best.t : maxT); if (h) best = { ...h, T }; }
     for (const V of g.vehicles.list) { if (V === g.vehicles.drive || V.dead && V.D.kind === 'boat') continue; if (Math.hypot(V.x - ox, V.z - oz) > maxT + 6) continue; const t = this.hitCar(V, ox, oy, oz, d, best ? best.t : maxT); if (t >= 0) best = { t, part: 'car', V }; }
+    // القسم 14 (أ): أهداف عامّة (درونات الاستطلاع…): { x, y, z, r, hit(dmg, by) }
+    for (const Tg of this.targets || []) { if (Tg.dead) continue; const t = raySphere(ox, oy, oz, d[0], d[1], d[2], Tg.x, Tg.y, Tg.z, Tg.r); if (t >= 0 && t < (best ? best.t : maxT)) return { t, part: 'car', kind: 'wall', mat: 2, n: [-d[0], -d[1], -d[2]], fn: (dmg, dir, at, by) => Tg.hit(dmg, by) }; }
     const C = g.city, H = C && C.heli; if (H && !H.dead) { const t = raySphere(ox, oy, oz, d[0], d[1], d[2], H.x, H.y, H.z, 2.1); if (t >= 0 && t < (best ? best.t : maxT)) return { t, part: 'car', kind: 'wall', mat: 3, n: [-d[0], -d[1], -d[2]], fn: (dmg, dir, at, by) => C.heliHit(dmg * 0.5, by) }; }
     if (!best) return null;
     if (best.V) { const V = best.V; return { t: best.t, part: 'car', kind: 'wall', mat: 2, n: [-d[0], -d[1], -d[2]], fn: (dmg, dir, at, by) => this.hurtCar(V, dmg, at, by) }; }
@@ -149,6 +151,9 @@ export class Combat {
   hurtPerson(T, dmg, dir, at, by, part, melee) {
     if (T.w && T.w.villain) return this.hurtVillain(T, dmg, at, dir, part, melee);
     const g = this.g, C = g.city, mine = by && by.id === g.me, key = T.w || T.o || T.a || T.c;
+    // القسم 14 (أ): أهل المهمّة الحالية ما ينقتلون لحد ما تخلص (الرصاص يخوّفهم بس) — وخارج المهمّة يُقتلون ويرجعون بعد مدّة مثل سان أندرياس
+    const prot = (T.kind === 'ped' && T.w && g.dark && g.dark.protects(T.w)) || (T.kind === 'civ' && g.quests && g.quests.act);
+    if (prot) { const w = T.w; if (w && w.c && w.c.scare) w.c.scare(2); else if (T.c && T.c.scare) T.c.scare(2); Audio.play(melee ? 'punch' : 'whizz', at); if (mine && (this.protMsgT || 0) < (g.t || 0)) { this.protMsgT = (g.t || 0) + 6; g.ui.toast('🛡 لا يمكنك إيذاؤه الآن — المهمّة معه'); } return; }
     if (T.kind === 'civ') return this.hurtCiv(T, dmg, dir, at, mine, part, melee);
     const hp = (this.hp.get(key) ?? (T.kind === 'cop' ? 110 : T.kind === 'animal' ? 30 : 110)) - dmg * (part === 'head' ? 1.8 : 1); this.hp.set(key, hp);
     if (g.fx && T.kind !== 'animal') g.fx.blood(at, dir, Math.min(40, dmg), part === 'head', g.world);

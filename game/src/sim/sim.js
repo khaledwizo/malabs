@@ -113,7 +113,8 @@ export class Sim {
     if (S) { inv[4] = []; for (const k of L.nades) if ((S.nades[k] || 0) > inv[4].filter(x => x === k).length) inv[4].push(k); }
     else inv[4] = L.nades.slice();
     p.inv = inv; p.slot = inv[1] ? 1 : 2; p.prevSlot = inv[1] ? 2 : 3; p.switchT = 0.4; p.reloadT = 0; p.ads = false; p.adsT = 0; p.shots = 0; p.punch = [0, 0];
-    p.scope = L.scope;
+    // القسم 14 (أ): السكوب الفعّال عند الدخول ×4 (إذا السلاح يقبله، وإلّا الأقرب له) — ويتبدّل بالنقر على الذخيرة
+    const scs = (inv[1] && inv[1].wd && inv[1].wd.scopes) || []; p.scope = scs.includes('x4') ? 'x4' : scs.includes('x3') ? 'x3' : scs.includes('x6') ? 'x6' : L.scope;
   }
   // نرجّع عتاد الأسلحة الحالية للمخزون (المخزن يضيع عند الموت)
   stash(p, keepMag) {

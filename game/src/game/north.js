@@ -64,7 +64,7 @@ export class North {
     if (!this.built) { this.built = true; try { this.build(); } catch (e) { console.warn('north build', e); } }
     this.planeT = 0;
   }
-  stop() { this.on = false; this.clearFolk(); for (const C of this.convoys) this.dropConvoy(C); this.convoys = []; if (this.inN) this.leave(); this.endCine(); this.glint(null); }
+  stop() { this.on = false; this.clearFolk(); this.dropDrones(); this.dropMines(); for (const C of this.convoys) this.dropConvoy(C); this.convoys = []; if (this.inN) this.leave(); this.endCine(); this.glint(null); }
   build() {
     const g = this.g, [X0, Z0, X1, Z1] = N.rect;
     if (g.Q) { this.mts = buildMountains([X0 - 10, Z0 - 4, X1 + 4, Z1 + 4], [], 'snow'); g.scene.add(this.mts); try { const gf = buildGroundFill(g.world, N.rect, 170, [0.84, 0.86, 0.9]); if (gf) { gf.name = 'northFill'; g.scene.add(gf); } } catch (e) { console.warn('north fill', e); } }
@@ -79,7 +79,7 @@ export class North {
     if (this.mainView) this.view.g = this.mainView.g;
     this.mkSpan();
     if (this.bridgeDown) this.applyDown(true);
-    this.mkRadar();
+    this.mkRadar(); this.applyProps();
   }
   // ===================== المنطقة: الخريطة، الثلج، الشعار =====================
   update(dt) {
@@ -92,6 +92,7 @@ export class North {
     if (this.inN) this.tickFolk(dt, me);
     this.tickGlint(dt);
     if (this.fall) this.tickFall(dt);
+    this.tickDrones(dt); this.tickCrates(dt);
     if (this.radar && !this.radar.down) this.radar.dish.rotation.y += dt * 0.9; else if (this.radar && this.radar.fallT < 1.4) { this.radar.fallT += dt; this.radar.G.rotation.z = Math.min(1.35, this.radar.fallT * this.radar.fallT * 0.9); }
   }
   enter() { const g = this.g; this.inN = true; this.popFolk(); if (this.view) g.mapView = this.view; if (g.weather) g.weather.setZone('north'); if (g.ui.banner) g.ui.banner('جبهة الشمال', 'مدينة الثلج · الوادي العميق · جسر الصمود', '', 3.2); }
@@ -150,6 +151,52 @@ export class North {
     const me = this.g.mp; if (!me) return; this.transit = true; this.fade(true, toN ? '✈ رحلة إلى جبهة الشمال — اربط الحزام…' : '✈ رحلة العودة إلى بغداد…'); Audio.play('heli', [me.pos[0], 1, me.pos[2]]);
     setTimeout(() => { const A = toN ? N.airport : SOUTH_AIR, [kx, kz] = A.kiosk; me.pos[0] = kx + (toN ? 0 : 0); me.pos[2] = kz + (toN ? 2.5 : -2.5); me.pos[1] = 0.1; me.vel[0] = me.vel[1] = me.vel[2] = 0; this.S.flights++; this.save(); }, 1100);
     setTimeout(() => { this.fade(false); this.transit = false; this.g.ui.toast(toN ? '🛬 وصلتَ مطار الشمال' : '🛬 وصلتَ المطار الصغير'); }, 2600);
+  }
+  // ===================== القسم 14 (أ): درونات استطلاع العدوّ (هدف للرماية) =====================
+  spawnDrones(n, c, rad) {
+    const g = this.g, C = g.combat; if (!C) return []; C.targets = C.targets || []; this.drones = this.drones || [];
+    const body = mat('ndB', { color: 0x2a2d30, roughness: 0.5, metalness: 0.5 }), red = mat('ndR', { color: 0xff2020, emissive: 0xff1010, emissiveIntensity: 1.5 });
+    for (let i = 0; i < n; i++) {
+      const G = new THREE.Group(); bx(G, 0.5, 0.14, 0.5, body, 0, 0, 0); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { bx(G, 0.5, 0.05, 0.05, body, a * 0.35, 0.02, b * 0.35, 0, a * b * 0.785); const r = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.01, 12), mat('ndP', { color: 0x111111, transparent: true, opacity: 0.45 })); r.position.set(a * 0.5, 0.08, b * 0.5); G.add(r); }
+      const l = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 4), red); l.position.y = -0.1; G.add(l); g.scene.add(G);
+      const D = { G, x: c[0], y: 18, z: c[1], r: 0.9, hp: 40, ph: i / n * Math.PI * 2, sp: 0.18 + Math.random() * 0.12, rad: rad * (0.5 + Math.random() * 0.5), h: 14 + Math.random() * 12, c, dead: false, fall: 0 };
+      D.hit = (dmg, by) => { if (D.dead) return; D.hp -= dmg; Audio.play('hitmark'); if (D.hp <= 0) { D.dead = true; D.vy = 0; if (g.fx) g.fx.explosion([D.x, D.y, D.z], 'frag'); Audio.play('boom', [D.x, D.y, D.z]); } };
+      this.drones.push(D); C.targets.push(D);
+    }
+    return this.drones;
+  }
+  tickDrones(dt) {
+    if (!this.drones || !this.drones.length) return;
+    for (const D of this.drones) { if (D.gone) continue;
+      if (!D.dead) { D.ph += dt * D.sp; D.x = D.c[0] + Math.cos(D.ph) * D.rad; D.z = D.c[1] + Math.sin(D.ph * 1.3) * D.rad * 0.8; D.y = D.h + Math.sin(D.ph * 3) * 2; D.G.position.set(D.x, D.y, D.z); D.G.rotation.y = -D.ph; D.G.rotation.z = Math.sin(D.ph * 2) * 0.15; }
+      else { D.vy = (D.vy || 0) - 14 * dt; D.y += D.vy * dt; D.G.rotation.x += dt * 6; D.G.position.set(D.x, D.y, D.z); const gy = this.g.world.groundBelow ? (this.g.world.groundBelow(D.x, D.y + 1, D.z, 0.3, 60) ?? 0) : 0; if (D.y <= gy + 0.1) { D.gone = true; this.g.scene.remove(D.G); if (this.g.fx) this.g.fx.explosion([D.x, gy + 0.3, D.z], 'frag'); } } }
+  }
+  dropDrones() { for (const D of this.drones || []) { D.dead = true; D.gone = true; this.g.scene.remove(D.G); } const C = this.g.combat; if (C && C.targets) C.targets = C.targets.filter(t => !(this.drones || []).includes(t)); this.drones = []; }
+  // ===================== صناديق الإمداد بمظلّات (إنزال جوّي) =====================
+  dropCrate(x, y, z) {
+    const g = this.g, G = new THREE.Group(); bx(G, 1.2, 1.0, 1.2, mat('ncW', { color: 0x7a5a32, roughness: 0.9 }), 0, 0, 0); bx(G, 1.25, 0.12, 1.25, mat('ncS', { color: 0x2e5a2e, roughness: 0.8 }), 0, 0.3, 0);
+    const ch = new THREE.Mesh(new THREE.SphereGeometry(2.2, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2.4), mat('ncP', { color: 0xf2f2f2, roughness: 0.8, side: THREE.DoubleSide })); ch.position.y = 3.6; G.add(ch);
+    for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 3.4, 3), mat('nbI', { color: 0x2c2d30 })); l.position.set(a * 0.9, 2.1, b * 0.9); l.rotation.set(b * 0.25, 0, -a * 0.25); G.add(l); }
+    G.position.set(x, y, z); g.scene.add(G); (this.crates = this.crates || []).push({ G, ch, vy: -4, land: false, t: 0 }); Audio.play('pin');
+  }
+  tickCrates(dt) { for (const C of this.crates || []) { C.t += dt; if (C.land) { if (C.t > 60) { this.g.scene.remove(C.G); C.gone = true; } continue; } const gy = this.g.world.groundBelow ? (this.g.world.groundBelow(C.G.position.x, C.G.position.y, C.G.position.z, 0.5, 400) ?? 0) : 0; C.G.position.y += C.vy * dt; C.G.rotation.y += dt * 0.4; if (C.G.position.y <= gy + 0.5) { C.G.position.y = gy + 0.5; C.land = true; C.t = 0; C.ch.visible = false; Audio.play('land', [C.G.position.x, gy, C.G.position.z]); } } if (this.crates) this.crates = this.crates.filter(c => !c.gone); }
+  // ===================== ألغام (تطهير حقل الألغام) =====================
+  mkMines(list) {
+    const g = this.g, m = mat('nMine', { color: 0x3a4030, roughness: 0.7, metalness: 0.4 }); this.dropMines();
+    this.mines = list.map(([x, z]) => { const M = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.1, 12), m); M.position.set(x, 0.03, z); M.visible = false; g.scene.add(M); return { x, z, M, done: false }; }); return this.mines;
+  }
+  dropMines() { for (const M of this.mines || []) this.g.scene.remove(M.M); this.mines = null; }
+  // ===================== تفجير منشآت (مستودع الوقود، محطّة التشويش) =====================
+  applyProps() {
+    const g = this.g, ch = mat('nbC', { color: 0x2a2826, roughness: 1 });
+    if (this.S.depot === 'down' && !this.depotW) { this.depotW = new THREE.Group(); g.scene.add(this.depotW); for (const [tx, tz] of N.depot.tanks) { const c = new THREE.Mesh(new THREE.CylinderGeometry(4.35, 4.0, 3.4, 18, 1, true), ch); c.position.set(tx, 1.7, tz); this.depotW.add(c); const t = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.4, 6.2, 18, 1, true), ch); t.position.set(tx, 3.05, tz); t.scale.set(1.01, 1, 1.01); t.rotation.z = 0.05; this.depotW.add(t); } }
+    if (this.S.jammer === 'down' && !this.jamW) { this.jamW = new THREE.Group(); g.scene.add(this.jamW); const [jx, jz] = N.jammer.c; const b = new THREE.Mesh(new THREE.BoxGeometry(2.6, 18, 2.6), ch); b.position.set(jx, 9, jz); this.jamW.add(b); const top = new THREE.Mesh(new THREE.BoxGeometry(0.3, 14, 0.3), ch); top.position.set(jx + 6, 1, jz); top.rotation.z = 1.5; this.jamW.add(top); }
+  }
+  blowProp(kind) {
+    const g = this.g, D = g.dark, pts = kind === 'depot' ? N.depot.tanks : kind === 'jammer' ? [N.jammer.c, [N.jammer.c[0] + 8, N.jammer.c[1]]] : []; if (!pts.length || this.S[kind] === 'down') return;
+    this.S[kind] = 'down'; this.save();
+    pts.forEach(([x, z], i) => setTimeout(() => { if (g.fx) { g.fx.explosion([x, 2, z], 'frag'); g.fx.explosion([x + 2, 5, z - 1], 'frag'); } Audio.play('boom', [x, 3, z]); g.shake = Math.min(3, (g.shake || 0) + 1); if (D && D.burn) D.burn(x, z + 5, 3.2, 300); }, i * 650));
+    setTimeout(() => this.applyProps(), pts.length * 650 + 200);
   }
   // ===================== رادار المعسكر (مهمّة «تخريب الرادار») =====================
   mkRadar() {

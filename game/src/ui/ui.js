@@ -4,6 +4,7 @@ import { VT } from '../game/vehicles.js';
 import { POI_KINDS } from '../game/pois.js';
 import { nearestNode } from '../game/route.js';
 import { Save } from '../core/save.js';
+import { loadSlots, slotLine, loadSlot } from '../game/slots.js';
 import { Progress, PARTS, MILESTONES } from '../game/progress.js';
 import { QUESTS } from '../game/questdata.js';
 import { SKILLS } from '../game/body.js';
@@ -705,6 +706,8 @@ export const UI = {
       row('الطقس الافتراضي', chips('weather', WEATHER_OPTIONS.map(o => ({ id: o.id, label: o.label }))));
     else if (this.setTab === 'adv') h =
       (document.body.classList.contains('android') ? '' : row('وضع التجربة', tog('testMode'), 'زر «🧪 وضع التجربة» في قائمة الاستراحة: انتقال سريع إلى الأماكن، ومال، وطقس، وفتح المهامّ، ومعلومات الأداء — لتجرّب كل قسم بسرعة')) +
+      row('الحفظ التلقائي', tog('autosave'), 'مفتوح: تقدّمك يُحفَظ دائماً. مطفي (مثل سان أندرياس): كل تشغيل جديد يرجع لآخر خانة حفظتها بقرص الحفظ الأزرق بالمضيف أو ببيوتك') +
+      row('خانات الحفظ', [1, 2, 3].map(i => `<button class="btn sm" data-slot="${i}" ${loadSlots()[i] ? '' : 'disabled'}>📂 ${i}</button>`).join(' '), [1, 2, 3].map(i => i + ': ' + slotLine(loadSlots(), i)).join('<br>')) +
       row('الحفظ', `<button class="btn sm" data-sv="copy">📋 نسخ كود الحفظ</button> <button class="btn sm" data-sv="load">📥 استرجاع</button>`, 'كل تقدّمك محفوظ في مكان واحد مع نسخة احتياطية. انسخ الكود لتنقل تقدّمك إلى جهاز آخر') +
       row('بداية جديدة للقصة', `<button class="btn sm danger" data-sv="reset">🗑 مسح تقدّم القصة</button>`, 'يمسح المال والمهامّ ونسبة التختيم — وتبقى الإعدادات والأصدقاء') +
       `<div class="note" id="svNote">${Save.last ? 'آخر حفظ: ' + new Date(Save.last).toLocaleTimeString('ar-IQ') : ''}</div>`;
@@ -712,6 +715,7 @@ export const UI = {
       + `<div class="note credits">الموسيقى التراثية مؤلّفة آلياً داخل اللعبة (مقامات بيات وحجاز بالعود والناي والإيقاع). نماذج «فانوس الشارع الخشبي» و«السمكة» و«قنينة الماء» من مستودع Khronos glTF-Sample-Assets برخصة CC0 (الملك العام). أصوات الشخصيات كلّها بالعربية الفصحى (Azure ar-IQ)، ومحاضرات الشيخ ونداءات الإمام (Azure ar-SA).${window.__ADHAN ? ` تسجيل الأذان: ${esc(window.__ADHAN.title.replace(/^File:/, ''))} — ${esc(window.__ADHAN.artist || '')} · ${esc(window.__ADHAN.license || '')} (ويكيميديا كومنز).` : ''}</div>`
       + `<div style="margin-top:10px"><button class="btn" onclick="window.__R && window.__R.playIntro()">🎬 شاهد المقدّمة من جديد</button></div>`;
     el.innerHTML = h;
+    el.querySelectorAll('[data-slot]').forEach(b => b.addEventListener('click', async () => { Audio.play('ui'); const i = +b.dataset.slot; if (!confirm(`تحميل الخانة ${i}؟ سيضيع التقدّم غير المحفوظ`)) return; await loadSlot(i); }));
     el.querySelectorAll('[data-sv]').forEach(b => b.addEventListener('click', async () => {
       Audio.play('ui'); const a = b.dataset.sv, note = $('#svNote');
       if (a === 'copy') { await Save.flush(); this.copy(Save.exportCode()); note.textContent = 'نُسِخ كود الحفظ ✓ — احفظه في مكان آمن'; }

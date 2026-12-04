@@ -33,18 +33,21 @@ export const Voices = {
   // pos (اختياري): [x,z] أو دالّة ترجعها — الصوت يخفت كلّما ابتعدت عن المتكلّم (ويرجع إذا قربت) مثل الألعاب المحترفة
   amb(id, vol, onEnd, pos) {
     for (const h of this.ambActive) if (h.done) this.ambActive.delete(h);
-    if (performance.now() < (this.mainUntil || 0)) vol *= 0.2; // حوار مهمة شغّال
-    const busy = this.ambActive.size > 0, base = vol * 0.7 * (busy ? 0.22 : 1), f0 = pos ? this.fade(pos) : 1, v = base * f0;
-    if (v < 0.02) { setTimeout(() => onEnd && onEnd(), Math.max(800, this.dur(id) * 1000)); return null; }
+    // القسم 14 (أ): صوت واحد بالمرّة — إذا يحچي أحد (أو حوار مهمّة شغّال) الجملة الثانية ما تنسمع (تبقى بالشريط بس)
+    const skip = () => { setTimeout(() => onEnd && onEnd(), Math.max(800, this.dur(id) * 1000)); return null; };
+    if (performance.now() < (this.mainUntil || 0) || this.ambActive.size > 0) return skip();
+    const base = vol * 0.8, f0 = pos ? this.fade(pos) : 1, v = base * f0;
+    if (v < 0.02) return skip();
     const h = { done: false, base, pos, el: null }; this.ambActive.add(h);
     h.el = this.play(id, v, () => { h.done = true; this.ambActive.delete(h); onEnd && onEnd(); });
     setTimeout(() => { h.done = true; this.ambActive.delete(h); }, (this.dur(id) || 4) * 1000 + 500);
     return h.el;
   },
-  lp: null, HEAR: 30,
-  fade(pos) { const p = typeof pos === 'function' ? pos() : pos, L = this.lp; if (!p || !L) return 1; const d = Math.hypot(p[0] - L[0], p[1] - L[2]); const k = Math.max(0, Math.min(1, 1 - (d - 3) / (this.HEAR - 3))); return Math.pow(k, 1.5); },
+  lp: null, HEAR: 34,
+  // منحنى طبيعي: واضح لحد 2.5م، ثم يخفت تدريجياً (عكس المسافة) ويختفي عند 34م
+  fade(pos) { const p = typeof pos === 'function' ? pos() : pos, L = this.lp; if (!p || !L) return 1; const d = Math.hypot(p[0] - L[0], p[1] - L[2]); if (d <= 2.5) return 1; if (d >= this.HEAR) return 0; const inv = 2.5 / d, edge = 1 - (d - 2.5) / (this.HEAR - 2.5); return Math.min(1, inv * 0.55 + edge * 0.45) * edge; },
   // كل إطار: موقع السامع، وتحديث حجم الأصوات الشغّالة حسب البعد
-  tick(listener) { this.lp = listener; for (const h of this.ambActive) if (!h.done && h.pos && h.el) { const v = h.base * this.fade(h.pos); try { h.el.volume = Math.max(0, Math.min(1, v)); } catch (e) { } } },
+  tick(listener) { this.lp = listener; Audio.mixTick(performance.now() < (this.mainUntil || 0), [...this.ambActive].some(h => !h.done && (!h.pos || this.fade(h.pos) > 0.25))); for (const h of this.ambActive) if (!h.done && h.pos && h.el) { const v = h.base * this.fade(h.pos); try { h.el.volume = Math.max(0, Math.min(1, v)); } catch (e) { } } },
   // آيفون: حجم عنصر الصوت ثابت (لا يُغيَّر)، فنشغّل عبر Web Audio مع عقدة حجم كي يخفت الصوت بالابتعاد
   playWA(id, vol, onEnd) {
     const ctx = Audio.ctx; let done = false;

@@ -30,7 +30,7 @@ export const DEFAULTS = {
   // التصويب (على طريقة ببجي): الكاميرا، التصويب القريب، المناظير البعيدة
   sens: 1, adsSens: 1, scopeSens: 1, invertY: false, adsMode: 'mixed', aimAssist: true, autoFire: false, leftFire: true, gyro: 'off', gyroSens: 1, gyroInvX: false, gyroInvY: false, view: 'tpp', nameTags: true, fx: false, fxSSR: true, fxAO: true, fxRays: true, fxGrade: true,
   touchSize: 1, hudAlpha: 0.9, crosshair: 'cross', crossColor: '#5dffb0',
-  volume: 0.85, music: 0.4, talk: 0.9, haptics: true, subs: 'on',
+  volume: 0.85, music: 0.4, talk: 0.9, haptics: true, subs: 'on', autosave: true,
   name: 'لاعب', char: 'khaled', mode: 'tdm', teamSize: 4, difficulty: 'normal', rounds: 5, tdmTime: 600, roundTime: 120, weather: 'random', team: 0,
 };
 

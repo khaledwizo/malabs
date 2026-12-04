@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { HW, roadPt } from '../world/maps/highway.js';
 import { CharModel } from './chars.js';
 import { Walker, walkStep, freeSpot } from './ambient.js';
+import { BRAWLS, BRAWL_PER } from './brawls.js';
 import { VT } from './vehicles.js';
 import { Economy, fmtIQD } from './economy.js';
 import { Audio } from '../core/audio.js';
@@ -439,9 +440,9 @@ export class CityLife {
     for (const b of this.beg) { if (!b.c.alive || b.dead) continue; const d = Math.hypot(b.n.x - me.pos[0], b.n.z - me.pos[2]); if (d < 10) { b.c.focus(me.pos[0], me.pos[2], 0.4); if (me.armed && d < 6 && !g0.drive) { if (!(b.c.cower > 0)) b.c.scare(2.5); } else if (d < 4.5 && !((b.gaveT || 0) > this.t)) b.c.talkT = Math.max(b.c.talkT || 0, 0.3); else if ((b.gaveT || 0) > this.t && (b.gaveT - this.t) > 110) b.c.wave = Math.max(b.c.wave || 0, 0.5); } }
     for (const b of this.beg) if (b.c.alive && Math.hypot(b.n.x - me.pos[0], b.n.z - me.pos[2]) < 6 && (b.callT || 0) < this.t && !(b.c.cower > 0)) { b.callT = this.t + 70; this.say('beggarAsk', [b.n.x, 0, b.n.z]); b.c.say(2.5); }
     if (this.ev) { this.ev.update(dt, me); return; }
-    const g = this.g; if (this.stars || g.drive && Math.abs(g.drive.speed) > 12 || g.trip.race || g.trip.fish || (g.quests && g.quests.act) || g.cine) return;
+    const g = this.g; if (this.stars || g.drive && Math.abs(g.drive.speed) > 12 || g.trip.race || g.trip.fish || (g.quests && g.quests.act) || (g.dark && g.dark.act) || g.cine) return;
     if ((this.evT -= dt) > 0) return; this.evT = 150 + Math.random() * 140;
-    const kinds = ['thief', 'child', 'fight', 'breakdown']; const k = pick(kinds); try { this.ev = this['ev_' + k](me); } catch (e) { console.warn('event', e); this.ev = null; }
+    const kinds = ['thief', 'child', 'breakdown']; if (BRAWLS.some(b => !(this.S.brawls || {})[b.id])) kinds.push('fight', 'fight'); const k = pick(kinds); try { this.ev = this['ev_' + k](me); } catch (e) { console.warn('event', e); this.ev = null; }
     if (!this.ev) this.evT = 20;
   }
   endEvent(silent) { const E = this.ev; if (!E) return; this.ev = null; for (const w of E.walkers || []) w.remove(); if (E.cleanup) E.cleanup(); if (this.mark) { this.g.scene.remove(this.mark); this.mark = null; } if (E.wp) this.g.wps.clearMine(); }
@@ -473,14 +474,21 @@ export class CityLife {
       use: me => E.st === 'lost' && Math.hypot(kid.n.x - me.pos[0], kid.n.z - me.pos[2]) < 2.4 ? { label: '🧒 خُذه إلى أمّه', fn: () => { E.st = 'follow'; E.wp = true; g.wps.setMine(mom.n.x, mom.n.z, true, 'أمّ الطفل'); this.toast('الطفل يتبعك — أمّه معلَّمة على الخريطة'); } } : null };
     this.toast('🧒 طفل تائه يبكي قريباً منك'); return E;
   }
-  // 3) شجار بين رجلين
+  // 3) شجار بين رجلين — القسم 14 (أ): كل شجار قصّة وحدة بكاتسين، ومن تفضّه ما يتكرّر (BRAWLS)
   ev_fight(me) {
-    const a = this.node(me, 12, 40); if (!a) return null; const g = this.g;
-    const A = new Walker(g, 'citizen', a[0] - 0.7, a[2], { seed: 6100 }), B = new Walker(g, 'youth', a[0] + 0.7, a[2], { seed: 6200 }); A.face(B.n.x, B.n.z); B.face(A.n.x, A.n.z);
+    const done = this.S.brawls || {}, B0 = BRAWLS.find(b => !done[b.id]); if (!B0) return null;
+    const a = this.node(me, 12, 40); if (!a) return null; const g = this.g, PA = BRAWL_PER['brA' + B0.id], PB = BRAWL_PER['brB' + B0.id];
+    const A = new Walker(g, PA.look || 'citizen', a[0] - 0.7, a[2], { seed: 6100 + B0.id * 7, name: PA.name }), B = new Walker(g, PB.look || 'youth', a[0] + 0.7, a[2], { seed: 6200 + B0.id * 7, name: PB.name }); A.face(B.n.x, B.n.z); B.face(A.n.x, A.n.z);
+    A.c.per = PA; B.c.per = PB;
     const E = { walkers: [A, B], T: 0, lt: 0, turn: 0,
-      update: (dt, me) => { E.T += dt; A.update(dt, g.camera.position); B.update(dt, g.camera.position); if (!E.calm) { this.flag(a[0], a[2], 2.5); A.face(B.n.x, B.n.z); B.face(A.n.x, A.n.z); if ((E.lt -= dt) <= 0) { E.lt = 3.2; const w = E.turn++ % 2 ? B : A; w.c.say(2.6); if (Math.hypot(a[0] - me.pos[0], a[2] - me.pos[2]) < 25) this.say(w === A ? 'fightA' : 'fightB', [a[0], 0, a[2]]); } if (E.T > 90) this.endEvent(); } else if (E.T > E.calm + 12) this.endEvent(); },
-      use: me => !E.calm && Math.hypot(a[0] - me.pos[0], a[2] - me.pos[2]) < 3 ? { label: '🤝 فُضَّ الشجار', fn: () => { E.calm = E.T; this.say('fightCalm', [a[0], 0, a[2]]); this.rep(4, 'فضضتَ شجاراً'); this.S.helped++; this.save(); if (this.mark) this.mark.visible = false; for (const w of [A, B]) { const n = this.node({ pos: [w.n.x, 0, w.n.z] }, 15, 35); if (n) w.goTo(n[0], n[2]); } } } : null };
-    this.toast('😠 شجار بين رجلين قريباً منك'); return E;
+      cleanup: () => { const D = g.dark; if (D) { if (D.actors['brA' + B0.id] === A) delete D.actors['brA' + B0.id]; if (D.actors['brB' + B0.id] === B) delete D.actors['brB' + B0.id]; } },
+      update: (dt, me) => { E.T += dt; A.update(dt, g.camera.position); B.update(dt, g.camera.position); if (E.cine) return; if (!E.calm) { this.flag(a[0], a[2], 2.5); A.face(B.n.x, B.n.z); B.face(A.n.x, A.n.z); if ((E.lt -= dt) <= 0) { E.lt = 3.2; const w = E.turn++ % 2 ? B : A; w.c.say(2.6); if (Math.hypot(a[0] - me.pos[0], a[2] - me.pos[2]) < 25) this.say(w === A ? 'fightA' : 'fightB', [a[0], 0, a[2]]); } if (E.T > 120) this.endEvent(); } else if (E.T > E.calm + 12) this.endEvent(); },
+      use: me => !E.calm && !E.cine && Math.hypot(a[0] - me.pos[0], a[2] - me.pos[2]) < 3 ? { label: `🤝 فُضَّ الشجار — «${B0.title}»`, fn: () => {
+        const D = g.dark; if (this.mark) this.mark.visible = false; E.cine = true; A.stop && A.stop(); B.stop && B.stop();
+        const fin = () => { E.cine = false; E.calm = E.T; this.S.brawls = Object.assign(this.S.brawls || {}, { [B0.id]: 1 }); this.rep(8, 'فضضتَ شجار «' + B0.title + '»'); this.S.helped++; this.save(); Economy.earn(25000); g.ui.toast('🤝 انتهى الشجار — «' + B0.title + '» (لن يتكرّر)'); for (const w of [A, B]) { const n = this.node({ pos: [w.n.x, 0, w.n.z] }, 15, 35); if (n) w.goTo(n[0], n[2]); } };
+        if (D && g.quests) { D.actors['brA' + B0.id] = A; D.actors['brB' + B0.id] = B; D.playLines(B0.lines, { q: { giver: '@brA' + B0.id, steps: [], title: B0.title }, done: () => { g.quests.endCine && g.quests.endCine(); fin(); } }); }
+        else fin(); } } : null };
+    this.toast('😠 شجار قريباً منك — «' + B0.title + '»'); return E;
   }
   // 4) سيارة عاطلة على الطريق
   ev_breakdown(me) {
