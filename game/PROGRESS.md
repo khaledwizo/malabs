@@ -456,3 +456,15 @@ FEEDBACK ROUND (Dec 2026, build b49) — ملاحظات b48
   mission fails. Beggars watch you, reach out, cower at weapons, bless after alms. Street talker: one topic per session, then greetings.
 - dark.civOf('@inv') falls back to the nearest guard of that type (checkpoint cine). NPC draw distance raised (low 40/med 52/high 72).
 - gfx/mountains.js buildGroundFill(): dirt cells wherever nothing is below (not over rivers) — no more white gaps.
+
+SECTION 12 (Dec 2026, build b51) — محلة الجهاد الختام + حرب الأحياء + الفصل الثاني 1–5 ← وين وصلنا: خلص، بانتظار تجربة المستخدم، بعدها القسم 13
+- darkdata2.js: personas (ibrahim/mohammed/saif allies, dealer, broker e4=en-GB-Thomas, badpharm, abuarees, commander, trucker,
+  mazhar, fisher, shepherd, fahad, pumpboy), EN2 translations, DSPOT2, ZONES (east/mid/west/hq), RAID_LINES, missions dc6–dc14
+  and rt1–rt5 (ch: 2, req chain dc5→…→dc14→rt1…rt5). Merged into darkdata (DPER/EN/DSPOT/DSTORY).
+- darkx.js (installDarkX on Dark.prototype): mkProps (wedding/lab/fakecheck/tanker, with W.dyn blockers), guests + scatter,
+  burn/ash/fires (fx.syncFires), heli searchlight (detect → 3 foes), allies (follow, shoot hostile crows via combat.hurtVillain,
+  excluded from player's bullets: w.ally), zones + raids (every 5–8 min after dc12 until dawn; defend 180 s or lose; retake events).
+- dark.js step fields: gun, extras, props, guests, allies, heli, spawnAtChase, fight.waves/zone/scatter, points.fire/seq, boom,
+  sayIf (by hamza flag), dawn. dawnDone(): all zones ours, power on, no patrols, more folk, house 'hdc' via props.grantFree.
+- Settings.subs on/big/off (sound tab) → body.subs-big/subs-off; quests cine + #dcSub obey it.
+- Test: /home/claude/work/t/s12.mjs <ids> <predone> runs missions automatically (all 14 pass).

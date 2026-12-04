@@ -81,7 +81,7 @@ export class Combat {
   // ===== أهداف خارج المحاكاة =====
   people() {
     const g = this.g, C = g.city, out = [];
-    const add = w => { if (w && !w.hidden && !w.dead && !w.ghost && w.c && w.c.alive !== false && !w.knock) out.push({ n: w.n, w, kind: 'ped' }); };
+    const add = w => { if (w && !w.hidden && !w.dead && !w.ghost && !w.ally && w.c && w.c.alive !== false && !w.knock) out.push({ n: w.n, w, kind: 'ped' }); };
     if (g.ambient) for (const w of g.ambient.walkers) add(w);
     if (C && C.on) { for (const p of C.peds) add(p.w); if (C.ev && C.ev.walkers) for (const w of C.ev.walkers) add(w); for (const w of C.beg) add(w); for (const o of C.cops()) if (!o.dead) out.push({ n: o.p, o, kind: 'cop' }); }
     // أهل السوق الثابتون (الچايچي، البقّال، صاحب المطعم...): يُقتلون مثل غيرهم، ويرجع مكانهم شخص بعد مدّة

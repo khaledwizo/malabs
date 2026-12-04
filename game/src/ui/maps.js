@@ -174,6 +174,10 @@ export class MapView {
       x.font = `700 ${a.big ? 30 : 22}px 'Reem Kufi', 'Cairo', sans-serif`; x.lineWidth = 6; x.strokeStyle = 'rgba(0,0,0,0.55)';
       x.strokeText(a.name, this.px(a.x), this.pz(a.z)); x.fillStyle = a.col || '#fff3d6'; x.fillText(a.name, this.px(a.x), this.pz(a.z));
     }
+    // حرب الأحياء (محلة الجهاد): أحياؤنا بالأخضر، أحياء المرتزقة بالأحمر، والحيّ المهاجَم يومض — تظهر بعد «حرب الأزقّة»
+    if (g.dark && g.dark.S && (g.dark.S.done.dc11 || g.dark.S.zones)) for (const Z of g.dark.zoneMarks()) { const X = this.px(Z.x0), Y = this.pz(Z.z0), Wd = this.px(Z.x1) - X, Dd = this.pz(Z.z1) - Y, us = Z.own === 'us', bl = Z.raid ? 0.5 + 0.5 * Math.sin(g.t * 6) : 1;
+      x.fillStyle = us ? `rgba(60,200,90,${0.16 * bl})` : `rgba(220,50,40,${0.16 * bl})`; x.fillRect(X, Y, Wd, Dd); x.strokeStyle = us ? 'rgba(60,200,90,.7)' : 'rgba(220,50,40,.7)'; x.lineWidth = 3 / s; x.strokeRect(X, Y, Wd, Dd);
+      x.font = `800 ${15 / s}px 'Cairo', sans-serif`; if (x.measureText(Z.name).width < Wd * 0.92) { x.fillStyle = us ? '#bff5cb' : '#ffc2b8'; x.fillText(Z.name, X + Wd / 2, Y + 14 / s); } }
     { const sz = 13 / s, gap = 30 / s, kept = [];
       for (const p of info.pois || []) { const X = this.px(p.x), Z = this.pz(p.z); if (kept.some(k => Math.hypot(k[0] - X, k[1] - Z) < (k[2] === p.kind ? gap * 1.6 : gap))) continue; kept.push([X, Z, p.kind]); this.poi(x, X, Z, p, sz, false); } }
     { const W = g.wps, tg = W && W.target; if (tg && W.path) this.route(x, W.path, (a, b) => [this.px(a), this.pz(b)], W.quest ? WP_COL.quest : WP_COL.mine, 9); for (const m of this.marks(g)) this.pin(x, this.px(m.x), this.pz(m.z), m.col, 17, m.glyph, m.dot); }

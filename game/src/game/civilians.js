@@ -15,7 +15,7 @@ const G = new Map(); const geo = (k, f) => { if (!G.has(k)) G.set(k, f()); retur
 const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qc = new THREE.Quaternion(), _X = new THREE.Vector3(1, 0, 0);
 const SKINS = ['#c48a64', '#b98060', '#d69670', '#a87452', '#c99272'];
 // ألوان ثياب أهل المهن الجدد
-const LOOKC = { hamza: [88, 92, 84], kid: [58, 96, 170], invader: [52, 56, 44],  lablabi: [228, 226, 218], shepherd: [112, 88, 62], tourist: [196, 176, 134], repair: [72, 84, 98], elder2: [240, 238, 232], citizen: [150, 140, 122], youth: [58, 70, 92], gravedigger: [84, 76, 64], spice: [124, 72, 40], pharmacist: [246, 248, 246], baker: [236, 226, 204] };
+const LOOKC = { ally1: [86, 92, 62], ally2: [70, 84, 104], ally3: [34, 34, 38], broker: [40, 42, 50], hamza: [88, 92, 84], kid: [58, 96, 170], invader: [52, 56, 44],  lablabi: [228, 226, 218], shepherd: [112, 88, 62], tourist: [196, 176, 134], repair: [72, 84, 98], elder2: [240, 238, 232], citizen: [150, 140, 122], youth: [58, 70, 92], gravedigger: [84, 76, 64], spice: [124, 72, 40], pharmacist: [246, 248, 246], baker: [236, 226, 204] };
 // وضعيات الصلاة (على طريقة السنّة): الذراعان [أعلى x، أعلى z، الساعد x]، الانحناء، الرأس، طول الثوب وارتفاع الصدر
 const PRAY = {
   stand: { a: [[-0.35, 0.3, -1.9], [-0.35, -0.3, -1.9]], cx: 0, hx: 0.18, s: 1, cy: 1 },

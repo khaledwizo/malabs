@@ -205,7 +205,7 @@ export class Quests {
     if (!rec && !stage) babble();
     const me = this.g.mp;
     if (c) { c.say(C.dur); if (me) c.focus(me.pos[0], me.pos[2], C.dur + 1); }
-    const el = $('cine'); el.querySelector('.cname').textContent = per.name || ''; const tr = EN[text]; if (tr) el.querySelector('.ctext').innerHTML = esc(tr) + '<small class="cen" dir="ltr">' + esc(text) + '</small>'; else el.querySelector('.ctext').textContent = lite(text); el.querySelector('.cname').classList.toggle('me', who === 'me');
+    const el = $('cine'); el.querySelector('.cname').textContent = per.name || ''; const tr = Settings.subs === 'off' ? null : EN[text]; if (tr) el.querySelector('.ctext').innerHTML = esc(tr) + '<small class="cen" dir="ltr">' + esc(text) + '</small>'; else el.querySelector('.ctext').textContent = lite(text); el.querySelector('.cname').classList.toggle('me', who === 'me');
     el.querySelector('.copts').innerHTML = ''; el.querySelector('.cact').classList.remove('on');
     const im = el.querySelector('.cimg'); if (C.opt.img) { im.src = C.opt.img; im.classList.add('on'); } else im.classList.remove('on');
   }

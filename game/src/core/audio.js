@@ -293,6 +293,8 @@ const SOUNDS = {
   boom: (A, pos, t) => { const o = A.out(pos, 1.6, 10, 300); A.nz(o, t, 1.6, 900, 40, 0.6, 'lowpass', 1); A.osc(o, t, 0.9, 70, 25, 'sine', 1); A.nz(o, t, 0.15, 5000, 1000, 0.5, 'highpass', 0.7); },
   flashbang: (A, pos, t) => { const o = A.out(pos, 1.2, 8, 200); A.nz(o, t, 0.4, 4000, 800, 0.5, 'bandpass', 1); },
   smokeHiss: (A, pos, t) => { const o = A.out(pos, 0.5, 4, 60); A.nz(o, t, 3, 5000, 2500, 0.4, 'highpass', 0.4, 0.2); },
+  fireStart: (A, pos, t) => { const o = A.out(pos, 0.9, 5, 70); A.nz(o, t, 1.6, 300, 2400, 0.7, 'lowpass', 1.0, 0.25); A.nz(o, t + 0.2, 2.2, 900, 500, 0.6, 'bandpass', 0.5, 0.3); },
+  heli: (A, pos, t) => { const o = A.out(pos, 1, 30, 220); for (let i = 0; i < 16; i++) A.nz(o, t + i * 0.14, 0.11, 160, 90, 1.2, 'lowpass', 0.9, 0.005); A.osc(o, t, 2.3, 92, 90, 'sawtooth', 0.04, 0.2); },
   fire: (A, pos, t) => { const o = A.out(pos, 0.8, 4, 60); A.nz(o, t, 1.2, 1200, 300, 0.6, 'lowpass', 0.9, 0.05); },
   bounce: (A, pos, t) => { const o = A.out(pos, 0.4, 2, 40); A.osc(o, t, 0.08, 900 + Math.random() * 400, 500, 'triangle', 0.4); },
   pin: (A, pos, t) => { const o = A.out(pos, 0.4, 1, 20); A.osc(o, t, 0.05, 3000, 2500, 'square', 0.2); A.nz(o, t + 0.05, 0.05, 4000, 2000, 2, 'bandpass', 0.5); },

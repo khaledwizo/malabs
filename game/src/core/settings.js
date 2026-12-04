@@ -30,7 +30,7 @@ export const DEFAULTS = {
   // التصويب (على طريقة ببجي): الكاميرا، التصويب القريب، المناظير البعيدة
   sens: 1, adsSens: 1, scopeSens: 1, invertY: false, adsMode: 'mixed', aimAssist: true, autoFire: false, leftFire: true, gyro: 'off', gyroSens: 1, gyroInvX: false, gyroInvY: false, view: 'tpp', nameTags: true, fx: false, fxSSR: true, fxAO: true, fxRays: true, fxGrade: true,
   touchSize: 1, hudAlpha: 0.9, crosshair: 'cross', crossColor: '#5dffb0',
-  volume: 0.85, music: 0.4, talk: 0.9, haptics: true,
+  volume: 0.85, music: 0.4, talk: 0.9, haptics: true, subs: 'on',
   name: 'لاعب', char: 'khaled', mode: 'tdm', teamSize: 4, difficulty: 'normal', rounds: 5, tdmTime: 600, roundTime: 120, weather: 'random', team: 0,
 };
 
@@ -48,6 +48,9 @@ export function setSetting(k, v) {
   for (const f of listeners) f(k, v);
 }
 export function onSetting(f) { listeners.add(f); return () => listeners.delete(f); }
+// ترجمة كلام الغزاة: عادية / كبيرة / بدون (يبقى الإنگليزي وحده)
+const subsCls = () => { if (typeof document === 'undefined' || !document.body) return; document.body.classList.toggle('subs-big', Settings.subs === 'big'); document.body.classList.toggle('subs-off', Settings.subs === 'off'); };
+if (typeof document !== 'undefined') { if (document.body) subsCls(); else addEventListener('DOMContentLoaded', subsCls); onSetting(k => { if (k === 'subs') subsCls(); }); }
 
 // الجودة التلقائية: نوع المعالج الرسومي + عدد الأنوية + الذاكرة (وبعدها الدقة تتكيّف أثناء اللعب — main.js)
 let gpuName = null;

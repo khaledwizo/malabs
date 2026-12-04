@@ -788,3 +788,5 @@ body.cine #dcTip{visibility:hidden}
 @keyframes mpBar{0%{transform:scaleY(0)}10%,85%{transform:scaleY(1)}100%{transform:scaleY(0)}}
 @keyframes mpIn{0%{opacity:0;transform:scale(1.6)}8%{opacity:1;transform:scale(1)}85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.96)}}
 body.passed #hud,body.passed .touchUI,body.passed #toast2{opacity:.0;transition:opacity .3s}
+body.subs-big #dcSub{font-size:18px;max-width:min(760px,90vw)}body.subs-big #dcSub small{font-size:13px}
+body.subs-big #cine .ctext small.cen{font-size:15px}body.subs-big #cine .ctext{font-size:1.18em}

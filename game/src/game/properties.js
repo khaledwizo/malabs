@@ -24,6 +24,8 @@ const HOUSE = [
   { id: 'h2', name: 'بيت الشناشيل', door: 9, price: 260e6, rent: 1000000, need: 6 },
   { id: 'h3', name: 'بيت الحوش الكبير', door: 16, price: 420e6, rent: 1500000, need: 14 },
   { id: 'suite', name: 'جناح بفندق دجلة', at: [113, 8.5], price: 900e6, rent: 3200000, need: 25 },
+  // هديّة القصة: بعد «فجر المدينة» (القسم 12) يصير بيت الوكيل المحرَّر بيتك مجّاناً
+  { id: 'hdc', name: 'بيت الوكيل المحرَّر', at: [-296.2, -32.4], price: 0, rent: 900000, need: 0, story: 'dc14' },
 ];
 const FURN = [['فارغ', 0], ['مؤثّث', 0.35], ['فاخر', 0.9]];
 const LVL = ['بسطة', 'محل', 'محل موسّع'];
@@ -37,7 +39,8 @@ export class Properties {
     const g = this.g, P = (g.info && g.info.pois) || []; this.on = true; this.list = [];
     for (const b of BIZ) { let at = b.at; if (!at) { const p = P.find(p => p.kind === b.poi); if (p) at = [p.x, p.z]; } if (at) this.list.push({ ...b, biz: true, x: at[0] + 2.2, z: at[1] + 1.4 }); }
     if (g.houseDoors && !g.houseDoors.list) g.houseDoors.build(); const D = g.houseDoors && g.houseDoors.list;
-    for (const h of HOUSE) { let x, z; if (h.at) [x, z] = [h.at[0] + 2.2, h.at[1] + 1.4]; else if (D && D[h.door % D.length]) { const d = D[h.door % D.length]; x = d.x + d.nx * 1.2 - d.nz * 1.3; z = d.z + d.nz * 1.2 + d.nx * 1.3; } else continue; this.list.push({ ...h, house: true, x, z }); }
+    const dk = (() => { try { return JSON.parse(localStorage.getItem('rafidain.dark.v1') || '{}').done || {}; } catch (e) { return {}; } })();
+    for (const h of HOUSE) { if (h.story && !dk[h.story] && !this.S.own[h.id]) continue; let x, z; if (h.at) [x, z] = [h.at[0] + 2.2, h.at[1] + 1.4]; else if (D && D[h.door % D.length]) { const d = D[h.door % D.length]; x = d.x + d.nx * 1.2 - d.nz * 1.3; z = d.z + d.nz * 1.2 + d.nx * 1.3; } else continue; this.list.push({ ...h, house: true, x, z }); }
     this.build(); this.accrue(); this.pois();
   }
   stop() { this.on = false; if (this.grp) { this.g.scene.remove(this.grp); this.grp = null; } }
@@ -77,6 +80,7 @@ export class Properties {
     return { label: o ? `🏠 ${p.name}: إدارة الملك` : `🏷️ ${p.name} للبيع — ${fmtIQD(p.price)}`, fn: () => this.open(p) };
   }
   menu(t, s, items) { this.g.trip.menu(t, s, items); }
+  grantFree(id) { if (this.S.own[id]) return; const h = HOUSE.find(h => h.id === id); if (!h) return; this.S.own[id] = { lvl: 0, workers: 0, furn: 1, rent: false, till: 0 }; this.save(); if (this.on) { this.stop(); this.start(); } Progress.mark('props', id); this.g.ui.toast('🏠 صار «' + h.name + '» ملكك — مؤثّث ومجّاني'); }
   pay(n) { if (!Economy.spend(n)) { this.g.ui.toast('ليسَ معكَ مالٌ يكفي'); Audio.play('dry'); return false; } Audio.play('buy'); return true; }
   open(p) {
     this.accrue(); const o = this.S.own[p.id], pct = Progress.pct();

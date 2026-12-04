@@ -236,3 +236,8 @@ export const MERC_LINES = {
 export const DC_FOLK = ['الكهرباءُ مقطوعةٌ منذُ شهور... اللهُ المستعان.', 'لا تقفْ هنا يا ابني، الغزاةُ يمرّونَ كثيراً.', 'كانت هذهِ المحلّةُ أجملَ محلّاتِ بغداد.', 'ابني صارَ معَ المرتزقة... ولم يرجع.', 'الحمدُ لله على كلِّ حال.', 'الصبرُ مفتاحُ الفرج يا ولدي.', 'سيرحلونَ كما رحلَ مَن قبلَهم.'];
 export const DC_FOLK_PER = { name: 'من أهل المحلّة', v: 'b', p: -8, r: -4 };
 if (typeof window !== 'undefined') { window.__DSTORY = DSTORY; window.__DSPOT = DSPOT; }
+
+// القسم 12: المهامّ 6–14، حرب الأحياء، والفصل الثاني (الطريق والبحيرة) — بملف منفصل ومدموجة هنا
+import { DPER2, EN2, DSPOT2, DSTORY2 } from './darkdata2.js';
+export { ZONES, RAID_LINES } from './darkdata2.js';
+Object.assign(DPER, DPER2); Object.assign(EN, EN2); Object.assign(DSPOT, DSPOT2); DSTORY.push(...DSTORY2);

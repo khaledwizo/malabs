@@ -7,10 +7,12 @@ import { DC, DC_STREETS } from '../world/maps/darkcity.js';
 import { DPER, DSPOT, DSTORY, INV_LINES, MERC_LINES, EN, HAMZA_SEAT, DC_FOLK, DC_FOLK_PER } from './darkdata.js';
 import { freeSpot } from './ambient.js';
 import { missionPassed } from '../ui/passed.js';
-import { Economy, fmtIQD } from './economy.js';
+import { Economy, fmtIQD, ammoOf } from './economy.js';
 import { Audio } from '../core/audio.js';
 import { Voices, voiceId } from '../core/voices.js';
 import { Progress } from './progress.js';
+import { installDarkX } from './darkx.js';
+import { Settings } from '../core/settings.js';
 
 const KEY = 'rafidain.dark.v1';
 const load = () => { try { return Object.assign({ done: {}, flags: {}, cells: false, power: false }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { done: {}, flags: {} }; } };
@@ -80,7 +82,7 @@ export class Dark {
     if (!this.on) return; this.t += dt; const g = this.g, me = g.mp; if (!me) return;
     const P = g.drive ? [g.drive.x, 0, g.drive.z] : me.pos, inside = this.inDC(P[0], P[2]);
     // العتمة: الحيّ بلا كهرباء — ضوء أخفت وضباب رمادي
-    this.dim += ((inside ? 1 : 0) - this.dim) * Math.min(1, dt * 0.6); if (g.weather) g.weather.dim = this.dim;
+    this.dim += ((inside && !this.S.dawn ? 1 : 0) - this.dim) * Math.min(1, dt * 0.6); if (g.weather) g.weather.dim = this.dim;
     // السكّان والأعداء يظهرون لمّا تقرب من الحيّ
     if ((this.popT -= dt) <= 0) { this.popT = 1.5; const near = this.inDC(P[0], P[2], 40); if (near && !this.popd) this.populate(); else if (!this.inDC(P[0], P[2], 110) && this.popd) this.clearPop(); }
     // الشخصيات الثابتة (أصحاب المهامّ) لمّا تكون قريب
@@ -94,10 +96,10 @@ export class Dark {
     }
     for (const w of Object.values(this.actors)) { if (w.lie) { w.c.root.rotation.x = -1.45; w.c.root.position.y = 0.28; } else if (w.home && !w.path && !(this.act && this.act.own && this.act.own[w.dc])) { const d = Math.hypot(w.n.x - w.home[0], w.n.z - w.home[1]); if (d > 1.5) w.goTo(w.home[0], w.home[1]); else if ((w.fT = (w.fT || 0) - dt) <= 0) { w.fT = 2; if (Math.hypot(me.pos[0] - w.n.x, me.pos[2] - w.n.z) < 6) w.c.focus(me.pos[0], me.pos[2], 2.5); } } }
     // العرض: أقرب مهمّة متاحة
-    const av = this.available(); let best = null, bd = 1e9; for (const m of av) { const p = this.giverSpot(m); if (!p || !this.actors[m.giver.slice(1)]) continue; const d = Math.hypot(p[0] - P[0], p[1] - P[2]); if (d < bd) { bd = d; best = m; } }
+    const av = this.available(); let best = null, bd = 1e9; for (const m of av) { const p = this.giverSpot(m); if (!p || !this.actors[m.giver.slice(1)]) continue; const d = Math.hypot(p[0] - P[0], p[1] - P[2]) - (m.main ? 0.5 : 0); if (d < bd) { bd = d; best = m; } } // نفس صاحب المهمّة: القصة أوّلاً
     this.offer = best && bd < 40 ? best : null;
     const gp = this.offer && !g.cine ? this.actors[this.offer.giver.slice(1)] : null; this.mark.visible = !!gp; if (gp) this.mark.position.set(gp.n.x, 2.35 + Math.sin(this.t * 3) * 0.08, gp.n.z);
-    this.updCrows(dt, me); this.updEnemies(dt, me); this.updFolk(dt, me); this.updPower();
+    this.updCrows(dt, me); this.updEnemies(dt, me); this.updFolk(dt, me); this.updPower(); this.updFires(dt); this.updHeli(dt, me); this.updAllies(dt, me); this.updRaid(dt, me);
     if (this.act) this.tickMission(dt, me);
   }
   // أصحاب المهامّ يظهرون: إذا عنده مهمّة متاحة، أو مهمّة جارية تحتاجه، أو خلص مهمّته (يبقى بمكانه يسلّم)
@@ -105,14 +107,17 @@ export class Dark {
   want(id) { if ((this.hide[id] || 0) > this.t) return false; return id === 'hamza' ? this.hamzaHere() : this.wanted(id); }
   // حمزة گاعد بزاوية قهوة أبي علي: من بداية المهمّة الأولى، إلا لمّا يكون بالوكر (المهمّة 3–4) أو مات/ضاع بالاختيار
   hamzaHere() { const S = this.S, id = this.act && this.act.m.id; if (id === 'dc1' || id === 'dc2') return true; if (id === 'dc3' || id === 'dc4') return false; return !!S.done.dc1 && (!S.done.dc4 || S.flags.hamza === 'saved'); }
-  wanted(id) { if (id === 'umm' || id === 'teaman') return true; const m = DSTORY.find(q => q.giver === '@' + id); if (!m) return true; return !m.req || this.S.done[m.req]; }
+  wanted(id) { if (id === 'umm' || id === 'teaman') return true; const L = DSTORY.filter(q => q.giver === '@' + id); if (!L.length) return true; return L.some(m => !m.req || this.S.done[m.req]); }
   // ====================== السكّان والأعداء ======================
   populate() {
     this.popd = true; const A = this.g.ambient; if (!A || !A.on) return;
     const LK = ['citizen', 'elder', 'woman', 'youth', 'citizen', 'pilgrim', 'elder2', 'woman'];
     for (let i = 0; i < 9; i++) { const p = pick(STREET_PTS), w = A.spawn(LK[i % LK.length], p[0] + (Math.random() - 0.5) * 2, p[1] + (Math.random() - 0.5) * 2, { name: 'من أهل المحلّة', sp: 0.95 + Math.random() * 0.3, seed: 1200 + i * 13 }); w.stroll = false; w.wait = Math.random() * 6; this.folk.push(w); }
-    for (const P0 of PATROLS) { const [x, z] = P0.route[0]; this.addCrow(x, z, { route: P0.route, who: P0.who }); }
-    for (const [x, z, yaw, who] of GUARDS) this.addCrow(x, z, { yaw, guard: true, who });
+    // بعد «فجر المدينة»: لا غزاة ولا مرتزقة — وأهل المحلّة أكثر. وبالأحياء المحرّرة ما تمشي دوريّاتهم
+    if (this.S.dawn) { for (let i = 0; i < 8; i++) { const p = pick(STREET_PTS), w = A.spawn(LK[(i + 3) % LK.length], p[0], p[1], { name: 'من أهل المحلّة', sp: 1, seed: 1400 + i * 17 }); w.stroll = false; w.wait = Math.random() * 6; this.folk.push(w); } return; }
+    const ok = (x, z) => { const Z = this.zoneOf(x, z); return !Z || !this.ours(Z.id); };
+    for (const P0 of PATROLS) { const [x, z] = P0.route[0]; if (ok(x, z)) this.addCrow(x, z, { route: P0.route, who: P0.who }); }
+    for (const [x, z, yaw, who] of GUARDS) if (ok(x, z)) this.addCrow(x, z, { yaw, guard: true, who });
   }
   // عدوّ واحد (غازٍ أجنبي أو مرتزق): نفس الشخص يمشي دوريّة، يشكّ، ولمّا ينكشف أمرك يشهر سلاحه ويقاتل
   addCrow(x, z, o = {}) {
@@ -139,7 +144,7 @@ export class Dark {
   sub(name, text) {
     let el = $('dcSub'); if (!el) { el = document.createElement('div'); el.id = 'dcSub'; document.body.appendChild(el); }
     clearTimeout(this.subTO); if (!name) { el.classList.remove('on'); return; }
-    const tr = EN[text]; el.innerHTML = `<b>${esc(name)}:</b> ${esc(tr || text)}${tr ? `<small dir="ltr">${esc(text)}</small>` : ''}`; el.classList.add('on');
+    const tr = Settings.subs === 'off' ? null : EN[text]; el.innerHTML = `<b>${esc(name)}:</b> ${esc(tr || text)}${tr ? `<small dir="ltr">${esc(text)}</small>` : ''}`; el.classList.add('on');
     this.subTO = setTimeout(() => el.classList.remove('on'), 1800 + (tr || text).length * 70);
   }
   // تلميح إرشادي مرّة وحدة لكل تلميح
@@ -266,14 +271,14 @@ export class Dark {
     if (st.photo) { const ev = st.photo.find((e, k) => !A.shot[k] && near(e.x, e.z, 4.5)); if (ev) { const k = st.photo.indexOf(ev), yaw = this.g.yaw, want = Math.atan2(-(ev.x - me.pos[0]), -(ev.z - me.pos[2])); const aim = Math.abs(angTo(yaw, want)) < 0.6; return { label: aim ? '📷 صوِّر: ' + ev.label : '📷 وجِّه نظرك نحو ' + ev.label, fn: () => aim ? this.photo(k) : null }; } }
     if (st.stealth && !A.took && near(st.stealth.item.x, st.stealth.item.z, 1.7)) return { label: '🎒 خُذ ' + st.stealth.label, fn: () => { A.took = true; if (this.crystal) { this.g.scene.remove(this.crystal); this.crystal = null; } Audio.play('ui'); this.g.ui.toast('🎒 أخذتَ ' + st.stealth.label + ' — اخرج بهدوء'); this.stepDone(); } };
     if (st.free) { const k = st.free.findIndex((c, i) => !this.cellMesh[i].open && near(c.x, c.z - 0.8, 1.9)); if (k >= 0) return { label: '🔓 اكسر قفل الزنزانة', fn: () => this.playLines([['me', '(أكسرُ القفل...)']], { act: { label: 'كسر القفل', t: 1.6, me: true }, done: () => this.freeCell(k) }) }; }
-    if (st.points) { const k = st.points.list.findIndex((p, i) => !A.pts[i] && near(p.x, p.z, 2.2)); if (k >= 0) return { label: (st.points.icon || '✋') + ' ' + (st.points.act || 'تفاعل') + ' — ' + st.points.list[k].label, fn: () => this.playLines([['me', '(بسرعة... قبلَ أن يمرَّ أحد)']], { act: { label: st.points.act || 'تفاعل', t: st.points.hold || 2, me: true }, done: () => { A.pts[k] = 1; Audio.play('ui'); this.g.ui.toast('🌴 ' + st.points.list[k].label + ' (' + A.pts.filter(Boolean).length + '/' + st.points.list.length + ')'); if (A.pts.filter(Boolean).length >= st.points.list.length) this.runStep(); } }) }; }
+    if (st.points) { const nx = A.pts.findIndex(v => !v), k = st.points.list.findIndex((p, i) => !A.pts[i] && (!st.points.seq || i === nx) && near(p.x, p.z, 2.2)); if (k >= 0) return { label: (st.points.icon || '✋') + ' ' + (st.points.act || 'تفاعل') + ' — ' + st.points.list[k].label, fn: () => this.playLines([['me', '(بسرعة... قبلَ أن يمرَّ أحد)']], { act: { label: st.points.act || 'تفاعل', t: st.points.hold || 2, me: true }, done: () => { A.pts[k] = 1; Audio.play('ui'); if (st.points.fire) this.burn(st.points.list[k].x, st.points.list[k].z, 2.4, 150); this.g.ui.toast((st.points.fire ? '🔥 ' : st.points.icon === '🎨' ? '🌴 ' : '✔ ') + st.points.list[k].label + ' (' + A.pts.filter(Boolean).length + '/' + st.points.list.length + ')'); if (A.pts.filter(Boolean).length >= st.points.list.length) this.runStep(); } }) }; }
     return null;
   }
   // ====================== عرض المهمّة وقبولها ======================
   q(m) { return { giver: m.giver, steps: [], title: m.title }; }
   playLines(lines, opt = {}) { const Q = this.g.quests; Q.play(lines, { q: opt.q || (this.act ? this.q(this.act.m) : { giver: '@umm', steps: [] }), act: opt.act, choices: opt.choices, prompt: opt.prompt, done: opt.done }); }
   openOffer(m) {
-    this.playLines(m.intro, { q: this.q(m), prompt: `${m.main ? '★ القصة — المهمّة ' + m.n + ': ' : ''}${m.title} · المكافأة ${fmtIQD(m.reward)}`, choices: [
+    this.playLines(m.intro, { q: this.q(m), prompt: `${m.main ? (m.ch === 2 ? '★ الفصل الثاني (الطريق والبحيرة) — المهمّة ' : '★ القصة — المهمّة ') + m.n + ': ' : ''}${m.title} · المكافأة ${fmtIQD(m.reward)}`, choices: [
       { label: 'أقبل المهمّة ✔', fn: () => { this.g.quests.endCine(); this.accept(m); } },
       { label: 'ليس الآن', fn: () => { this.g.quests.endCine(); this.cd = this.cd || {}; this.cd[m.id] = this.t + 60; } },
     ] });
@@ -282,7 +287,7 @@ export class Dark {
     const g = this.g; this.offer = null; this.mark.visible = false;
     this.act = { m, steps: m.steps.slice(), i: -1, left: m.time || 0, item: null, clean: true, shot: {}, pts: [], own: {}, flags: {} };
     if (m.night) g.weather.set('night');
-    Audio.play('questNew'); g.ui.toast2 && g.ui.toast2((m.main ? '★ القصة: ' : 'بدأت المهمّة: ') + m.title);
+    Audio.play('questNew'); g.ui.toast2 && g.ui.toast2((m.main ? (m.ch === 2 ? '★ الطريق والبحيرة: ' : '★ القصة: ') : 'بدأت المهمّة: ') + m.title);
     this.next();
   }
   next() { const A = this.act; A.i++; A.cur = null; this.g.wps.clearQuest(); if (A.i >= A.steps.length) return this.finish(); this.enter(A.steps[A.i]); }
@@ -305,6 +310,13 @@ export class Dark {
     if (st.fight) { A.foes = null; }
     if (st.home) { A.hs = 0; A.hT = 0; A.own[st.home.mom] = 1; A.own[st.home.kid] = 1; }
     if (st.hint) this.tip(st.hint);
+    if (st.extras) for (const e of st.extras) { this.dropActor(e.id); const w = this.spawnActor(e.id, e.at[0], e.at[1], { yaw: e.yaw }); if (w) { w.home = null; A.own[e.id] = 1; } }
+    if (st.props) this.mkProps(st.props, st);
+    if (st.guests) this.mkGuests(st.guests, [st.go.x, st.go.z]);
+    if (st.allies) this.spawnAllies();
+    if (st.heli && !this.heli) this.mkHeli(st.heli);
+    if (st.spawnAtChase && A.chasePos) { const id = st.spawnAtChase; this.dropActor(id); const w = this.spawnActor(id, A.chasePos[0] + 1.5, A.chasePos[1] + 1.5, { free: true }); if (w) { w.home = null; A.own[id] = 1; } }
+    if (st.fight) { A.wave = 0; }
     if (st.free) { A.freed = 0; this.hostages(st.free); }
     if (st.escort && st.escort.who) { A.esc = [this.actors[st.escort.who]].filter(Boolean); A.own[st.escort.who] = 1; } else if (st.escort) A.esc = (this.hostL || []).filter(w => !w.dead);
     if (st.search) { const S = st.search, p = S.spots[Math.floor(Math.random() * S.spots.length)]; A.kid = p; this.dropActor(S.who); const kw = this.spawnActor(S.who, p[0], p[1], { free: true }); if (kw) kw.home = null; A.own[S.who] = 1; const a = Math.random() * 6.28; A.hint = [p[0] + Math.cos(a) * 9, p[1] + Math.sin(a) * 9]; }
@@ -391,22 +403,28 @@ export class Dark {
     const ch = A.sleepers && A.sleepers[3]; if (ch && !ch.w.dead) ch.sleep = Math.sin(this.t * 0.45) < 0.35;
   }
   tickChase(st, dt, me) {
-    const A = this.act, V = A.chaseV, g = this.g, VH = g.vehicles; if (!V || V.removed) return this.fail('هربَ جابر الوكيل');
+    const A = this.act, V = A.chaseV, g = this.g, VH = g.vehicles; const nm = st.chase.name || 'الهدف'; if (!V || V.removed) return this.fail('هربت ' + nm);
     g.wps.setQuest(V.x, V.z, st.label); const P = st.chase.path, tgt = P[A.ci % P.length];
     const dx = tgt[0] - V.x, dz = tgt[1] - V.z, d = Math.hypot(dx, dz); if (d < 9) A.ci++;
     const want = Math.atan2(-dx, -dz), err = angTo(V.yaw, want); let thr = Math.abs(err) > 1.2 ? 0.45 : 0.9;
     if (A.rev > 0) { A.rev -= dt; VH.physics(V, dt, { thr: -0.8, steer: -Math.sign(err) || 1 }); } else { if (Math.abs(V.speed) < 0.6) A.stuckT += dt; else A.stuckT = 0; if (A.stuckT > 1.6 && Math.hypot(me.pos[0] - V.x, me.pos[2] - V.z) > 12) { A.stuckT = 0; A.rev = 1.1; } VH.physics(V, dt, { thr, steer: Math.max(-1, Math.min(1, -err * 2.4)) }); }
     const dm = Math.hypot(V.x - (g.drive ? g.drive.x : me.pos[0]), V.z - (g.drive ? g.drive.z : me.pos[2]));
-    if (dm > 170) { A.lost += dt; if (A.lost > 6) return this.fail('هربَ جابر الوكيل'); } else A.lost = 0;
-    if ((V.stage || 0) >= 6 || V.dead || (A.stuckT > 3 && dm < 14)) { A.chasePos = [V.x, V.z]; V.npc = false; V.locked = false; g.ui.toast('💥 تعطّلت سيّارة جابر الوكيل — نزلوا يقاتلون!'); this.stepDone(); }
+    if (dm > 170) { A.lost += dt; if (A.lost > 6) return this.fail('هربت ' + nm); } else A.lost = 0;
+    if ((V.stage || 0) >= 6 || V.dead || (A.stuckT > 3 && dm < 14)) { A.chasePos = [V.x, V.z]; V.npc = false; V.locked = false; g.ui.toast('💥 تعطّلت ' + nm + ' — نزلوا يقاتلون!'); this.stepDone(); }
   }
   tickFight(st, dt, me) {
-    const A = this.act, g = this.g, F = st.fight;
-    if (!A.foes) { const base = A.chasePos || [0, 0]; const f0 = F.foes[0], x0 = f0.off ? base[0] : f0.x, z0 = f0.off ? base[1] : f0.z; g.wps.setQuest(x0, z0, st.label); if (Math.hypot(x0 - me.pos[0], z0 - me.pos[2]) > 80) return;
-      A.foes = F.foes.map(f => this.addCrow(f.off ? base[0] + f.off[0] : f.x, f.off ? base[1] + f.off[1] : f.z, { who: f.who || 'merc', pistol: f.rifle === false, hp: f.hp, mission: true })).filter(Boolean);
-      g.ui.toast('⚠️ ' + (F.msg || 'مسلّحون أمامك — احذر!')); this.alarm(x0, z0, 34); for (const C of A.foes) this.hostile(C); }
+    const A = this.act, g = this.g, F = st.fight; if ((A.waveWait || 0) > this.t) return;
+    if (!A.foes) { const base = A.chasePos || [0, 0]; const f0 = (F.waves ? F.waves[A.wave] : F.foes)[0], x0 = f0.off ? base[0] : f0.x, z0 = f0.off ? base[1] : f0.z; g.wps.setQuest(x0, z0, st.label); if (Math.hypot(x0 - me.pos[0], z0 - me.pos[2]) > 80) return;
+      const list = F.waves ? F.waves[A.wave] : F.foes;
+      A.foes = list.map(f => this.addCrow(f.off ? base[0] + f.off[0] : f.x, f.off ? base[1] + f.off[1] : f.z, { who: f.who || 'merc', pistol: f.rifle === false, hp: f.hp, mission: true })).filter(Boolean);
+      g.ui.toast('⚠️ ' + (F.msg || 'مسلّحون أمامك — احذر!') + (F.waves ? ` — الموجة ${A.wave + 1}/${F.waves.length}` : '')); this.alarm(x0, z0, 34); for (const C of A.foes) this.hostile(C);
+      if (F.scatter && A.wave === 0) this.scatterGuests();
+      const L0 = A.foes.find(C => C.en) || A.foes[0]; if (L0) { L0.lineT = 0; this.say(L0, 'alert', 3); } }
     const alive = A.foes.filter(C => !C.w.dead && C.w.c.alive); if (alive.length) { const C = alive[0]; g.wps.setQuest(C.w.n.x, C.w.n.z, st.label + ` (${alive.length})`); return; }
-    A.foesDone = A.foes; A.foes = null; this.runStep();
+    A.foesDone = (A.foesDone || []).concat(A.foes); A.foes = null;
+    if (F.waves && A.wave < F.waves.length - 1) { A.wave++; g.ui.toast('⏳ الموجة التالية قادمة...'); A.waveWait = this.t + 4; return; }
+    if (F.zone) this.free(F.zone);
+    this.runStep();
   }
   hostages(cells) { const A = this.g.ambient; this.hostL = []; if (!A || !A.on) return; cells.forEach((c, i) => { const w = A.spawn(i % 2 ? 'citizen' : 'youth', c.x + 1.5, c.z + 4.5, { name: 'مخطوف', sp: 1.5, keep: true, pose: 'stand', seed: 2000 + i * 7 }); w.stroll = false; w.c.per = DPER.hostage; w.c.name = 'مخطوف'; w.face(c.x, c.z); this.hostL.push(w); }); }
   freeCell(k) { const A = this.act, st = A.steps[A.i]; this.openCell(k); A.freed++; const w = this.hostL && this.hostL[k], c = st.free[k]; if (w) { w.path = [[w.n.x, w.n.z], [c.x, 11.5], [c.x, 8], [c.x, 5.2]]; w.pi = 1; w.onArrive = null; w.sp = 1.4; w.exitT = this.t + 7; } /* يطلع من فتحة الباب مستقيم */ if (A.freed >= st.free.length) { this.S.cells = true; this.save(); this.runStep(); } else this.g.ui.toast(`🔓 فُتحت زنزانة (${A.freed}/${st.free.length})`); }
@@ -421,7 +439,7 @@ export class Dark {
   // حوار الخطوة ← فعل باليد (إن وُجد) ← الخطوة الجاية
   runStep(after) {
     const A = this.act, st = A.steps[A.i]; if (!st || A.running) return; A.running = true;
-    const lines = (st.say || []).slice();
+    const lines = (st.say || []).slice(); if (st.sayIf) lines.push(...(st.sayIf[this.S.flags.hamza] || st.sayIf.chased || []));
     if (st.pay) { if (Economy.spend(st.pay)) lines.push(['me', `(دفعتُ ${fmtIQD(st.pay)})`]); else { A.running = false; this.g.ui.toast('ليسَ معكَ ' + fmtIQD(st.pay)); this.cd = this.cd || {}; return; } }
     if (!lines.length && !st.act) { A.running = false; after && after(); return this.stepDone(); }
     this.playLines(lines, { act: st.act, done: () => { A.running = false; after && after(); this.stepDone(); } });
@@ -430,24 +448,36 @@ export class Dark {
     const A = this.act; if (!A) return; const st = A.steps[A.i];
     if (st.item) A.item = st.item; if (st.power) { this.S.power = true; this.save(); }
     if (st.follow) this.dropActor(st.follow.who);
+    if (st.gun) this.giveGun(st.gun);
+    if (st.heli) this.dropHeli();
+    if (st.boom) this.boom(st.boom);
+    if (st.dawn) { this.S.dawn = true; this.save(); }
     A.ran = false; this.calm = false; Audio.play('ui'); this.next();
   }
+  // سلاح من المهمّة (السوق السوداء): يصير ملكك مع ذخيرته، ويُشهَر مباشرة
+  giveGun(id) { Economy.W.owned[id] = 1; const t = ammoOf(id); if (t) Economy.W.ammo[t] = (Economy.W.ammo[t] || 0) + 60; Economy.save(); const C = this.g.combat; if (C && C.equip) try { C.equip(id); } catch (e) { } this.g.ui.toast('🔫 صار معك سلاح — اختره من عجلة الأسلحة'); }
+  // فجر المدينة: كل الأحياء لنا، الكهرباء ترجع، والأعداء يختفون، وبيت الوكيل صار بيتك
+  dawnDone() { const S = this.S; S.dawn = true; S.power = true; S.zones = {}; for (const z of ['east', 'mid', 'west', 'hq']) S.zones[z] = 'us'; this.save(); this.clearPop(); this.popd = false; this.raid = null;
+    const P = this.g.props || this.g.properties; if (P && P.grantFree) P.grantFree('hdc'); }
+  boom(at) { const g = this.g, p = [at[0], 0.6, at[1]]; if (g.fx) { g.fx.explosion(p, 'frag'); setTimeout(() => g.fx.explosion([at[0] + 2, 0.8, at[1] - 1], 'frag'), 250); } Audio.play('explosion', p); this.burn(at[0], at[1], 3.2, 140); this.burn(at[0] + 3, at[1] - 1, 2.4, 120); const me = g.mp; if (me && me.alive && Math.hypot(me.pos[0] - at[0], me.pos[2] - at[1]) < 14) g.sim.damage(me, null, 60, 'qadhif', false); }
   finish() {
     const A = this.act, m = A.m, g = this.g; const lines = [...(A.after || []), ...(m.outro || [])];
     const bonus = m.id === 'dc3' && A.clean ? Math.round(m.reward * 0.25 / 250) * 250 : 0;
     this.playLines(lines, { q: this.q(m), done: () => {
       const got = Economy.earn(m.reward + bonus); this.S.done[m.id] = 1; this.save(); Progress.mark(m.main ? 'story' : 'side', m.id);
-      this.cleanup(); this.act = null;
+      this.cleanup(); this.act = null; if (m.id === 'dc14') this.dawnDone();
       missionPassed(g, m.title, got, bonus ? 'تسلّلٌ نظيف +25%' : m.id === 'dc4' ? (this.S.flags.hamza === 'saved' ? '💚 أنقذتَ حمزة — سيتذكّر ذلك' : '🖤 لحقتَ المورِّد... وحمزة؟') : '');
       setTimeout(() => g.monet && g.monet.questDone && g.monet.questDone(got), 5000);
     } });
   }
-  fail(why) { const m = this.act && this.act.m; this.cleanup(); this.act = null; this.cd = this.cd || {}; if (m) this.cd[m.id] = this.t + 20; Audio.play('questFail'); this.g.ui.toast2 && this.g.ui.toast2(`فشلت المهمّة «${m ? m.title : ''}» — ${why} ارجع إلى صاحبها لتعيدها.`); }
+  fail(why) { const st0 = this.act && this.act.steps[this.act.i]; if (st0 && st0.boom) this.boom(st0.boom); const m = this.act && this.act.m; this.cleanup(); this.act = null; this.cd = this.cd || {}; if (m) this.cd[m.id] = this.t + 20; Audio.play('questFail'); this.g.ui.toast2 && this.g.ui.toast2(`فشلت المهمّة «${m ? m.title : ''}» — ${why} ارجع إلى صاحبها لتعيدها.`); }
   endMission() { if (this.act) { this.cleanup(); this.act = null; } }
   cleanup() {
     const g = this.g, A = this.act; g.wps.clearQuest(); g.vehicles.removeTemp('dquest'); g.vehicles.removeTemp('dchase'); this.calm = false;
     if (A) { for (const id of Object.keys(A.own || {})) this.dropActor(id); for (const D of [A.foes, A.foesDone]) if (D) { for (const C of D) if (!C.w.killed) C.w.remove(); this.crows = this.crows.filter(C => !D.includes(C) || C.w.killed); }
       if (A.sleepers) { for (const C of A.sleepers) if (C && !C.w.dead) C.w.remove(); this.crows = this.crows.filter(C => !A.sleepers.includes(C)); } if (A.guard) { if (!A.guard.w.dead) A.guard.w.remove(); this.crows = this.crows.filter(C => C !== A.guard); } }
+    if (A) { this.dropProps(A); for (const w of A.guests || []) w.remove(); for (const C of A.heliFoes || []) if (!C.w.killed) C.w.remove(); if (A.heliFoes) this.crows = this.crows.filter(C => !A.heliFoes.includes(C) || C.w.killed); }
+    this.dropHeli(); this.dropAllies();
     if (this.crystal) { g.scene.remove(this.crystal); this.crystal = null; } if (this.hostL) { for (const w of this.hostL) w.remove(); this.hostL = null; }
     const Am = g.ambient; if (Am) Am.walkers = Am.walkers.filter(w => !w.dead);
   }
@@ -455,8 +485,9 @@ export class Dark {
     const A = this.act; if (!A) return ''; const st = A.steps[A.i]; const t = A.stepLeft > 0 ? A.stepLeft : A.left > 0 ? A.left : 0;
     const tm = t > 0 ? `<span class="qt ${t < 30 ? 'low' : ''}">${Math.floor(t / 60)}:${String(Math.ceil(t % 60) % 60).padStart(2, '0')}</span>` : '';
     const d = this.g.wps && this.g.wps.dist ? Math.round(this.g.wps.dist) : null;
-    return `<b class="${A.m.main ? '' : 'g'}">${A.m.main ? '★ ' : ''}${esc(A.m.title)}</b>${tm}<div class="qs">● ${esc(st ? st.label : '')}${d ? ` <small>${d} م</small>` : ''}</div>${A.item ? `<div class="qi">معك: ${esc(A.item)}</div>` : ''}${st && st.follow && A.fs ? this.fHud(st.follow, A.fd) : ''}`;
+    return `<b class="${A.m.main ? '' : 'g'}">${A.m.main ? (A.m.ch === 2 ? '★ الطريق: ' : '★ ') : ''}${esc(A.m.title)}</b>${tm}<div class="qs">● ${esc(st ? st.label : '')}${d ? ` <small>${d} م</small>` : ''}</div>${A.item ? `<div class="qi">معك: ${esc(A.item)}</div>` : ''}${st && st.follow && A.fs ? this.fHud(st.follow, A.fd) : ''}`;
   }
   fHud(F, d) { const near = F.near || 12, far = (F.far || 42) + 3, c = d < near * 0.5 || d > far ? 'r' : d < near || d > far - 8 ? 'y' : 'g'; return `<div class="qf ${c}">👣 المسافة عن حمزة: ${Math.round(d)} م <small>(${near}–${far - 3})</small></div>`;
   }
 }
+installDarkX(Dark);
