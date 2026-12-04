@@ -441,3 +441,18 @@ SECTION 11 FIXES (Dec 2026, build b48) — ملاحظات المستخدم عل�
   (eastroad wall split at x 154…166; darkcity north pocket col removed). In SOUQ_INFO.roads.
 - Also this round: car lights rebuilt (fitLights raycast, glow sprites, night beam + siren light), driver lines, jobs
   button touch fix, ad ✕ fix, pause ad replaces test-mode button, hospital fee 5% (150k…10M), positional voice falloff.
+
+FEEDBACK ROUND (Dec 2026, build b49) — ملاحظات b48
+- Car lights: model cars hide head/tail boxes (no detached strips on crash); glow sprites + white core = lantern glow from the lamp.
+- Ads: Ads.OFF = true (test ads paused, body.adsoff hides .natslot). #dcEye smaller, at top.
+- Jobs: #jobBtn round side button (✓ start / ✕ end), centre panel removed; #jobHud tiny timer; stage hints as toasts.
+- ui/passed.js missionPassed(): letterbox + «أُنجِزَتِ المهمّة!» + reward + WebAudio fanfare (dark & souq quests).
+- Driving: steering a bit sharper, engine braking when gas released (3.2 m/s²), car stops on exit, crash push/spin (V.pvx/pvz/spin).
+  Player horn = sustained two-tone synth (hornStart/hornStop) → city.onHorn: honk twice at a stopped car → it dodges round (c.dodge,
+  lateral offset) and rushes. crashFx: walkers turn/flee + 'crashSeen'; hit driver rushes off honking or stops angry.
+  takeAbandoned(): an unsaved car left 60 s gets taken by a civilian and joins traffic. homeBike(): a motorbike next to you on spawn.
+- NPCs: standing souq civs turn their body to face you (<5.5 m) and back; dark actors too. Souq civs killable (combat.hurtCiv,
+  110 hp, respawn after 3 min when you're away); peds/cops 110 hp, headshot ×1.8. Killed story actor → hidden 150 s, owning
+  mission fails. Beggars watch you, reach out, cower at weapons, bless after alms. Street talker: one topic per session, then greetings.
+- dark.civOf('@inv') falls back to the nearest guard of that type (checkpoint cine). NPC draw distance raised (low 40/med 52/high 72).
+- gfx/mountains.js buildGroundFill(): dirt cells wherever nothing is below (not over rivers) — no more white gaps.

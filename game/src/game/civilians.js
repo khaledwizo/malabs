@@ -225,6 +225,10 @@ export class Civilian {
     else {
       // جهة النظر: من يكلّمه، أو اللاعب القريب، أو تلفّت هادئ
       const dx = cam.x - this.root.position.x, dz = cam.z - this.root.position.z, d = Math.hypot(dx, dz);
+      // أهل السوق الواقفون (الچايچي، صاحب المطعم...): يلتفتون بكل جسمهم لمّا تقرب، ويرجعون لشغلهم لمّا تبتعد
+      if (!this.walker && !this.sit && !this.cower && !this.fl && !this.tour && this.player !== undefined) { if (this.yaw0 === undefined) this.yaw0 = n.yaw; const P0 = this.player, px = P0 ? P0[0] : cam.x, pz = P0 ? P0[2] : cam.z, dp = Math.hypot(px - n.x, pz - n.z);
+        const tgt = this.focusT > 0 ? Math.atan2(-(this.fx - n.x), -(this.fz - n.z)) : dp < 5.5 ? Math.atan2(-(px - n.x), -(pz - n.z)) : this.yaw0; let a = tgt - n.yaw; while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2;
+        if (Math.abs(a) > 0.02) { n.yaw += a * Math.min(1, dt * 2.6); this.root.rotation.y = n.yaw; } }
       let want = Math.sin(t * 0.3 + n.id) * 0.35, tx = null, tz = null;
       if (this.focusT > 0) { tx = this.fx; tz = this.fz; } else if (d < 9) { tx = cam.x; tz = cam.z; }
       if (tx !== null) { let a = Math.atan2(-(tx - this.root.position.x), -(tz - this.root.position.z)) - n.yaw; while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; if (Math.abs(a) < 2.2) want = Math.max(-1.25, Math.min(1.25, a)); }

@@ -43,11 +43,13 @@ export class Jobs {
     let b = $('jobBtn'); if (!b) { b = document.createElement('div'); b.id = 'jobBtn'; document.body.appendChild(b); const go = e => { e.stopPropagation(); e.preventDefault(); this.toggle(); }; b.addEventListener('click', e => { if (Input.isTouch) return; go(e); }); b.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; Input.isTouch = true; go(e); }); /* الزر فوگ طبقة اللمس فاللمسة توصله هو مباشرة */ }
     let h = $('jobHud'); if (!h) { h = document.createElement('div'); h.id = 'jobHud'; document.body.appendChild(h); }
     const k = this.on && (this.job ? this.job.kind : this.canStart());
-    const lab = this.job ? '⏹ إنهاء العمل' : k === 'taxi' ? '🚕 عمل التكسي' : k === 'police' ? '🚓 دوريّة شرطة' : '';
-    if (b._l !== lab) { b._l = lab; b.textContent = lab; b.classList.toggle('on', !!lab); }
+    // زرّ دائري على الجانب: ✓ تبدأ العمل (مع أيقونة نوعه) و ✗ تنهيه — بلا لوحات بنص الشاشة
+    const lab = this.job ? 'x' : k === 'taxi' ? 't' : k === 'police' ? 'p' : '';
+    if (b._l !== lab) { b._l = lab; b.innerHTML = lab === 'x' ? '<i>✕</i><small>إنهاء</small>' : lab ? `<i>✓</i><small>${lab === 't' ? '🚕 عمل' : '🚓 دوريّة'}</small>` : ''; b.classList.toggle('on', !!lab); b.classList.toggle('end', lab === 'x'); }
     const J = this.job; let txt = '';
-    if (J) { const tl = J.left != null ? ` · ⏱ ${Math.max(0, Math.ceil(J.left))}ث` : ''; txt = `<b>${J.title}</b><span>${J.msg || ''}${tl}</span><small>ربح العمل: ${fmtIQD(J.earned || 0)}</small>`; }
-    if (h._t !== txt) { h._t = txt; h.innerHTML = txt; h.classList.toggle('on', !!txt); }
+    if (J && J.msg) { const k2 = J.msg.replace(/[0-9]+/g, ''); if (J.mk !== k2) { J.mk = k2; this.g.ui.toast('🧭 ' + J.msg); } }
+    if (J && J.left != null) txt = `⏱ ${Math.max(0, Math.ceil(J.left))}`;
+    if (h._t !== txt) { h._t = txt; h.textContent = txt; h.classList.toggle('on', !!txt); }
   }
   end(silent, why) {
     const J = this.job; if (!J) return; this.job = null;

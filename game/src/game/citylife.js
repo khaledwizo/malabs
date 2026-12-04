@@ -12,6 +12,7 @@ import { Walker, walkStep, freeSpot } from './ambient.js';
 import { VT } from './vehicles.js';
 import { Economy, fmtIQD } from './economy.js';
 import { Audio } from '../core/audio.js';
+import { Sfx } from '../core/sfx.js';
 import { Voices, voiceId } from '../core/voices.js';
 import { lite } from '../core/voicekey.js';
 import { Settings, qualityId } from '../core/settings.js';
@@ -146,7 +147,7 @@ export class CityLife {
     const night = g.weather && g.weather.cur ? g.weather.cur.night || 0 : 0;
     this.cars.forEach((c, j) => this.drive(c, dt, me, night > 0.5 && j % 3 === 2));
     for (const c of this.cars.slice()) if (c.V.dead && (c.deadT = (c.deadT || 0) + dt) > 25) { this.VH.remove(c.V); this.cars.splice(this.cars.indexOf(c), 1); }
-    this.hits(dt, me); this.police(dt, me); this.events(dt, me); this.sideRep();
+    this.hits(dt, me); this.police(dt, me); this.events(dt, me); this.sideRep(); this.takeAbandoned();
   }
   sideRep() { if ((this.cd.sr = (this.cd.sr || 0) - 1) > 0) return; this.cd.sr = 120; const n = Progress.count('side'); if (n > this.S.side) { const d = n - this.S.side; this.S.side = n; this.rep(4 * d, 'أنجزتَ مهمّة لأهل المدينة'); } }
   // سائق المرور
@@ -162,17 +163,23 @@ export class CityLife {
     for (let k = 0; k < 6 && Math.hypot(P[c.i][0] - V.x, P[c.i][1] - V.z) < 4.5; k++) c.i = (c.i + 1) % N;
     if (Math.hypot(P[c.i][0] - V.x, P[c.i][1] - V.z) > 10) { let best = c.i, bd = 1e9; for (let k = -15; k < 25; k++) { const j = (c.i + k + N) % N, d = Math.hypot(P[j][0] - V.x, P[j][1] - V.z); if (d < bd) { bd = d; best = j; } } c.i = (best + 1) % N; }
     const look = Math.min(6, 2 + Math.floor(Math.abs(V.speed) / 4)), T = P[(c.i + look - 2 + N) % N], fx = -Math.sin(V.yaw), fz = -Math.cos(V.yaw);
-    const want = Math.atan2(-(T[0] - V.x), -(T[1] - V.z)), err = angTo(V.yaw, want);
+    const sxl = Math.cos(V.yaw), szl = -Math.sin(V.yaw), want = Math.atan2(-(T[0] + sxl * off * 0 - V.x), -(T[1] - V.z)), err0 = angTo(V.yaw, want);
     let vt = c.broken ? 0 : P.lim[c.i] * (c.wanted ? 1.45 : 1); // المشتبه الهارب أسرع
+    // زمّرت عليه كثير أو صدمته: يلتفّ على العائق من جنب ويمشي مسرع (يتجاوز الإشارة)
+    const dodge = (c.dodge = Math.max(0, (c.dodge || 0) - dt)) > 0, off = dodge ? c.dside * 3.2 : 0, rush = (c.rush = Math.max(0, (c.rush || 0) - dt)) > 0;
+    if (dodge || rush) vt = Math.max(vt, P.lim[c.i] * 1.5);
+    if ((c.angry = Math.max(0, (c.angry || 0) - dt)) > 0) { vt = 0; if ((c.angT = (c.angT || 0) - dt) <= 0) { c.angT = 1.3; Audio.play('horn', [V.x, V.y + 1, V.z], { f: V.D.truck ? 210 : 400, dur: 0.7 }); } }
     // الإشارات أمامه
-    for (let k = 0; k < 14; k++) { const j = (c.i + k) % N, s = P.stop[j]; if (s < 0) continue; const st = this.lightState(s); if (st === 'g') break; const d = k * 2; if (st === 'y' && d < 6 && V.speed > 6) break; vt = Math.min(vt, Math.max(0, (d - 1.5) * 0.7)); break; }
+    if (!dodge && !rush) for (let k = 0; k < 14; k++) { const j = (c.i + k) % N, s = P.stop[j]; if (s < 0) continue; const st = this.lightState(s); if (st === 'g') break; const d = k * 2; if (st === 'y' && d < 6 && V.speed > 6) break; vt = Math.min(vt, Math.max(0, (d - 1.5) * 0.7)); break; }
     // عوائق: اللاعب، سياراته، السيارات الثانية، المارّة
     const obs = [], drv = VH.drive; if (drv) obs.push([drv.x, drv.z, drv.D.W / 2 + 0.2, drv.D.L / 2, 'me']); else if (me.alive) obs.push([me.pos[0], me.pos[2], 0.4, 0.4, 'me']);
     for (const O of VH.list) if (O !== V && O !== drv && Math.abs(O.x - V.x) < 30 && Math.abs(O.z - V.z) < 30) obs.push([O.x, O.z, O.D.W / 2, O.D.L / 2]);
     const A = g => g && g.walkers; if (A(this.g.ambient)) for (const w of this.g.ambient.walkers) if (!w.hidden && !w.dead && Math.abs(w.n.x - V.x) < 25 && Math.abs(w.n.z - V.z) < 25) obs.push([w.n.x, w.n.z, 0.35, 0.35]);
     for (const p of this.peds) obs.push([p.w.n.x, p.w.n.z, 0.35, 0.35]);
     let blockedBy = null;
-    for (const [ox, oz, ow, ol, tag] of obs) { const dx = ox - V.x, dz = oz - V.z, a = dx * fx + dz * fz, b = -dx * fz + dz * fx, gap = a - V.D.L / 2 - ol; if (a <= 0 || Math.abs(b) > V.D.W / 2 + ow + 0.5) continue; const need = 3 + Math.max(0, V.speed) * 1.1; if (gap < need) { vt = Math.min(vt, Math.max(0, (gap - 2.2) * 0.9)); if (gap < 4.5 && tag === 'me') blockedBy = 'me'; } }
+    for (const [ox, oz, ow, ol, tag] of obs) { const dx = ox - V.x, dz = oz - V.z, a = dx * fx + dz * fz, b = -dx * fz + dz * fx - off, gap = a - V.D.L / 2 - ol; if (a <= 0 || Math.abs(b) > V.D.W / 2 + ow + 0.5) continue; const need = 3 + Math.max(0, V.speed) * 1.1; if (gap < need) { vt = Math.min(vt, Math.max(0, (gap - 2.2) * 0.9)); if (gap < 4.5 && tag === 'me') blockedBy = 'me'; } }
+    // الالتفاف: نوجّهه نحو جنب العائق
+    const err = dodge ? angTo(V.yaw, Math.atan2(-(T[0] + (-fz) * off - V.x), -(T[1] + fx * off - V.z))) : err0;
     // تزمير وغضب إذا اللاعب سادّ الطريق
     if (blockedBy && V.speed < 0.5) { c.block += dt; if (c.block > 2.5 && (c.honkT -= dt) <= 0) { c.honkT = 4 + Math.random() * 3; Audio.play('horn', [V.x, V.y + 1, V.z], { f: V.D.truck ? 210 : 400, dur: 0.6 }); if (Math.random() < 0.4) this.say('honk', [V.x, 0, V.z]); } } else c.block = 0;
     // علگان: يرجع شوية
@@ -200,7 +207,40 @@ export class CityLife {
     if (!this.on || !O || !O.npc) return; O.hitByMe = this.t;
     if (O.police) { if (imp > 4) this.crime(1, 'صدمتَ سيارة الشرطة!', -4, 'cop'); return; }
     const c = this.cars.find(c => c.V === O); if (!c) return;
+    if (imp > 6) this.crashFx(O.x, O.z, imp, O);
     if (imp > 6 && (this.cd.hit || 0) < this.t) { this.cd.hit = this.t + 6; this.say(this.hitGroup(imp), [O.x, 0, O.z]); this.rep(-1); this.crime(1, 'صدمتَ سيارة', -1); }
+  }
+  // زمّرت: السيّارات الواقفة أمامك تتضايق، وإذا كرّرت تلتفّ على العائق وتمشي مسرعة
+  onHorn(D) {
+    if (!this.on) return; const fx = -Math.sin(D.yaw), fz = -Math.cos(D.yaw);
+    for (const c of this.cars) { const V = c.V; if (V.dead || c.broken || c.wanted) continue; const dx = V.x - D.x, dz = V.z - D.z, d = Math.hypot(dx, dz); if (d > 24 || (dx * fx + dz * fz) < 0 || Math.abs(V.speed) > 2.5) continue;
+      if (this.t - (c.honkLast || -99) > 8) c.honks = 0; c.honks = (c.honks || 0) + 1; c.honkLast = this.t;
+      if (c.honks >= 2 && !(c.dodge > 0)) { const sx = Math.cos(V.yaw), sz = -Math.sin(V.yaw); const free = s => !this.VH.blocked(V, V.x + sx * s * 3.2 - Math.sin(V.yaw) * 3, V.z + sz * s * 3.2 - Math.cos(V.yaw) * 3, V.yaw); c.dside = free(-1) ? -1 : free(1) ? 1 : -1; c.dodge = 5; c.honks = 0;
+        if ((this.cd.hk || 0) < this.t) { this.cd.hk = this.t + 6; this.say('honked', [V.x, 0, V.z]); } setTimeout(() => Audio.play('horn', [V.x, V.y + 1, V.z], { f: V.D.truck ? 210 : 400, dur: 0.25 }), 400); } }
+  }
+  // صدمة قويّة: الناس يلتفتون ويصيحون، وبعضهم يهرب؛ السائق المصدوم إمّا يزمّر ويهرب مسرعاً أو يوقف غاضب
+  crashFx(x, z, imp, O) {
+    const A = this.g.ambient; if (A) for (const w of A.walkers) { if (w.dead || w.hidden || w.enemy || !w.c.alive) continue; const d = Math.hypot(w.n.x - x, w.n.z - z); if (d > 22) continue; w.face(x, z); w.c.say && w.c.say(1); if (imp > 12 && d < 12 && w.stroll) { const a = Math.atan2(w.n.z - z, w.n.x - x); w.sp = 3.4; w.goTo(w.n.x + Math.cos(a) * 14, w.n.z + Math.sin(a) * 14); } }
+    if ((this.cd.cs || 0) < this.t && imp > 9) { this.cd.cs = this.t + 10; setTimeout(() => this.say('crashSeen', [x + 3, 0, z + 3]), 900); }
+    const c = O && this.cars.find(c => c.V === O); if (c && !O.dead) { if (Math.random() < 0.5 || imp > 14) { c.rush = 7; setTimeout(() => Audio.play('horn', [O.x, O.y + 1, O.z], { f: 400, dur: 0.9 }), 600); } else { c.angry = 4; } }
+  }
+  // سيّارة تركتها بالشارع (غير محفوظة) أكثر من دقيقة: يجي واحد من الناس، يركبها ويمشي بيها
+  takeAbandoned() {
+    if ((this.cd.ab = (this.cd.ab || 0) - 1) > 0) return; this.cd.ab = 60; const VH = this.VH, me = this.g.mp, g = this.g;
+    for (const V of VH.list) {
+      if (!V.used || V.npc || V.owned || V.temp || V.keep || V.dead || V === VH.drive || V.D.kind === 'boat' || V.taker || !V.leftT || VH.t - V.leftT < 60) continue;
+      const d = Math.hypot(V.x - me.pos[0], V.z - me.pos[2]); if (d < 8 || d > 120) continue;
+      let li = -1, i = 0, bd = 26; LOOPS.forEach((P, k) => P.forEach(([x, z], j) => { const e = Math.hypot(x - V.x, z - V.z); if (e < bd) { bd = e; li = k; i = j; } })); if (li < 0) continue;
+      const sx = Math.cos(V.yaw), sz = -Math.sin(V.yaw), a = Math.random() * Math.PI * 2, w = new Walker(g, pick(['citizen', 'youth', 'elder2']), V.x + Math.cos(a) * 14, V.z + Math.sin(a) * 14, { seed: 6900 + Math.floor(Math.random() * 300), sp: 1.5 });
+      w.ghost = true; V.taker = w; this.peds.push({ w, t: -100 });
+      w.goTo(V.x - sx * (V.D.W / 2 + 0.7), V.z - sz * (V.D.W / 2 + 0.7), () => {
+        if (V === VH.drive || V.dead || !V.taker) { V.taker = null; w.done = true; return; }
+        w.done = true; w.hidden = true; w.c.root.visible = false; V.taker = null; V.used = false; V.npc = true; V.locked = true; V.stolen = false;
+        if (Sfx) Sfx.play('snd_door_close', [V.x, V.y + 1, V.z], 0.8); if (Math.hypot(V.x - me.pos[0], V.z - me.pos[2]) < 40) this.say('takeCar', [V.x, 0, V.z]);
+        const c = { V, li, i: (i + 1) % LOOPS[li].length, block: 0, stuck: 0, rev: 0, honkT: 0, broken: false, taken: true }; this.cars.push(c); });
+      break;
+    }
+    for (const V of VH.list) if (V.taker && (V === VH.drive || V.taker.dead)) { V.taker.done = true; V.taker = null; }
   }
   onExplode(V) { if (!this.on) return; if (V === this.VH.drive || (V.hitByMe && this.t - V.hitByMe < 8)) this.crime(V.police ? 3 : 2, 'فجّرتَ سيارة!', -6, V.police ? 'cop' : true, [V.x, V.y, V.z]); }
   // ===== الشرطة (مثل سان أندرياس): ما تجي إلا إذا شافتك =====
@@ -393,8 +433,11 @@ export class CityLife {
   }
   // ===== أحداث الشارع العشوائية =====
   events(dt, me) {
+    const g0 = this.g;
     // المتسوّل ينادي إذا مرّيت
-    for (const b of this.beg) if (Math.hypot(b.n.x - me.pos[0], b.n.z - me.pos[2]) < 6 && (b.callT || 0) < this.t) { b.callT = this.t + 70; this.say('beggarAsk', [b.n.x, 0, b.n.z]); b.c.say(2.5); }
+    // الشحّاذ: يتابعك بنظره ويمدّ إيده، يخاف إذا شهرت سلاحاً قربه، ويرفع إيده بالدعاء إذا تصدّقت
+    for (const b of this.beg) { if (!b.c.alive || b.dead) continue; const d = Math.hypot(b.n.x - me.pos[0], b.n.z - me.pos[2]); if (d < 10) { b.c.focus(me.pos[0], me.pos[2], 0.4); if (me.armed && d < 6 && !g0.drive) { if (!(b.c.cower > 0)) b.c.scare(2.5); } else if (d < 4.5 && !((b.gaveT || 0) > this.t)) b.c.talkT = Math.max(b.c.talkT || 0, 0.3); else if ((b.gaveT || 0) > this.t && (b.gaveT - this.t) > 110) b.c.wave = Math.max(b.c.wave || 0, 0.5); } }
+    for (const b of this.beg) if (b.c.alive && Math.hypot(b.n.x - me.pos[0], b.n.z - me.pos[2]) < 6 && (b.callT || 0) < this.t && !(b.c.cower > 0)) { b.callT = this.t + 70; this.say('beggarAsk', [b.n.x, 0, b.n.z]); b.c.say(2.5); }
     if (this.ev) { this.ev.update(dt, me); return; }
     const g = this.g; if (this.stars || g.drive && Math.abs(g.drive.speed) > 12 || g.trip.race || g.trip.fish || (g.quests && g.quests.act) || g.cine) return;
     if ((this.evT -= dt) > 0) return; this.evT = 150 + Math.random() * 140;

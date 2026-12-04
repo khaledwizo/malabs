@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { DC, DC_STREETS } from '../world/maps/darkcity.js';
 import { DPER, DSPOT, DSTORY, INV_LINES, MERC_LINES, EN, HAMZA_SEAT, DC_FOLK, DC_FOLK_PER } from './darkdata.js';
 import { freeSpot } from './ambient.js';
+import { missionPassed } from '../ui/passed.js';
 import { Economy, fmtIQD } from './economy.js';
 import { Audio } from '../core/audio.js';
 import { Voices, voiceId } from '../core/voices.js';
@@ -46,7 +47,8 @@ export class Dark {
   // ====================== الشخصيات (ممثّلون) ======================
   per(id) { return DPER[id] || DC_FOLK_PER; }
   actor(id) { return this.actors[id] || null; }
-  civOf(who) { const a = this.actors[who.slice(1)]; return a ? a.c : null; }
+  // '@inv' و'@merc'...: إذا ما عنده ممثّل ثابت، ناخذ أقرب واحد من نفس النوع (حارس السيطرة مثلاً) حتى يظهر باللقطة
+  civOf(who) { const id = who.slice(1), a = this.actors[id]; if (a) return a.c; const me = this.g.mp; let best = null, bd = 60; for (const C of this.crows) { if (C.who !== id || C.w.dead || !C.w.c.alive) continue; const d = me ? Math.hypot(C.w.n.x - me.pos[0], C.w.n.z - me.pos[2]) : 0; if (d < bd) { bd = d; best = C; } } return best ? best.w.c : null; }
   personaOf(who) { return DPER[who.slice(1)] || DC_FOLK_PER; }
   spawnActor(id, x, z, o = {}) {
     if (this.actors[id]) return this.actors[id];
@@ -83,6 +85,13 @@ export class Dark {
     if ((this.popT -= dt) <= 0) { this.popT = 1.5; const near = this.inDC(P[0], P[2], 40); if (near && !this.popd) this.populate(); else if (!this.inDC(P[0], P[2], 110) && this.popd) this.clearPop(); }
     // الشخصيات الثابتة (أصحاب المهامّ) لمّا تكون قريب
     if ((this.spT = (this.spT || 0) - dt) <= 0) { this.spT = 1; for (const [id, s] of this.spots()) { const d = Math.hypot(s[0] - P[0], s[1] - P[2]), busy = this.act && this.act.own && this.act.own[id], want = this.want(id); if (d < 75 && !this.actors[id] && want && !busy) { const w = this.spawnActor(id, s[0], s[1], { yaw: s[2], sit: s[3] === 'sit' }); if (w) w.home = s[3] === 'sit' ? null : s; } else if (this.actors[id] && !busy && (d > 95 || !want)) this.dropActor(id); } }
+    // أهل القصّة: يلتفتون لك لمّا تقرب (ويرجعون لوقفتهم)، وإذا قُتل أحدهم يغيب فترة — وإذا كانت المهمّة تحتاجه تفشل
+    for (const [id, w] of Object.entries(this.actors)) {
+      if (w.killed) { delete this.actors[id]; this.hide[id] = this.t + 150; if (this.act && this.act.own[id]) { this.fail('قُتِلَ ' + (w.c.name || '') + '... فشلت المهمّة'); return; } continue; }
+      if (w.path || w.lie || w.hidden || w.n.pose === 'sit' || g.cine || (this.act && this.act.own[id] && (this.act.steps[this.act.i] || {}).follow)) continue;
+      const d = Math.hypot(w.n.x - P[0], w.n.z - P[2]), tgt = d < 5.5 ? Math.atan2(-(P[0] - w.n.x), -(P[2] - w.n.z)) : (w.home && w.home[2] !== undefined ? w.home[2] : null);
+      if (tgt !== null) { const a = angTo(w.n.yaw, tgt); if (Math.abs(a) > 0.02) { w.n.yaw += a * Math.min(1, dt * 2.6); w.c.root.rotation.y = w.n.yaw; } }
+    }
     for (const w of Object.values(this.actors)) { if (w.lie) { w.c.root.rotation.x = -1.45; w.c.root.position.y = 0.28; } else if (w.home && !w.path && !(this.act && this.act.own && this.act.own[w.dc])) { const d = Math.hypot(w.n.x - w.home[0], w.n.z - w.home[1]); if (d > 1.5) w.goTo(w.home[0], w.home[1]); else if ((w.fT = (w.fT || 0) - dt) <= 0) { w.fT = 2; if (Math.hypot(me.pos[0] - w.n.x, me.pos[2] - w.n.z) < 6) w.c.focus(me.pos[0], me.pos[2], 2.5); } } }
     // العرض: أقرب مهمّة متاحة
     const av = this.available(); let best = null, bd = 1e9; for (const m of av) { const p = this.giverSpot(m); if (!p || !this.actors[m.giver.slice(1)]) continue; const d = Math.hypot(p[0] - P[0], p[1] - P[2]); if (d < bd) { bd = d; best = m; } }
@@ -428,10 +437,9 @@ export class Dark {
     const bonus = m.id === 'dc3' && A.clean ? Math.round(m.reward * 0.25 / 250) * 250 : 0;
     this.playLines(lines, { q: this.q(m), done: () => {
       const got = Economy.earn(m.reward + bonus); this.S.done[m.id] = 1; this.save(); Progress.mark(m.main ? 'story' : 'side', m.id);
-      this.cleanup(); this.act = null; Audio.play('questDone');
-      g.ui.toast2 && g.ui.toast2(`✔ ${m.title} — استلمتَ ${fmtIQD(got)}${bonus ? ' (تسلّل نظيف +25%)' : ''}`);
-      setTimeout(() => g.monet && g.monet.questDone && g.monet.questDone(got), 2500);
-      if (m.id === 'dc4') setTimeout(() => g.ui.toast2 && g.ui.toast2(this.S.flags.hamza === 'saved' ? '💚 أنقذتَ حمزة — سيتذكّر ذلك' : '🖤 لحقتَ المورِّد... وحمزة؟'), 4000);
+      this.cleanup(); this.act = null;
+      missionPassed(g, m.title, got, bonus ? 'تسلّلٌ نظيف +25%' : m.id === 'dc4' ? (this.S.flags.hamza === 'saved' ? '💚 أنقذتَ حمزة — سيتذكّر ذلك' : '🖤 لحقتَ المورِّد... وحمزة؟') : '');
+      setTimeout(() => g.monet && g.monet.questDone && g.monet.questDone(got), 5000);
     } });
   }
   fail(why) { const m = this.act && this.act.m; this.cleanup(); this.act = null; this.cd = this.cd || {}; if (m) this.cd[m.id] = this.t + 20; Audio.play('questFail'); this.g.ui.toast2 && this.g.ui.toast2(`فشلت المهمّة «${m ? m.title : ''}» — ${why} ارجع إلى صاحبها لتعيدها.`); }

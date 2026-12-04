@@ -84,6 +84,8 @@ export class Combat {
     const add = w => { if (w && !w.hidden && !w.dead && !w.ghost && w.c && w.c.alive !== false && !w.knock) out.push({ n: w.n, w, kind: 'ped' }); };
     if (g.ambient) for (const w of g.ambient.walkers) add(w);
     if (C && C.on) { for (const p of C.peds) add(p.w); if (C.ev && C.ev.walkers) for (const w of C.ev.walkers) add(w); for (const w of C.beg) add(w); for (const o of C.cops()) if (!o.dead) out.push({ n: o.p, o, kind: 'cop' }); }
+    // أهل السوق الثابتون (الچايچي، البقّال، صاحب المطعم...): يُقتلون مثل غيرهم، ويرجع مكانهم شخص بعد مدّة
+    for (const c of g.civs || []) if (c.alive && !c.away && c.root.visible && !c.fl && !c.tour) out.push({ n: c.n, c, kind: 'civ' });
     if (g.animals) for (const a of g.animals.list || []) if (!a.dead && a.n && a.size) out.push({ n: a.n, a, kind: 'animal' });
     return out;
   }
@@ -129,10 +131,22 @@ export class Combat {
     if (g.fx && g.fx.bloodPool) setTimeout(() => g.fx.bloodPool([T.n.x, T.n.y || 0, T.n.z], g.world, 0.6), 600);
     Audio.play('bodyFall', [T.n.x, 0.3, T.n.z]); if (g.dark) g.dark.killVillain(w);
   }
+  hurtCiv(T, dmg, dir, at, mine, part, melee) {
+    const g = this.g, C = g.city, c = T.c, hp = (this.hp.get(c) ?? 110) - dmg * (part === 'head' ? 1.8 : 1); this.hp.set(c, hp);
+    if (g.fx) g.fx.blood(at, dir, Math.min(40, dmg), part === 'head', g.world); Audio.play(melee ? 'punch' : 'flesh', at);
+    if (g.ambient) g.ambient.flee(at);
+    if (hp > 0) { c.scare && c.scare(4); if (mine && C && C.on && !this.crimed.has(c)) { this.crimed.add(c); C.crime(1, 'اعتديتَ على أحد أهل السوق!', -4, true, [c.n.x, c.n.y || 0, c.n.z]); } return; }
+    c.die(dir); Audio.play('bodyFall', [c.n.x, 0.3, c.n.z]); if (g.fx && g.fx.bloodPool) setTimeout(() => g.fx.bloodPool([c.n.x, c.n.y || 0, c.n.z], g.world, 0.6), 600);
+    if (mine && C && C.on) C.crime(this.crimed.has(c) ? 1 : 2, 'قتلتَ أحد أهل السوق!', -10, true, [c.n.x, c.n.y || 0, c.n.z]);
+    // بعد 3 دقائق ولمّا تكون بعيد: يرجع (مثل شخص جديد بمكانه)
+    const back = () => { const me = g.mp; if (me && Math.hypot(me.pos[0] - c.n.x, me.pos[2] - c.n.z) < 45) return setTimeout(back, 15000); this.hp.delete(c); this.crimed.delete(c); c.revive(); };
+    setTimeout(back, 180000);
+  }
   hurtPerson(T, dmg, dir, at, by, part, melee) {
     if (T.w && T.w.villain) return this.hurtVillain(T, dmg, at, dir, part, melee);
-    const g = this.g, C = g.city, mine = by && by.id === g.me, key = T.w || T.o || T.a;
-    const hp = (this.hp.get(key) ?? (T.kind === 'cop' ? 90 : T.kind === 'animal' ? 30 : 70)) - dmg; this.hp.set(key, hp);
+    const g = this.g, C = g.city, mine = by && by.id === g.me, key = T.w || T.o || T.a || T.c;
+    if (T.kind === 'civ') return this.hurtCiv(T, dmg, dir, at, mine, part, melee);
+    const hp = (this.hp.get(key) ?? (T.kind === 'cop' ? 110 : T.kind === 'animal' ? 30 : 110)) - dmg * (part === 'head' ? 1.8 : 1); this.hp.set(key, hp);
     if (g.fx && T.kind !== 'animal') g.fx.blood(at, dir, Math.min(40, dmg), part === 'head', g.world);
     Audio.play(melee ? 'punch' : 'flesh', at);
     if (hp > 0) {

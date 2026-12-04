@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { Civilian } from './civilians.js';
 import { findPath } from './route.js';
-import { STREET_TALK } from './streettalk.js';
+import { STREET_TALK, STREET_PER, STREET_GREET } from './streettalk.js';
 
 const LOOKS = ['citizen', 'vendor', 'elder', 'youth', 'citizen', 'pilgrim'];
 // أماكن التمشّي: شارع السوق، ساحة الساعة، الشريعة، صحن الجامع، ساحة البئر
@@ -82,7 +82,7 @@ export class Walker {
       }
     } else c.walkSp = Math.max(0, (c.walkSp || 0) - dt * 4);
     c.root.position.x = n.x; c.root.position.z = n.z; c.root.rotation.y = n.yaw;
-    const d = Math.hypot(n.x - cam.x, n.z - cam.z), vis = !this.hidden && d < 46; if (c.root.visible !== vis) c.root.visible = vis;
+    const d = Math.hypot(n.x - cam.x, n.z - cam.z), vis = !this.hidden && d < ((this.g.Q && this.g.Q.npc) || 60); if (c.root.visible !== vis) c.root.visible = vis;
     if (vis && d < 32) c.update(dt, cam);
   }
 }
@@ -120,7 +120,7 @@ class Sheep {
 export class Ambient {
   constructor(game) { this.g = game; this.on = false; this.walkers = []; this.sheep = []; this.friends = null; this.fT = 25; let a = 77; this.R = () => { a = (a * 1103515245 + 12345) & 0x7fffffff; return a / 0x7fffffff; }; }
   start() {
-    if (this.on) return; this.on = true;
+    if (this.on) return; this.on = true; this.stDone = false;
     const g = this.g, R = this.R;
     // المارّة
     const dens = (g.Q && g.Q.dens) || 1, nW = Math.max(2, Math.round(6 * dens)), nS = Math.max(2, Math.round(6 * dens)); // كثافة الناس حسب الجودة
@@ -184,7 +184,10 @@ export class Ambient {
     let best = null, bd = 4.2; for (const w of this.walkers) { if (!w.stroll || w.hidden || w.hideT > 0 || w.dead) continue; const d = Math.hypot(w.n.x - me.pos[0], w.n.z - me.pos[2]); if (d < bd && Math.abs((w.n.y || 0) - me.pos[1]) < 1.5) { bd = d; best = w; } }
     if (!best) return;
     let heard = []; try { heard = JSON.parse(localStorage.getItem('rafidain.street.v1') || '[]'); } catch (e) { }
-    let k = STREET_TALK.findIndex((_, i) => !heard.includes(i)); if (k < 0) { heard = []; k = Math.floor(Math.random() * STREET_TALK.length); }
+    let k = STREET_TALK.findIndex((_, i) => !heard.includes(i));
+    // سالفة وحدة بكل دخلة للطور؛ وإذا خلصت السوالف كلها: سلام وبس
+    if (k < 0 || this.stDone) { if (best.greeted) return; best.greeted = true; best.face(me.pos[0], me.pos[2]); const P = STREET_PER[best.n.seed % STREET_PER.length] || STREET_PER[0], t = STREET_GREET[Math.floor(Math.random() * STREET_GREET.length)]; const sp = g.mudhif.speak(P, t, best); try { g.talk && g.talk.bubble(best.c, t, sp.dur); } catch (e) { } this.stCD = 10; return; }
+    this.stDone = true;
     heard.push(k); try { localStorage.setItem('rafidain.street.v1', JSON.stringify(heard)); } catch (e) { }
     const T = STREET_TALK[k]; best.path = null; best.c.walkSp = 0; best.talking = true; best.face(me.pos[0], me.pos[2]);
     this.st = { w: best, per: T.per, lines: T.lines, i: 0, t: 0.5 };

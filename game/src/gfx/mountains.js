@@ -52,3 +52,16 @@ export function buildMountains(bounds, extra = []) {
   const mesh = new THREE.Mesh(g, mat); mesh.name = 'mountains'; mesh.receiveShadow = false; mesh.castShadow = false; mesh.matrixAutoUpdate = false; mesh.frustumCulled = true;
   return mesh;
 }
+// أرض ترابية تسدّ الفراغات (بين الشارع والجبل، أو بين الشارع والبنايات): خلايا 4م وين ما تحتها أي أرضية — ما عدا النهر
+export function buildGroundFill(world, bounds, margin = 170) {
+  const [x0, z0, x1, z1] = [bounds[0] - margin, bounds[1] - margin, bounds[2] + margin, bounds[3] + margin], S = 4, P = [], C = [], I = [];
+  const wet = (x, z) => (world.waters || []).some(w => x > w.x0 - S && x < w.x1 + S && z > w.z0 - S && z < w.z1 + S);
+  const col = (x, z) => { const n = Math.sin(x * 0.13 + z * 0.07) * 0.5 + Math.sin(x * 0.031 - z * 0.047) * 0.5, k = 0.9 + n * 0.08 + (Math.random() - 0.5) * 0.05; return [0.49 * k, 0.408 * k, 0.32 * k]; };
+  const quad = (ax, az, bx, bz) => { const i = P.length / 3; P.push(ax, -0.06, az, bx, -0.06, az, bx, -0.06, bz, ax, -0.06, bz); for (const [x, z] of [[ax, az], [bx, az], [bx, bz], [ax, bz]]) C.push(...col(x, z)); I.push(i, i + 2, i + 1, i, i + 3, i + 2); };
+  for (let z = z0; z < z1; z += S) { let run = null;
+    for (let x = x0; x <= x1; x += S) { const cx = x + S / 2, cz = z + S / 2, need = x < x1 && !wet(cx, cz) && world.groundBelow(cx, 6, cz, 0.3, 40) === null;
+      if (need && run === null) run = x; else if (!need && run !== null) { for (let a = run; a < x; a += S * 8) quad(a, z, Math.min(x, a + S * 8), z + S); run = null; } } }
+  if (!P.length) return null;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 })); m.name = 'groundFill'; m.receiveShadow = true; m.matrixAutoUpdate = false; return m;
+}

@@ -722,10 +722,10 @@ body.driving #bWheel,body.driving #bDet{display:none!important}
 #vehHud{top:auto!important;bottom:calc(var(--sab,0px) + 44px)!important;left:50%!important;transform:translateX(-50%)!important;width:120px!important;min-width:0!important;padding:3px 8px!important;gap:2px!important;border-radius:8px!important;background:rgba(10,12,16,.45)!important;box-shadow:none!important}
 #vehHud .vf span{font-size:9px!important;width:12px}#vehHud .vh{height:4px!important}
 /* القسم 8: الوظائف والنادي */
-#jobBtn{position:fixed;display:none;z-index:31;top:calc(var(--sat,0px) + 88px);left:50%;transform:translateX(-50%);background:rgba(20,22,26,.78);color:#ffd76a;border:1.5px solid #ffd76a;border-radius:12px;padding:6px 14px;font:800 13px var(--fb);cursor:pointer;touch-action:none}
-#jobBtn.on{display:block}
-#jobHud{position:fixed;display:none;z-index:30;top:calc(var(--sat,0px) + 124px);left:50%;transform:translateX(-50%);background:rgba(10,12,16,.62);color:#fff;border-radius:10px;padding:5px 12px;font:700 12px var(--fb);text-align:center;pointer-events:none;min-width:180px}
-#jobHud.on{display:flex;flex-direction:column;gap:2px}#jobHud b{color:#ffd76a}#jobHud small{opacity:.8}
+#jobBtn{position:fixed;display:none;z-index:31;top:calc(var(--sat,0px) + 39.5%);right:calc(var(--sar,0px) + 14px);width:52px;height:52px;border-radius:50%;background:rgba(30,120,60,.82);color:#fff;border:2px solid rgba(255,255,255,.6);font:800 10px var(--fb);cursor:pointer;touch-action:none;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+#jobBtn.on{display:flex}#jobBtn i{font-style:normal;font-size:24px;line-height:24px}#jobBtn small{font-size:9px;white-space:nowrap;opacity:.95}#jobBtn.end{background:rgba(190,40,35,.85)}
+#jobHud{position:fixed;display:none;z-index:30;top:calc(var(--sat,0px) + 39.5% + 14px);right:calc(var(--sar,0px) + 72px);width:52px;text-align:center;background:rgba(10,12,16,.55);color:#ffd76a;border-radius:9px;padding:2px 0;font:800 11px var(--fb);pointer-events:none}
+#jobHud.on{display:block}
 #gymUI{position:fixed;inset:0;z-index:62;display:none;place-items:center;align-content:center;gap:10px;background:rgba(0,0,0,.6);color:#fff;font-family:var(--fb);text-align:center}
 #gymUI.on{display:grid}#gymUI b{font-size:20px;color:#ffd76a}
 #gymUI .gbar{position:relative;width:min(70vw,420px);height:22px;border-radius:11px;background:rgba(255,255,255,.12);overflow:hidden}
@@ -736,7 +736,7 @@ body.driving #bWheel,body.driving #bDet{display:none!important}
 body.inside #mini{visibility:hidden}
 /* القسم 10: الأرباح */
 .natslot{width:100%;min-width:300px;height:124px;margin-top:8px;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.08)}
-body:not(.android) .natslot{display:none}
+body:not(.android) .natslot,body.adsoff .natslot{display:none}
 #monetPop{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(0,0,0,.55);font-family:var(--fb);color:#fff}
 #monetPop.on{display:grid}
 #monetPop .mp{background:#17191e;border:1.5px solid #f0b04a;border-radius:16px;padding:16px 18px;max-width:min(92vw,560px);text-align:center}
@@ -758,8 +758,8 @@ body:not(.android) .natslot{display:none}
 /* نجوم المطاردة مثل سان أندرياس: ثابتة والشرطة تراك، وترمش لمّا تفقد أثرك */
 #wanted{font-size:19px}#wanted i.f{animation:none;opacity:1}#wanted.lost i.f{animation:wantB .45s ease-in-out infinite alternate}
 /* القسم 11: عين الشكّ (الغزاة والمرتزقة) وفلاش الكاميرا */
-#dcEye{position:fixed;top:calc(var(--sat) + 130px);left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;background:rgba(10,10,12,.62);border-radius:20px;padding:4px 12px;color:#fff;font:800 13px var(--fd);z-index:30;pointer-events:none}
-#dcEye.on{display:flex}#dcEye i{font-style:normal;font-size:17px}#dcEye b{width:90px;height:7px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden}#dcEye em{display:block;height:100%;background:#ffd34a;transition:width .15s}
+#dcEye{position:fixed;top:calc(var(--sat) + 78px);left:50%;transform:translateX(-50%) scale(.82);transform-origin:top center;display:none;align-items:center;gap:6px;background:rgba(10,10,12,.5);border-radius:14px;padding:2px 9px;color:#fff;font:800 11px var(--fd);opacity:.9;z-index:30;pointer-events:none}
+#dcEye.on{display:flex}#dcEye i{font-style:normal;font-size:13px}#dcEye b{width:58px;height:5px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden}#dcEye em{display:block;height:100%;background:#ffd34a;transition:width .15s}
 #dcEye.hot em{background:#ff4a3a}#dcEye.hot{animation:pulse .5s infinite alternate}
 #camFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60}#camFlash.on{animation:camF .45s ease-out}
 @keyframes camF{0%{opacity:.85}100%{opacity:0}}
@@ -775,3 +775,16 @@ body.cine #dcSub{visibility:hidden}
 body.cine #dcTip{visibility:hidden}
 #cine .ctext small.cen{display:block;font:500 12px/1.4 system-ui,sans-serif;color:#b8b0a0;margin-top:2px}
 #qTrack .qf{font-size:12px;font-weight:800;margin-top:3px;padding:2px 8px;border-radius:8px;display:inline-block}#qTrack .qf.g{background:rgba(60,170,90,.35);color:#bff5cb}#qTrack .qf.y{background:rgba(220,170,40,.35);color:#ffe9a8}#qTrack .qf.r{background:rgba(220,60,50,.45);color:#ffd0c8;animation:pulse .5s infinite alternate}#qTrack .qf small{opacity:.7;font-weight:600}
+/* أُنجِزَتِ المهمّة */
+#mPassed{position:fixed;inset:0;z-index:60;pointer-events:none;display:none}
+#mPassed.on{display:block}
+#mPassed .lb{position:absolute;left:0;right:0;height:11vh;background:#000;transform:scaleY(0);animation:mpBar 4.6s ease forwards}
+#mPassed .lb.t{top:0;transform-origin:top}#mPassed .lb.b{bottom:0;transform-origin:bottom}
+#mPassed .mp{position:absolute;left:0;right:0;top:30%;text-align:center;animation:mpIn 4.6s ease forwards}
+#mPassed h1{margin:0;font:900 clamp(30px,6.5vw,58px)/1.1 var(--fd);color:#f6c642;letter-spacing:1px;text-shadow:0 3px 0 #000,0 0 3px #000,3px 3px 0 #000,-3px 3px 0 #000}
+#mPassed h3{margin:6px 0 0;font:800 clamp(15px,2.6vw,22px) var(--fd);color:#fff;text-shadow:0 2px 0 #000,0 0 4px #000}
+#mPassed h2{margin:8px 0 0;font:900 clamp(22px,4.4vw,38px) var(--fd);color:#9be27a;text-shadow:0 3px 0 #000,0 0 4px #000}
+#mPassed p{margin:6px 0 0;font:700 14px var(--fb);color:#ffe9b0;text-shadow:0 2px 0 #000}
+@keyframes mpBar{0%{transform:scaleY(0)}10%,85%{transform:scaleY(1)}100%{transform:scaleY(0)}}
+@keyframes mpIn{0%{opacity:0;transform:scale(1.6)}8%{opacity:1;transform:scale(1)}85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.96)}}
+body.passed #hud,body.passed .touchUI,body.passed #toast2{opacity:.0;transition:opacity .3s}

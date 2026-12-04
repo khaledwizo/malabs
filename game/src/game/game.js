@@ -29,7 +29,7 @@ import { Drone } from './drone.js';
 import { Waypoints } from './waypoint.js';
 import { Body } from './body.js';
 import { Vehicles } from './vehicles.js';
-import { buildMountains } from '../gfx/mountains.js';
+import { buildMountains, buildGroundFill } from '../gfx/mountains.js';
 import { Voices } from '../core/voices.js';
 import { Dark } from './dark.js';
 import { RoadTrip } from './roadtrip.js';
@@ -85,7 +85,7 @@ export class Game {
     // أهل السوق
     this.civs = (this.world.npcs || []).map(n => { const c = new Civilian(n); this.scene.add(c.root); return c; });
     // نهاية العالم جبال (حول حدود الخريطة الكبيرة)، وتلال على الضفّة الثانية من دجلة
-    { const B = this.info && this.info.bounds; if (B && B[2] - B[0] > 400 && this.Q) { this.mountains = buildMountains([B[0] - 14, B[1] - 4, B[2] + 4, B[3] + 4], [[B[0] - 170, 34, -108, 34, 0, 1, 90, 40], [-110, 66, 268, 66, 0, 1, 86, 26]]); this.scene.add(this.mountains); } }
+    { const B = this.info && this.info.bounds; if (B && B[2] - B[0] > 400 && this.Q) { this.mountains = buildMountains([B[0] - 14, B[1] - 4, B[2] + 4, B[3] + 4], [[B[0] - 170, 34, -108, 34, 0, 1, 90, 40], [-110, 66, 268, 66, 0, 1, 86, 26]]); this.scene.add(this.mountains); try { const gf = buildGroundFill(this.world, B); if (gf) { this.groundFill = gf; this.scene.add(gf); } } catch (e) { console.warn('groundFill', e); } } }
     this.talk = new TalkManager(this, this.civs); this.folk = new ShrineFolk(this);
     // المرحلة 2: الأبواب، التأشير، المهام، وحياة السوق
     this.ui = UI; this.lobby = false; this.cine = false;
@@ -956,7 +956,7 @@ export class Game {
       if (c.root.visible !== vis) c.root.visible = vis;
       if (!vis) continue;
       const sh = d < 16; if (c.sh !== sh) { c.sh = sh; c.root.traverse(o => { if (o.isMesh) o.castShadow = sh; }); }
-      if (d < 30 || !c.alive) c.update(dt, cam);
+      c.player = this.mp && this.mp.alive ? this.mp.pos : null; if (d < 30 || !c.alive) c.update(dt, cam);
     }
   }
   // مطابقة الأجسام المكسورة وأهل السوق مع حالة المحاكاة (بداية مباراة أو دخول متأخر)

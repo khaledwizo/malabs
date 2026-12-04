@@ -12000,6 +12000,126 @@
   "shown": "هذه هي الفرحةُ الحقيقيّة، لا بالمال."
  },
  {
+  "id": "f326c947",
+  "tag": "street:greet",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-2%",
+  "volume": "+0%",
+  "text": "السلامُ عليكم.",
+  "shown": "السلامُ عليكم."
+ },
+ {
+  "id": "477e9119",
+  "tag": "street:greet",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-2%",
+  "volume": "+0%",
+  "text": "السلامُ عليكم يا أخي.",
+  "shown": "السلامُ عليكم يا أخي."
+ },
+ {
+  "id": "b57ed826",
+  "tag": "street:greet",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-4%",
+  "rate": "-2%",
+  "volume": "+0%",
+  "text": "مساءُ الخير.",
+  "shown": "مساءُ الخير."
+ },
+ {
+  "id": "f137af3e",
+  "tag": "street:greet",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+5%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "السلامُ عليكم.",
+  "shown": "السلامُ عليكم."
+ },
+ {
+  "id": "cc877050",
+  "tag": "street:greet",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+5%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "السلامُ عليكم يا أخي.",
+  "shown": "السلامُ عليكم يا أخي."
+ },
+ {
+  "id": "6d0d0893",
+  "tag": "street:greet",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+5%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "مساءُ الخير.",
+  "shown": "مساءُ الخير."
+ },
+ {
+  "id": "b61856bc",
+  "tag": "street:greet",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-10%",
+  "rate": "-8%",
+  "volume": "+0%",
+  "text": "السلامُ عليكم.",
+  "shown": "السلامُ عليكم."
+ },
+ {
+  "id": "f4d92c8a",
+  "tag": "street:greet",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-10%",
+  "rate": "-8%",
+  "volume": "+0%",
+  "text": "السلامُ عليكم يا أخي.",
+  "shown": "السلامُ عليكم يا أخي."
+ },
+ {
+  "id": "05bcd5a1",
+  "tag": "street:greet",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-10%",
+  "rate": "-8%",
+  "volume": "+0%",
+  "text": "مساءُ الخير.",
+  "shown": "مساءُ الخير."
+ },
+ {
+  "id": "08c44c9a",
+  "tag": "street:greet",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+10%",
+  "rate": "+8%",
+  "volume": "+0%",
+  "text": "السلامُ عليكم.",
+  "shown": "السلامُ عليكم."
+ },
+ {
+  "id": "67be434c",
+  "tag": "street:greet",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+10%",
+  "rate": "+8%",
+  "volume": "+0%",
+  "text": "السلامُ عليكم يا أخي.",
+  "shown": "السلامُ عليكم يا أخي."
+ },
+ {
+  "id": "f6f49fcf",
+  "tag": "street:greet",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+10%",
+  "rate": "+8%",
+  "volume": "+0%",
+  "text": "مساءُ الخير.",
+  "shown": "مساءُ الخير."
+ },
+ {
   "id": "faad6041",
   "tag": "trip:guardOk",
   "voice": "ar-IQ-BasselNeural",
@@ -12698,6 +12818,96 @@
   "volume": "+0%",
   "text": "زحمةٌ وموقفٌ خطأ، هذا ما ينقصُنا اليوم.",
   "shown": "زحمةٌ وموقفٌ خطأ، هذا ما ينقصُنا اليوم."
+ },
+ {
+  "id": "71eb3e34",
+  "tag": "city:honked",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-2%",
+  "rate": "+10%",
+  "volume": "+0%",
+  "text": "طيّب، طيّب! سأتحرّك، لا داعيَ للتزمير!",
+  "shown": "طيّب، طيّب! سأتحرّك... لا داعيَ للتزمير!"
+ },
+ {
+  "id": "84888827",
+  "tag": "city:honked",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-2%",
+  "rate": "+10%",
+  "volume": "+0%",
+  "text": "يكفي تزميراً! سألتفُّ من هنا.",
+  "shown": "يكفي تزميراً! سألتفُّ من هنا."
+ },
+ {
+  "id": "aedd4680",
+  "tag": "city:honked",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "-2%",
+  "rate": "+10%",
+  "volume": "+0%",
+  "text": "ما هذا الصبرُ القليل؟ تفضّلْ، الطريقُ لك!",
+  "shown": "ما هذا الصبرُ القليل؟ تفضّلْ، الطريقُ لك!"
+ },
+ {
+  "id": "d2b4cbc8",
+  "tag": "city:crashSeen",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+6%",
+  "rate": "+6%",
+  "volume": "+0%",
+  "text": "يا ساتر! حادث!",
+  "shown": "يا ساتر! حادث!"
+ },
+ {
+  "id": "da63db93",
+  "tag": "city:crashSeen",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+6%",
+  "rate": "+6%",
+  "volume": "+0%",
+  "text": "هل أنتم بخير؟ اللَّهُ يستر!",
+  "shown": "هل أنتم بخير؟ اللهُ يستر!"
+ },
+ {
+  "id": "7dc844cf",
+  "tag": "city:crashSeen",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+6%",
+  "rate": "+6%",
+  "volume": "+0%",
+  "text": "يا ناس! صدمَهُ وهرب!",
+  "shown": "يا ناس! صدمَهُ وهرب!"
+ },
+ {
+  "id": "caa06cd0",
+  "tag": "city:crashSeen",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+6%",
+  "rate": "+6%",
+  "volume": "+0%",
+  "text": "هذه سياقةٌ مجنونة!",
+  "shown": "هذه سياقةٌ مجنونة!"
+ },
+ {
+  "id": "2708fe3f",
+  "tag": "city:takeCar",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+4%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "سيّارةٌ متروكةٌ والمفتاحُ فيها؟ رزقٌ ساقَهُ اللَّه!",
+  "shown": "سيّارةٌ متروكةٌ والمفتاحُ فيها؟ رزقٌ ساقَهُ الله!"
+ },
+ {
+  "id": "72b7063c",
+  "tag": "city:takeCar",
+  "voice": "ar-IQ-BasselNeural",
+  "pitch": "+4%",
+  "rate": "+4%",
+  "volume": "+0%",
+  "text": "ما زالت تعمل، سأوصلُها إلى أهلِها.",
+  "shown": "ما زالت تعمل... سأوصلُها إلى أهلِها."
  },
  {
   "id": "1f5f810a",

@@ -285,7 +285,7 @@ const SOUNDS = {
   headshot: (A, pos, t) => { const o = A.out(null, 0.45); A.osc(o, t, 0.12, 2600, 2400, 'sine', 0.6); A.osc(o, t + 0.04, 0.1, 3900, 3800, 'sine', 0.3); },
   kill: (A, pos, t) => { const o = A.out(null, 0.5); A.osc(o, t, 0.18, 880, 870, 'triangle', 0.5); A.osc(o, t + 0.09, 0.22, 1320, 1310, 'triangle', 0.4); },
   hurt: (A, pos, t) => { const o = A.out(null, 0.6); A.nz(o, t, 0.15, 500, 120, 0.8, 'lowpass', 1); },
-  horn: (A, pos, t, o) => { const out = A.out(pos, 0.7, 4, 80), f = o.f || 400; A.osc(out, t, o.dur || 0.45, f, f, 'square', 0.32); A.osc(out, t, o.dur || 0.45, f * 1.26, f * 1.26, 'square', 0.22); },
+  horn: (A, pos, t, o) => { const out = A.out(pos, 0.7, 4, 90), f = (o.f || 400) * (0.97 + Math.random() * 0.06), d = o.dur || 0.45; A.osc(out, t, d, f, f, 'sawtooth', 0.2, 0.02); A.osc(out, t, d, f * 1.25, f * 1.25, 'sawtooth', 0.15, 0.02); A.osc(out, t, d, f * 0.5, f * 0.5, 'square', 0.06, 0.02); },
   crash: (A, pos, t, o) => { const out = A.out(pos, Math.min(1.4, 0.4 + (o.k || 0.5)), 4, 90); A.nz(out, t, 0.35, 1800, 200, 0.6, 'lowpass', 1); A.nz(out, t + 0.02, 0.5, 5000, 2500, 2, 'bandpass', 0.5); A.osc(out, t, 0.2, 90, 40, 'triangle', 0.8); },
   alarm: (A, pos, t) => { const out = A.out(pos, 0.5, 4, 70); for (let i = 0; i < 6; i++) A.osc(out, t + i * 0.32, 0.16, i % 2 ? 760 : 980, i % 2 ? 760 : 980, 'square', 0.25); },
   lock: (A, pos, t) => { const out = A.out(pos, 0.5, 2, 30); A.nz(out, t, 0.05, 3000, 1500, 1.2, 'bandpass', 0.6); A.osc(out, t + 0.06, 0.06, 1400, 1100, 'square', 0.2); },

@@ -13,13 +13,14 @@ if (typeof window !== 'undefined') {
 
 export const Ads = {
   CAP: 25,
+  OFF: true, // الإعلانات (التجريبية) موقوفة مؤقّتاً بطلب المستخدم — نرجّعها false لمّا نفعّل الإعلانات الحقيقية
   S: (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } })(),
   save() { try { localStorage.setItem(KEY, JSON.stringify(this.S)); } catch (e) { } },
   day() { if (this.S.d !== today()) { this.S.d = today(); this.S.n = 0; this.save(); } return this.S; },
   get left() { return Math.max(0, this.CAP - (this.day().n || 0)); },
   get native() { return !!A(); },
   sim() { return !A() && !!Settings.testMode; },
-  ready(kind = 'rw') { if (!this.left) return false; const a = A(); if (a) { try { return a.adHas(kind); } catch (e) { return false; } } return this.sim(); },
+  ready(kind = 'rw') { if (this.OFF || !this.left) return false; const a = A(); if (a) { try { return a.adHas(kind); } catch (e) { return false; } } return this.sim(); },
   // يعرض الإعلان؛ cb(true) فقط إذا أكمله اللاعب واستحقّ المكافأة
   show(kind, tag, cb) {
     if (!this.ready(kind)) { cb && cb(false); return false; }
@@ -33,10 +34,11 @@ export const Ads = {
   // الإعلان المدمج: بطاقة أندرويد فوق عنصر .natslot الظاهر
   syncNative() {
     const a = A(); if (!a || !a.nativeShow) return;
+    if (this.OFF) { if (this.natOn) { a.nativeHide(); this.natOn = false; } return; }
     const el = [...document.querySelectorAll('.natslot')].find(e => e.offsetParent !== null && e.getBoundingClientRect().width > 100);
     if (!el) { if (this.natOn) { a.nativeHide(); this.natOn = false; } return; }
     const r = el.getBoundingClientRect(); if (!this.natOn) { try { a.nativeRefresh(); } catch (e) { } }
     a.nativeShow(r.left, r.top, r.width, r.height); this.natOn = true;
   },
 };
-if (typeof document !== 'undefined') { const f = () => { if (A()) document.body.classList.add('android'); }; if (document.body) f(); else addEventListener('DOMContentLoaded', f); }
+if (typeof document !== 'undefined') { const f = () => { if (A()) document.body.classList.add('android'); if (Ads.OFF) document.body.classList.add('adsoff'); }; if (document.body) f(); else addEventListener('DOMContentLoaded', f); }

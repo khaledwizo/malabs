@@ -37,9 +37,13 @@ export const CITY_LINES = {
   angryNight: ['أشعِلْ مصابيحَكَ يا أخي، الليلُ لا يرحم!', 'في هذا الظلامِ وبهذه السرعة؟ سترى الآخرةَ قبلَ بيتِك!'],
   angryRain: ['الشارعُ مبلّلٌ والفراملُ لا تكفي، هدِّئْ سرعتَك!', 'في المطرِ تسوقُ هكذا؟ اللهُ يستر!'],
   honk: ['تحرَّكْ يا أخي، خلفَكَ رتلٌ كامل!', 'هل نمتَ في السيّارة؟ الإشارةُ خضراء!', 'يا جماعة، مَن أوقفَ سيّارتَهُ في نصفِ الشارع؟', 'زحمةٌ وموقفٌ خطأ، هذا ما ينقصُنا اليوم.'],
+  // تزميرك على سيّارة واقفة، شهود الحوادث، ومن يأخذ سيّارةً تركتَها بالشارع
+  honked: ['طيّب، طيّب! سأتحرّك... لا داعيَ للتزمير!', 'يكفي تزميراً! سألتفُّ من هنا.', 'ما هذا الصبرُ القليل؟ تفضّلْ، الطريقُ لك!'],
+  crashSeen: ['يا ساتر! حادث!', 'هل أنتم بخير؟ اللهُ يستر!', 'يا ناس! صدمَهُ وهرب!', 'هذه سياقةٌ مجنونة!'],
+  takeCar: ['سيّارةٌ متروكةٌ والمفتاحُ فيها؟ رزقٌ ساقَهُ الله!', 'ما زالت تعمل... سأوصلُها إلى أهلِها.'],
   jackVictim: ['سيّارتي! يا ناس، سرقَ سيّارتي!', 'اترُكْها! فيها أوراقُ عملي!', 'حرامي! والله لأبلّغنَّ عنك!', 'خُذْها... خُذْها، لكن لا تؤذِني!'],
 };
-export const LINE_WHO = { policeShout: 'police', policeBust: 'police', beggarAsk: 'beggar', beggarThanks: 'beggar', victimHelp: 'victim', victimThanks: 'victim', childLost: 'child', motherThanks: 'mother', driverHelp: 'driver', driverThanks: 'driver', angry: 'angry', fightA: 'fightA', fightB: 'fightB', fightCalm: 'fightA', accident: 'ped', medic: 'medic', pedHit: 'ped' , angryLight: 'angry', angryHard: 'angry', angryCop: 'driver', angryNight: 'angry', angryRain: 'angry', honk: 'driver', jackVictim: 'driver' };
+export const LINE_WHO = { honked: 'angry', crashSeen: 'ped', takeCar: 'driver', policeShout: 'police', policeBust: 'police', beggarAsk: 'beggar', beggarThanks: 'beggar', victimHelp: 'victim', victimThanks: 'victim', childLost: 'child', motherThanks: 'mother', driverHelp: 'driver', driverThanks: 'driver', angry: 'angry', fightA: 'fightA', fightB: 'fightB', fightCalm: 'fightA', accident: 'ped', medic: 'medic', pedHit: 'ped' , angryLight: 'angry', angryHard: 'angry', angryCop: 'driver', angryNight: 'angry', angryRain: 'angry', honk: 'driver', jackVictim: 'driver' };
 // رتب السمعة
 export const REP_RANKS = [[-100, 'مجرم خطِر', '#ff5a4a'], [-50, 'سيّئ السمعة', '#ff8a5a'], [-15, 'مشبوه', '#ffb84a'], [15, 'مواطن عادي', '#e8e0c8'], [40, 'محترم', '#9fe08a'], [70, 'ابن الحارة الشهم', '#6fd0ff'], [101, 'بطل المدينة', '#ffd76a']];
 export function repRank(r) { for (let i = REP_RANKS.length - 1; i >= 0; i--) if (r >= REP_RANKS[i][0]) return REP_RANKS[i]; return REP_RANKS[0]; }
