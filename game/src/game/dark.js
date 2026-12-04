@@ -244,7 +244,7 @@ export class Dark {
   }
   // من combat.js: ضربتَ عدوّاً (حيّاً) — ينكشف أمرك عند القريبين
   hitVillain(w) { const C = w.crow; if (C && !C.hostile) this.alarm(w.n.x, w.n.z, 30); }
-  killVillain(w) { const C = w.crow; if (!C) return; C.deadSeen = true; const ally = this.crows.find(o => o !== C && o.hostile && !o.w.dead && o.en === C.en && Math.hypot(o.w.n.x - w.n.x, o.w.n.z - w.n.z) < 25); if (ally) { ally.lineT = 0; this.say(ally, 'down', 6); } if (!C.hostile) this.alarm(w.n.x, w.n.z, 24); }
+  killVillain(w) { const C = w.crow; if (!C) return; C.deadSeen = true; const ally = this.crows.find(o => o !== C && o.hostile && !o.w.dead && o.en === C.en && Math.hypot(o.w.n.x - w.n.x, o.w.n.z - w.n.z) < 25); if (ally) { ally.lineT = 0; this.say(ally, 'down', 6); } if (w.silent && !C.hostile) { const W = this.g.world, seen = this.crows.some(o => o !== C && !o.w.dead && o.w.c.alive && !o.sleep && Math.hypot(o.w.n.x - w.n.x, o.w.n.z - w.n.z) < 7 && W.los(o.w.n.x, 1.6, o.w.n.z, w.n.x, 0.8, w.n.z)); if (seen) this.alarm(w.n.x, w.n.z, 24); else this.g.ui.toast('🔪 تصفية صامتة'); return; } if (!C.hostile) this.alarm(w.n.x, w.n.z, 24); }
   eyeHud(k) {
     let el = $('dcEye'); if (!el) { el = document.createElement('div'); el.id = 'dcEye'; el.innerHTML = '<i>👁</i><b><em></em></b><span></span>'; document.body.appendChild(el); }
     const on = k > 0.04; el.classList.toggle('on', on); if (!on) return; el.querySelector('em').style.width = Math.round(k * 100) + '%'; el.classList.toggle('hot', k > 0.7);
@@ -282,7 +282,7 @@ export class Dark {
   q(m) { return { giver: m.giver, steps: [], title: m.title }; }
   playLines(lines, opt = {}) { const Q = this.g.quests; Q.play(lines, { q: opt.q || (this.act ? this.q(this.act.m) : { giver: '@umm', steps: [] }), act: opt.act, choices: opt.choices, prompt: opt.prompt, done: opt.done }); }
   openOffer(m) {
-    this.playLines(m.intro, { q: this.q(m), prompt: `${m.main ? (m.ch === 3 ? '★ الفصل الثالث (جبهة الشمال) — المهمّة ' : m.ch === 2 ? '★ الفصل الثاني (الطريق والبحيرة) — المهمّة ' : '★ القصة — المهمّة ') + m.n + ': ' : ''}${m.title} · المكافأة ${fmtIQD(m.reward)}`, choices: [
+    this.playLines(m.intro, { q: this.q(m), prompt: `${m.main ? (m.ch === 4 ? '★ الفصل الرابع (الخونة الستّة) — الخائن ' : m.ch === 3 ? '★ الفصل الثالث (جبهة الشمال) — المهمّة ' : m.ch === 2 ? '★ الفصل الثاني (الطريق والبحيرة) — المهمّة ' : '★ القصة — المهمّة ') + m.n + ': ' : ''}${m.title} · المكافأة ${fmtIQD(m.reward)}`, choices: [
       { label: 'أقبل المهمّة ✔', fn: () => { this.g.quests.endCine(); this.accept(m); } },
       { label: 'ليس الآن', fn: () => { this.g.quests.endCine(); this.cd = this.cd || {}; this.cd[m.id] = this.t + 60; } },
     ] });
@@ -291,7 +291,7 @@ export class Dark {
     const g = this.g; this.offer = null; this.mark.visible = false;
     this.act = { m, steps: m.steps.slice(), i: -1, left: m.time || 0, item: null, clean: true, shot: {}, pts: [], own: {}, flags: {} };
     if (m.night) g.weather.set('night');
-    Audio.play('questNew'); g.ui.toast2 && g.ui.toast2((m.main ? (m.ch === 3 ? '★ جبهة الشمال: ' : m.ch === 2 ? '★ الطريق والبحيرة: ' : '★ القصة: ') : 'بدأت المهمّة: ') + m.title);
+    Audio.play('questNew'); g.ui.toast2 && g.ui.toast2((m.main ? (m.ch === 4 ? '★ الخونة: ' : m.ch === 3 ? '★ جبهة الشمال: ' : m.ch === 2 ? '★ الطريق والبحيرة: ' : '★ القصة: ') : 'بدأت المهمّة: ') + m.title);
     this.next();
   }
   next() { const A = this.act; A.i++; A.cur = null; this.g.wps.clearQuest(); if (A.i >= A.steps.length) return this.finish(); this.enter(A.steps[A.i]); }
@@ -318,7 +318,7 @@ export class Dark {
     if (st.extras) for (const e of st.extras) { this.dropActor(e.id); const w = this.spawnActor(e.id, e.at[0], e.at[1], { yaw: e.yaw }); if (w) { w.home = null; A.own[e.id] = 1; } }
     if (st.props) this.mkProps(st.props, st);
     if (st.guests) this.mkGuests(st.guests, [st.go.x, st.go.z]);
-    if (st.allies) this.spawnAllies();
+    if (st.allies) this.spawnAllies(Array.isArray(st.allies) ? st.allies : null);
     if (st.heli && !this.heli) this.mkHeli(st.heli);
     if (st.spawnAtChase && A.chasePos) { const id = st.spawnAtChase; this.dropActor(id); const w = this.spawnActor(id, A.chasePos[0] + 1.5, A.chasePos[1] + 1.5, { free: true }); if (w) { w.home = null; A.own[id] = 1; } }
     if (st.fight) { A.wave = 0; }
@@ -352,20 +352,20 @@ export class Dark {
   }
   // لحاق: حمزة گاعد ← يقوم لمّا تبتعد عنه ← يمشي بالمسار ويلتفت كل شوي. قريب جدّاً، أو شافك وهو ملتفت، أو ضاع = فشل
   tickFollow(st, dt, me) {
-    const A = this.act, F = st.follow, g = this.g; let w = this.actors[F.who]; if (!w) return this.fail('ضاعَ حمزة');
+    const A = this.act, F = st.follow, g = this.g, nm = (DPER[F.who] || {}).name || 'حمزة'; let w = this.actors[F.who]; if (!w) return this.fail('ضاعَ ' + nm);
     const near = F.near || 12, tooNear = near * 0.5, far = (F.far || 42) + 3;
     let d = Math.hypot(w.n.x - me.pos[0], w.n.z - me.pos[2]); A.fd = d;
     if (A.fs === 0) { // جالس: ما يقوم إلا لمّا تبتعد (أو يمرّ وقت)
       g.wps.setQuest(w.n.x, w.n.z, d < 10 ? 'ابتعد عنه قليلاً... وانتظر أن يقوم' : 'انتظر... سيقوم الآن');
-      if ((d >= 10 && A.stT > 2.5) || A.stT > 16) { A.fs = 1; this.dropActor(F.who); w = this.spawnActor(F.who, F.from[0], F.from[1] + 0.9, {}); if (!w) return this.fail('ضاعَ حمزة'); w.home = null; w.sp = 1.1; A.grace = 6; A.wait0 = 1.2; g.ui.toast('🚶 قامَ حمزة... الحَقْهُ من بعيد'); }
+      if ((d >= 10 && A.stT > 2.5) || A.stT > 16) { A.fs = 1; this.dropActor(F.who); w = this.spawnActor(F.who, F.from[0], F.from[1] + 0.9, {}); if (!w) return this.fail('ضاعَ ' + nm); w.home = null; w.sp = 1.1; A.grace = 6; A.wait0 = 1.2; g.ui.toast('🚶 قامَ ' + nm + '... الحَقْهُ من بعيد'); }
       return;
     }
     if ((A.wait0 -= dt) > 0) return;
     if (!w.path && !(A.looking > 0)) { if (A.fi >= F.path.length) { g.wps.clearQuest(); return this.stepDone(); } const p = F.path[A.fi++]; w.goTo(p[0], p[1]); }
     A.grace -= dt;
     g.wps.setQuest(w.n.x, w.n.z, d < near ? 'قريبٌ جدّاً — ابتعد!' : d > far - 8 ? 'لا تُضيِّعه!' : st.label);
-    if ((A.lookT -= dt) <= 0) { A.lookT = 9 + Math.random() * 5; A.looking = 1.8; A.seenT = 0; w.stop(); w.face(me.pos[0], me.pos[2]); g.ui.toast('👀 حمزة يلتفت! انحنِ أو اختبئ'); }
-    if (A.looking > 0) { A.looking -= dt; if (A.looking <= 0) { A.fi = Math.max(0, A.fi - 1); } else if (d < 18 && !((me.crouch || 0) > 0.5 && d > 8) && g.world.los(w.n.x, 1.6, w.n.z, me.pos[0], me.pos[1] + 1.2, me.pos[2])) { A.seenT += dt; if (A.seenT > 1.2) return this.fail('رآكَ حمزة... وهرب'); } }
+    if ((A.lookT -= dt) <= 0) { A.lookT = 9 + Math.random() * 5; A.looking = 1.8; A.seenT = 0; w.stop(); w.face(me.pos[0], me.pos[2]); g.ui.toast('👀 ' + nm + ' يلتفت! انحنِ أو اختبئ'); }
+    if (A.looking > 0) { A.looking -= dt; if (A.looking <= 0) { A.fi = Math.max(0, A.fi - 1); } else if (d < 18 && !((me.crouch || 0) > 0.5 && d > 8) && g.world.los(w.n.x, 1.6, w.n.z, me.pos[0], me.pos[1] + 1.2, me.pos[2])) { A.seenT += dt; if (A.seenT > 1.2) return this.fail('رآكَ ' + nm + '... وهرب'); } }
     if (A.grace <= 0 && d < tooNear) { A.closeT += dt; if (A.closeT > 3) return this.fail('اقتربتَ كثيراً... انتبهَ لك'); } else A.closeT = 0;
     if (d > far) { A.farT += dt; if (A.farT > 10) return this.fail('أضعتَ أثرَه'); } else A.farT = 0;
   }
@@ -491,9 +491,9 @@ export class Dark {
     const A = this.act; if (!A) return ''; const st = A.steps[A.i]; const t = A.stepLeft > 0 ? A.stepLeft : A.left > 0 ? A.left : 0;
     const tm = t > 0 ? `<span class="qt ${t < 30 ? 'low' : ''}">${Math.floor(t / 60)}:${String(Math.ceil(t % 60) % 60).padStart(2, '0')}</span>` : '';
     const d = this.g.wps && this.g.wps.dist ? Math.round(this.g.wps.dist) : null;
-    return `<b class="${A.m.main ? '' : 'g'}">${A.m.main ? (A.m.ch === 3 ? '★ الشمال: ' : A.m.ch === 2 ? '★ الطريق: ' : '★ ') : ''}${esc(A.m.title)}</b>${tm}<div class="qs">● ${esc(st ? st.label : '')}${d ? ` <small>${d} م</small>` : ''}</div>${A.item ? `<div class="qi">معك: ${esc(A.item)}</div>` : ''}${st && st.follow && A.fs ? this.fHud(st.follow, A.fd) : ''}`;
+    return `<b class="${A.m.main ? '' : 'g'}">${A.m.main ? (A.m.ch === 4 ? '★ الخونة: ' : A.m.ch === 3 ? '★ الشمال: ' : A.m.ch === 2 ? '★ الطريق: ' : '★ ') : ''}${esc(A.m.title)}</b>${tm}<div class="qs">● ${esc(st ? st.label : '')}${d ? ` <small>${d} م</small>` : ''}</div>${A.item ? `<div class="qi">معك: ${esc(A.item)}</div>` : ''}${st && st.follow && A.fs ? this.fHud(st.follow, A.fd) : ''}`;
   }
-  fHud(F, d) { const near = F.near || 12, far = (F.far || 42) + 3, c = d < near * 0.5 || d > far ? 'r' : d < near || d > far - 8 ? 'y' : 'g'; return `<div class="qf ${c}">👣 المسافة عن حمزة: ${Math.round(d)} م <small>(${near}–${far - 3})</small></div>`;
+  fHud(F, d) { const near = F.near || 12, far = (F.far || 42) + 3, c = d < near * 0.5 || d > far ? 'r' : d < near || d > far - 8 ? 'y' : 'g'; return `<div class="qf ${c}">👣 المسافة عن ${esc(F.name || (DPER[F.who] || {}).name || 'حمزة')}: ${Math.round(d)} م <small>(${near}–${far - 3})</small></div>`;
   }
 }
 installDarkX(Dark);

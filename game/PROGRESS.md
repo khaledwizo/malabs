@@ -492,3 +492,22 @@ SECTION 13a (Dec 2026, no build sent — user: «لا تجرب اللعب حتى
   and nf1–nf6 (ch 3). Voice lines 1913.
 - assets: zipfile .glb now treated as a model; tonk_base/tonk_turret (OGA tonk.zip, CC0).
 - Not tested in play (by request). Next: 13b — helicopter, ring A 7–12, two traitors, 6 north side missions.
+
+SECTION 13b (Dec 2026, build b52 sent) — section 13 complete
+- vehicles.js: VT.heli (kind 'heli'), mesh with rotor/tailRotor, heliFly(): gas = climb, brake = descend, steer = yaw, camera pitch
+  down = forward; rotor spin-up (V.rpm), gentle landing or crash, auto-descend without pilot, planeEdge transit. FIX: the 13a prop
+  line had broken the update else-if chain (planes never got physics) — rotor/prop spin now after the chain. Air vehicles keep
+  getting physics while V.air even at speed 0.
+- northdata: heliPad (N + SOUTH_AIR), fuel, hospital, site (Salwan), outpost, hill. north.js builder: pads, fuel tanks, field
+  hospital tents, Salwan's yard (T-walls, crane, office container + desk), west outpost, hill position, woodpile; edge rocks now
+  solid (R-driven); nav nodes for all new areas; ns-street nodes reach the south bank (fixed huge detours).
+- game/north.js: parked helis, radar (rotating dish, dyn collider, blowRadar → falls, persists S.radar), roadblock, convoy halt,
+  north folk barks (NORTH_FOLK: general / mukhtar / salwan / after-bridge).
+- darkn.js: steps clear (silent takedowns, fail if alarm), hold (survive timer, spawns, leave = fail), drop, roadblock,
+  detonate.prop 'radar', convoy.halt; RESIDENTS always present; sniper LOS tries 3 eye offsets (canopy posts).
+  combat: melee on an unaware villain = silent kill (w.silent; nearby guard with LOS still raises alarm). darkx.spawnAllies(list).
+  dark.js: follow texts use the followed persona's name; ch 4 labels.
+- darkdata3: personas ammar/yousif/ali (allies), mukhtar, salwan, ummfarah, ummsami, sami, woodman, doctorN, fuelguy, driverN,
+  ummali, soldierN, medic, nfolk; missions nf7–nf12, tr1–tr2 (ch 4), ns1–ns6. Voice lines 2031.
+- weather: snow fog lighter (0.0072 / night 0.0095). Collapse cine camera now inside the gorge.
+- Tests: /home/claude/work/t/s13.mjs <ids> <predone> (all 21 pass), fly.mjs / fly2.mjs (plane + heli), cine.mjs, nshot.mjs.

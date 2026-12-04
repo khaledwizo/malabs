@@ -10,6 +10,7 @@ import { Audio } from '../core/audio.js';
 import { Economy, fmtIQD } from './economy.js';
 import { Input } from '../core/input.js';
 import { Assets } from '../core/assets.js';
+import { NORTH_FOLK, DPER } from './darkdata.js';
 
 const KEY = 'rafidain.north.v1';
 const load = () => { try { return Object.assign({ bridge: 'up', flights: 0 }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { bridge: 'up', flights: 0 }; } };
@@ -78,6 +79,7 @@ export class North {
     if (this.mainView) this.view.g = this.mainView.g;
     this.mkSpan();
     if (this.bridgeDown) this.applyDown(true);
+    this.mkRadar();
   }
   // ===================== المنطقة: الخريطة، الثلج، الشعار =====================
   update(dt) {
@@ -90,6 +92,7 @@ export class North {
     if (this.inN) this.tickFolk(dt, me);
     this.tickGlint(dt);
     if (this.fall) this.tickFall(dt);
+    if (this.radar && !this.radar.down) this.radar.dish.rotation.y += dt * 0.9; else if (this.radar && this.radar.fallT < 1.4) { this.radar.fallT += dt; this.radar.G.rotation.z = Math.min(1.35, this.radar.fallT * this.radar.fallT * 0.9); }
   }
   enter() { const g = this.g; this.inN = true; this.popFolk(); if (this.view) g.mapView = this.view; if (g.weather) g.weather.setZone('north'); if (g.ui.banner) g.ui.banner('جبهة الشمال', 'مدينة الثلج · الوادي العميق · جسر الصمود', '', 3.2); }
   leave() { const g = this.g; this.inN = false; this.clearFolk(); if (this.mainView) g.mapView = this.mainView; if (g.weather) g.weather.setZone(null); }
@@ -107,15 +110,17 @@ export class North {
     if (!this.folk) return; const D = this.g.dark, hot = D && D.hot && D.hot();
     for (const w of this.folk) { if (w.dead || !w.c.alive) continue;
       if (hot && !w.fled && Math.hypot(w.n.x - me.pos[0], w.n.z - me.pos[2]) < 45) { w.fled = true; w.sp = 3.4; const a = Math.atan2(w.n.z - me.pos[2], w.n.x - me.pos[0]); w.goTo(w.n.x + Math.cos(a) * 30, w.n.z + Math.sin(a) * 30); continue; }
+      if (D && Math.hypot(w.n.x - me.pos[0], w.n.z - me.pos[2]) < 2.6 && (w.talkCd || 0) < this.t && !this.g.cine) { w.talkCd = this.t + 45; const S = D.S.done || {}, L = [...NORTH_FOLK.general, ...(!S.tr1 ? NORTH_FOLK.mukhtar : []), ...(!S.tr2 ? NORTH_FOLK.salwan : []), ...(S.nf6 ? NORTH_FOLK.after : [])]; D.bark(w, DPER.nfolk, L[Math.floor(Math.random() * L.length)]); w.c.focus && w.c.focus(me.pos[0], me.pos[2], 3); }
       if (!w.path && (w.wait -= dt) <= 0) { if (w.village) { const V = N.village; w.goTo(V.x0 + 10 + Math.random() * (V.x1 - V.x0 - 20), V.c[1] + (Math.random() - 0.5) * 10); } else { const [x, z] = this.streetPt(); w.goTo(x, z); } w.wait = 3 + Math.random() * 8; w.fled = false; w.sp = 0.9 + Math.random() * 0.3; }
     }
   }
   // ===================== الطائرات الواقفة والرحلات =====================
   parkPlanes() {
     const VH = this.g.vehicles; if (!VH || !VH.list) return;
+    for (const [hx, hz] of [N.heliPad, SOUTH_AIR.heliPad]) { if (VH.list.some(V => V.type === 'heli' && !V.dead && Math.hypot(V.x - hx, V.z - hz) < 30)) continue; const me = this.g.mp; if (me && Math.hypot(me.pos[0] - hx, me.pos[2] - hz) < 10) continue; const V = VH.spawn('heli', hx, hz, Math.PI / 2, { color: 0x3a4a32, fuel: 1 }); V.keep = true; V.locked = false; }
     for (const A of [N.airport, SOUTH_AIR]) { const [x, z, yaw] = A.park; if (VH.list.some(V => V.type === 'plane' && !V.dead && Math.hypot(V.x - x, V.z - z) < 40)) continue; const me = this.g.mp; if (me && Math.hypot(me.pos[0] - x, me.pos[2] - z) < 12) continue; const V = VH.spawn('plane', x, z, yaw, { color: 0xf2f2f0, fuel: 1 }); V.keep = true; V.locked = false; V.northPlane = true; }
     // الحطام القديم يختفي بعد مدّة
-    for (const V of VH.list.slice()) if (V.type === 'plane' && V.dead && V.leftDeadT === undefined) V.leftDeadT = this.t; else if (V.type === 'plane' && V.dead && this.t - V.leftDeadT > 90 && V !== VH.drive) VH.remove(V);
+    for (const V of VH.list.slice()) if ((V.type === 'plane' || V.type === 'heli') && V.dead && V.leftDeadT === undefined) V.leftDeadT = this.t; else if ((V.type === 'plane' || V.type === 'heli') && V.dead && this.t - V.leftDeadT > 90 && V !== VH.drive) VH.remove(V);
   }
   // الطائرة طالعة من حدود منطقتها وهي بالجوّ: رحلة للمنطقة الثانية (تنزل واقفة على مدرج الوصول)
   planeEdge(V) {
@@ -146,6 +151,31 @@ export class North {
     setTimeout(() => { const A = toN ? N.airport : SOUTH_AIR, [kx, kz] = A.kiosk; me.pos[0] = kx + (toN ? 0 : 0); me.pos[2] = kz + (toN ? 2.5 : -2.5); me.pos[1] = 0.1; me.vel[0] = me.vel[1] = me.vel[2] = 0; this.S.flights++; this.save(); }, 1100);
     setTimeout(() => { this.fade(false); this.transit = false; this.g.ui.toast(toN ? '🛬 وصلتَ مطار الشمال' : '🛬 وصلتَ المطار الصغير'); }, 2600);
   }
+  // ===================== رادار المعسكر (مهمّة «تخريب الرادار») =====================
+  mkRadar() {
+    const g = this.g, [x, z] = N.base.radar, G = new THREE.Group(); G.position.set(x, 0, z); g.scene.add(G);
+    const ir = mat('nrI', { color: 0x5a5e62, roughness: 0.55, metalness: 0.6 }), wh = mat('nrW', { color: 0xe8ecef, roughness: 0.5, metalness: 0.2 }), dk = mat('nrD', { color: 0x2c2e30, roughness: 0.8 }), sn = mat('nbS', { color: 0xeef2f6, roughness: 0.9 });
+    for (const [a, b] of [[-1.4, -1.4], [1.4, -1.4], [-1.4, 1.4], [1.4, 1.4]]) { const l = bx(G, 0.18, 9.2, 0.18, ir, a * 0.75, 4.6, b * 0.75); l.rotation.set(b * 0.07, 0, -a * 0.07); }
+    for (let y = 1.5; y < 9; y += 2.2) { bx(G, 2.4 - y * 0.12, 0.08, 0.08, ir, 0, y, -1.05 + y * 0.05); bx(G, 2.4 - y * 0.12, 0.08, 0.08, ir, 0, y, 1.05 - y * 0.05); bx(G, 0.08, 0.08, 2.4 - y * 0.12, ir, -1.05 + y * 0.05, y, 0); bx(G, 0.08, 0.08, 2.4 - y * 0.12, ir, 1.05 - y * 0.05, y, 0); }
+    bx(G, 1.6, 0.3, 1.6, dk, 0, 9.3, 0); const dish = new THREE.Group(); dish.position.set(0, 9.6, 0); G.add(dish);
+    const dg = new THREE.SphereGeometry(2.6, 18, 8, 0, Math.PI * 2, 0, 0.75); const d = new THREE.Mesh(dg, wh); d.rotation.x = -Math.PI / 2 - 0.35; d.position.set(0, 1.2, 0.6); d.castShadow = true; dish.add(d); bx(dish, 0.1, 0.1, 2.6, dk, 0, 1.2, -0.6); bx(dish, 0.5, 2.0, 0.4, dk, 0, 0.6, 0.6);
+    bx(G, 3.2, 1.8, 2.0, dk, 3.4, 0.9, 1.2); bx(G, 3.3, 0.2, 2.1, sn, 3.4, 1.9, 1.2); bx(G, 0.08, 0.08, 3.0, dk, 1.8, 0.1, 0.3);
+    const W = g.world, Dd = { x: x + 0.8, z: z + 0.4, fx: 1, fz: 0, hl: 3.6, hw: 2.0, y0: 0, y1: 2, br: 4.2, ref: 'nradar' }; if (W.dyn) W.dyn.push(Dd);
+    this.radar = { G, dish, D: Dd, down: this.S.radar === 'down', fallT: 9 }; if (this.radar.down) { G.rotation.z = 1.35; G.traverse(o => { if (o.isMesh) o.material = mat('nbC', { color: 0x2a2826, roughness: 1 }); }); }
+  }
+  blowRadar() {
+    const g = this.g, R = this.radar; if (!R || R.down) return; R.down = true; R.fallT = 0; this.S.radar = 'down'; this.save(); const [x, z] = N.base.radar;
+    if (g.fx) { g.fx.explosion([x, 1, z], 'frag'); setTimeout(() => g.fx && g.fx.explosion([x + 3, 1.5, z + 1], 'frag'), 250); setTimeout(() => g.fx && g.fx.explosion([x, 8, z], 'frag'), 600); } Audio.play('boom', [x, 2, z]); setTimeout(() => Audio.play('boom', [x, 8, z]), 600);
+    R.G.traverse(o => { if (o.isMesh) o.material = mat('nbC', { color: 0x2a2826, roughness: 1 }); }); const D = g.dark; if (D && D.burn) { D.burn(x + 3.4, z + 1.2, 2.6, 200); D.burn(x, z, 2, 160); }
+  }
+  // حاجز كمين: تايرات تحترق وجذع شجرة على طريق الإمداد
+  mkRoadblock(x, z) {
+    const g = this.g, G = new THREE.Group(); G.position.set(x, 0, z); g.scene.add(G); const rub = mat('nRub', { color: 0x161616, roughness: 0.95 }), wd = mat('nWd', { color: 0x5a3e24, roughness: 0.9 });
+    const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 9, 10), wd); lg.rotation.z = Math.PI / 2; lg.rotation.y = 0.15; lg.position.y = 0.45; lg.castShadow = true; G.add(lg);
+    for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.18, 8, 14), rub); t.rotation.x = Math.PI / 2; t.position.set(-3 + i * 2, 0.2 + (i % 2) * 0.36, 1.2); G.add(t); }
+    const D = g.dark; if (D && D.burn) D.burn(x - 1, z + 1.2, 1.6, 240); this.rb = G; return G;
+  }
+  dropRoadblock() { if (this.rb) { this.g.scene.remove(this.rb); this.rb = null; } }
   // ===================== جسر الصمود: القسم الوسطاني =====================
   mkSpan() {
     const g = this.g, Br = N.bridge, [m0, m1] = Br.mid, mid = (m0 + m1) / 2, w = Br.w, x0 = Br.x - w / 2, x1 = Br.x + w / 2;
@@ -205,6 +235,7 @@ export class North {
       const lead = C.list[0], me = this.g.mp; let sp = C.speed;
       if (C.opt.stopAt !== undefined && !C.stopped && lead.z !== undefined && lead.z > C.opt.stopAt - 0.5 && lead.z < C.opt.stopAt + 6) { C.stopped = true; C.state = 'stop'; C.stopT = C.opt.stopFor || 25; this.g.ui.toast('⛔ القافلة توقّفت على الجسر لتفحص الطريق!'); }
       C.s0 += sp * dt; this.placeConvoy(C);
+      if (C.opt.halt && lead.x !== undefined && Math.hypot(lead.x - C.opt.halt[0], lead.z - C.opt.halt[1]) < 10) { C.state = 'halt'; C.boomAt = [lead.x, lead.z]; Audio.play('crash', [lead.x, 1, lead.z], { k: 0.4 }); }
       if (C.opt.mine && !C.mined) { for (const v of C.list) if (v.alive && Math.hypot(v.x - C.opt.mine[0], v.z - C.opt.mine[1]) < 2.6) { this.mineBoom(C, v); break; } }
       if (C.s0 + C.list[C.list.length - 1].s > C.L) C.state = 'gone';
       if (me && (C.honkT = (C.honkT || 0) - dt) <= 0) { C.honkT = 3.2; Audio.play('rumble', [lead.x || 0, 1, lead.z || 0]); }
@@ -231,7 +262,7 @@ export class North {
     this.fall = { t: 0, a: [0, 0], vy: [0, 0], on, hit: hitAt || [Br.x, 0, -1530], booms: 0 };
     const p = this.fall.hit; if (g.fx) { g.fx.explosion(p, 'frag'); for (let i = 1; i < 5; i++) setTimeout(() => g.fx && g.fx.explosion([p[0] + (Math.random() - 0.5) * 8, p[1] + Math.random() * 2, p[2] + (Math.random() - 0.5) * 10], 'frag'), i * 140); }
     Audio.play('boom', p); setTimeout(() => Audio.play('boom', [p[0], p[1] - 10, p[2]]), 700); g.shake = 3;
-    this.startCine([[176, 14, -1470], [150, 6, -1478], [128, -6, -1488]], [Br.x, -10, -1530], 7.5, 'انهار «جسر الصمود»... وسقطت القافلة في الوادي!');
+    this.startCine([[168, 10, -1503], [130, 0, -1510], [108, -10, -1516]], [Br.x, -8, -1531], 7.5, 'انهار «جسر الصمود»... وسقطت القافلة في الوادي!');
     return true;
   }
   tickFall(dt) {

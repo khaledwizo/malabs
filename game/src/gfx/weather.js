@@ -30,8 +30,8 @@ export class Weather {
     PRESETS.rain = { ...PRESETS.storm, sunI: 1.0, hemiI: 0.85, fogD: 0.011, rain: 0.85, wet: 0.7, bolt: 0.35, exp: 1.12, cloud: 0.88, mist: 0.25 };
     PRESETS.dust = { ...PRESETS.day, sunCol: 0xffc890, sunI: 1.5, hemiSky: 0xc8a070, hemiI: 0.8, sky: [0x8a6a48, 0xc49a6a, 0xd8b88a], fog: 0xc29a6a, fogD: 0.032, cloud: 0.8, cloudCol: 0xb08a5a, amb: 'dustwind', grade: [1.06, 0.98, 0.88, 0.95], mist: 0.2, sand: 1 };
     // القسم 13: ثلج جبهة الشمال (نهار غائم بارد، وليل ثلجي) — نفس جزيئات المطر تصير ندف بطيئة عريضة
-    PRESETS.snow = { ...PRESETS.day, sunCol: 0xe8eef8, sunI: 1.7, hemiSky: 0xc8d4e4, hemiGround: 0xd8dde4, hemiI: 1.15, ambCol: 0xe6eef8, ambI: 0.3, sky: [0x6f82a0, 0xb4c0d0, 0xdfe4ea], fog: 0xd2d8e0, fogD: 0.0115, exp: 1.02, cloud: 0.85, cloudCol: 0xe4e8ee, amb: 'day', mist: 0.18, snow: 1, grade: [0.98, 1, 1.04, 0.9], lamps: 0.5 };
-    PRESETS.snowNight = { ...PRESETS.snow, sunDir: [0.34, 0.6, -0.58], sunCol: 0x9fb6e6, sunI: 0.7, hemiSky: 0x4a5a7c, hemiGround: 0x5a6070, hemiI: 0.85, ambCol: 0x8898c0, sky: [0x060a14, 0x182234, 0x2a3446], fog: 0x2a3240, fogD: 0.0125, exp: 1.45, night: 1, sunVis: 0, moon: 1, lamps: 2.6, glow: 1.8, amb: 'night', grade: [0.94, 1, 1.08, 0.78] };
+    PRESETS.snow = { ...PRESETS.day, sunCol: 0xe8eef8, sunI: 1.7, hemiSky: 0xc8d4e4, hemiGround: 0xd8dde4, hemiI: 1.15, ambCol: 0xe6eef8, ambI: 0.3, sky: [0x6f82a0, 0xb4c0d0, 0xdfe4ea], fog: 0xd2d8e0, fogD: 0.0072, exp: 1.02, cloud: 0.85, cloudCol: 0xe4e8ee, amb: 'day', mist: 0.18, snow: 1, grade: [0.98, 1, 1.04, 0.9], lamps: 0.5 };
+    PRESETS.snowNight = { ...PRESETS.snow, sunDir: [0.34, 0.6, -0.58], sunCol: 0x9fb6e6, sunI: 0.7, hemiSky: 0x4a5a7c, hemiGround: 0x5a6070, hemiI: 0.85, ambCol: 0x8898c0, sky: [0x060a14, 0x182234, 0x2a3446], fog: 0x2a3240, fogD: 0.0095, exp: 1.45, night: 1, sunVis: 0, moon: 1, lamps: 2.6, glow: 1.8, amb: 'night', grade: [0.94, 1, 1.08, 0.78] };
     PRESETS.night = { ...PRESETS.horror, ghosts: 0, rain: 0, wet: 0, bolt: 0, mist: 0.12, fogD: 0.011, exp: 1.5, amb: 'night', lamps: 2.9, glow: 1.9 };
     this.cur = null;
     this.buildRoofMap();

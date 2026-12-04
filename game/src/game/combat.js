@@ -124,7 +124,8 @@ export class Combat {
   }
   // أعداء محلة الجهاد (غزاة ومرتزقة): لا جريمة ولا شرطة — ضربهم يكشفك، وقتلهم يُحسب للمهمّة
   hurtVillain(T, dmg, at, dir, part, melee) {
-    const g = this.g, w = T.w; w.ehp = (w.ehp ?? 60) - dmg * (part === 'head' ? 1.6 : 1);
+    const g = this.g, w = T.w; if (melee && w.crow && !w.crow.hostile && !w.crow.sniper && !w.enemy) { dmg = 999; w.silent = true; } // تصفية صامتة: ضربة سلاح أبيض لعدوّ ما منتبه
+    w.ehp = (w.ehp ?? 60) - dmg * (part === 'head' ? 1.6 : 1);
     if (g.fx) g.fx.blood(at, dir, Math.min(40, dmg), part === 'head', g.world); Audio.play(melee ? 'punch' : 'flesh', at);
     if (w.ehp > 0) { if (g.dark) g.dark.hitVillain(w); return; }
     w.killed = true; w.path = null; w.dead = true; w.enemy = false; w.c.die(dir); this.corpse(w.c); setTimeout(() => { g.scene.remove(w.c.root); }, 45000);

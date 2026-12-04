@@ -34,7 +34,7 @@ export function buildNorth(B, H) {
         const za = s > 0 ? ze : ze - inset - 1.2, zb = s > 0 ? ze + inset + 1.2 : ze;
         B.box(x, y0, Math.min(za, zb), x + 6.05, y1, Math.max(za, zb), k % 2 ? 'rockGrey' : 'rockDark'); }
       vbox(x, -0.05, s > 0 ? ze - 1.4 : ze, x + 6.05, 0.12 + R() * 0.15, s > 0 ? ze : ze + 1.4, 'snow', { ao: null }); // ثلج على الحافّة
-      if (vis && Rv() < 0.35) B.geo(() => new THREE.DodecahedronGeometry(0.8 + Rv() * 1.2, 0), T(x + 3, 0.4, ze - s * (2 + Rv() * 3)), 'rockGrey'); // صخور على الحافّة
+      { const on = R() < 0.35, rr = 0.8 + R() * 1.1, rz = ze - s * (2 + R() * 3); if (on && Math.abs(x + 3 - N.bridge.x) > 12 && Math.abs(x + 3 - N.oldBridge.x) > 10) { B.col(x + 3 - rr * 0.7, 0, rz - rr * 0.7, x + 3 + rr * 0.7, rr * 0.9, rz + rr * 0.7, MAT.stone); if (vis) B.geo(() => new THREE.DodecahedronGeometry(rr, 0), T(x + 3, rr * 0.25, rz, Rv() * 6, 1, 0.75, 1), 'rockGrey'); } } // صخور على الحافّة (صلبة)
     }
     // حاجز حجري واطئ على الحافّة (ما توقع بالصدفة) عدا عند الجسرين
     for (let x = X0; x < X1; x += 4) { if (Math.abs(x + 2 - N.bridge.x) < 8 || Math.abs(x + 2 - N.oldBridge.x) < 5) continue; B.box(x, 0, ze - (s > 0 ? 0.9 : -0.3), x + 3.6, 0.7, ze - (s > 0 ? 0.3 : -0.9), 'rockGrey'); }
@@ -175,10 +175,51 @@ export function buildNorth(B, H) {
       for (const [a, b] of [[-2.6, -1.8], [2.6, -1.8], [-2.6, 2.0], [2.6, 2.0]]) B.box(sx + a - 0.08, 0, sz + b - 0.08, sx + a + 0.08, 2.4, sz + b + 0.08, 'wood');
       if (vis) { B.box(sx - 3, 2.4, sz - 2.2, sx + 3, 2.5, sz + 2.6, 'wood', { col: false }); B.box(sx - 3.1, 2.5, sz - 2.3, sx + 3.1, 2.75, sz + 2.7, 'snow', { col: false }); B.box(sx - 1, 1.1, sz + 2.0, sx + 1, 1.3, sz + 2.45, 'clothGreen', { col: false }); } }
   }
+  // ================= القسم 13 (ب): مهابط الهليكوبتر، المستشفى الميداني، ورشة سلوان، المخفر الغربي، تلّ الصمود، خزّانات الوقود =================
+  const pad = (x, z) => { floor(x - 6, z - 6, x + 6, z + 6, 'concrete', 0.022); if (vis) { vbox(x - 4.6, 0.03, z - 4.6, x + 4.6, 0.034, z - 4.2, 'paintWhite', { faces: 'py', ao: null }); vbox(x - 4.6, 0.03, z + 4.2, x + 4.6, 0.034, z + 4.6, 'paintWhite', { faces: 'py', ao: null }); vbox(x - 4.6, 0.03, z - 4.6, x - 4.2, 0.034, z + 4.6, 'paintWhite', { faces: 'py', ao: null }); vbox(x + 4.2, 0.03, z - 4.6, x + 4.6, 0.034, z + 4.6, 'paintWhite', { faces: 'py', ao: null });
+    vbox(x - 1.6, 0.035, z - 2.2, x - 1.0, 0.04, z + 2.2, 'paintWhite', { faces: 'py', ao: null }); vbox(x + 1.0, 0.035, z - 2.2, x + 1.6, 0.04, z + 2.2, 'paintWhite', { faces: 'py', ao: null }); vbox(x - 1.0, 0.035, z - 0.3, x + 1.0, 0.04, z + 0.3, 'paintWhite', { faces: 'py', ao: null });
+    for (const [a, b] of [[-5.5, -5.5], [5.5, -5.5], [-5.5, 5.5], [5.5, 5.5]]) B.glow(x + a, 0.25, z + b, 0.2, 0x40ff60, 1); } };
+  pad(N.heliPad[0], N.heliPad[1]); pad(SOUTH_AIR.heliPad[0], SOUTH_AIR.heliPad[1]);
+  if (vis) { sign('مهبط الهليكوبتر', N.heliPad[0], 2.2, N.heliPad[1] - 6.5, 0, 3, { bg: '#1d4a2a', fg: '#ffffff', nopoi: true }); B.box(N.heliPad[0] - 0.08, 0, N.heliPad[1] - 6.6, N.heliPad[0] + 0.08, 1.7, N.heliPad[1] - 6.4, 'iron', { col: false }); }
+  // خزّانات وقود المطار
+  { const [fx, fz] = N.fuel; for (const k of [0, 1]) { B.col(fx - 2.4 + k * 5, 0, fz - 1.6, fx + 0.6 + k * 5, 3.2, fz + 1.6, MAT.metal); if (vis) { B.geo(() => new THREE.CylinderGeometry(1.5, 1.5, 3, 16), T(fx - 0.9 + k * 5, 1.7, fz, 0, 1, 1, 1, 0, PI / 2), 'paintWhite'); B.box(fx - 2.4 + k * 5, 0, fz - 0.9, fx + 0.6 + k * 5, 0.25, fz + 0.9, 'iron', { col: false }); B.box(fx - 2.4 + k * 5, 3.15, fz - 0.6, fx + 0.6 + k * 5, 3.3, fz + 0.6, 'snow', { col: false }); } }
+    sign('خزّانات وقود المطار', fx + 1.6, 3.6, fz + 1.75, 0, 3.2, { bg: '#b01818', fg: '#ffffff', nopoi: true }); }
+  // المستشفى الميداني: ثلاث خيم بهلال أحمر، أسرّة، صناديق دواء، ومولّدة
+  { const H = N.hospital; floor(H.x0, H.z0, H.x1, H.z1, 'snowDirty', 0.012);
+    for (let i = 0; i < 3; i++) { const z = H.z0 + 5 + i * 10, x0 = H.x0 + 3, x1 = H.x1 - 3; B.box(x0, 0, z - 3.2, x0 + 0.3, 2.6, z + 3.2, 'clothCream'); B.box(x1 - 0.3, 0, z - 3.2, x1, 2.6, z + 3.2, 'clothCream'); B.box(x0, 0, z - 3.2, x1, 2.6, z - 2.9, 'clothCream');
+      if (vis) { B.geo(() => new THREE.CylinderGeometry(3.4, 3.4, x1 - x0, 3, 1, true, -PI / 3, PI * 2 / 3), T((x0 + x1) / 2, 1.3, z, 0, 1, 1, 1, 0, PI / 2), 'clothCream'); B.box(x0, 2.6, z - 3.25, x1, 2.75, z + 3.25, 'snow', { col: false }); for (let b = 0; b < 3; b++) { const bx = x0 + 2 + b * ((x1 - x0 - 4) / 2); B.box(bx - 0.45, 0, z - 2.4, bx + 0.45, 0.55, z - 0.4, 'paintWhite', { col: false }); B.box(bx - 0.45, 0.55, z - 2.4, bx + 0.45, 0.65, z - 1.9, 'clothCream', { col: false }); } }
+      sign('☾', (x0 + x1) / 2, 2.2, z + 3.25, 0, 1, { bg: '#ffffff', fg: '#c01818', nopoi: true }); }
+    B.box(H.x1 - 2.6, 0, H.z1 - 2.6, H.x1 - 0.6, 1.3, H.z1 - 0.8, 'iron');
+    sign('المستشفى الميداني', H.c[0], 3.2, H.z1 + 0.2, 0, 4.4, { bg: '#ffffff', fg: '#c01818', nopoi: true }); }
+  // ورشة «سلوان للمقاولات»: كتل تي وول، رافعة، خلّاطة، وكرفان المكتب
+  { const S0 = N.site; floor(S0.x0, S0.z0, S0.x1, S0.z1, 'snowDirty', 0.013);
+    for (let r = 0; r < 4; r++) for (let k = 0; k < 6; k++) { const x = S0.x0 + 6 + k * 3.2, z = S0.z0 + 8 + r * 7; B.box(x - 1.4, 0, z - 0.4, x + 1.4, 3.6, z + 0.4, 'concrete'); if (vis) { B.box(x - 1.45, 3.6, z - 0.45, x + 1.45, 3.75, z + 0.45, 'snow', { col: false }); B.box(x - 1.4, 0, z - 1.1, x + 1.4, 0.5, z + 1.1, 'concrete', { col: false }); } }
+    for (let x = S0.x0; x < S0.x1; x += 3) { if (Math.abs(x + 1.5 - S0.gate[0]) < 5) continue; B.box(x, 0, S0.z1 - 0.1, x + 2.9, 2.2, S0.z1, 'iron'); }
+    const [ox, oz] = S0.office; B.box(ox - 5, 0, oz - 1.4, ox + 5, 2.8, oz - 1.2, 'woodBlue'); B.box(ox - 5, 0, oz + 1.2, ox + 5, 2.8, oz + 1.4, 'woodBlue'); B.box(ox + 4.8, 0, oz - 1.4, ox + 5, 2.8, oz + 1.4, 'woodBlue'); B.box(ox - 5, 0, oz - 1.4, ox - 4.8, 2.8, oz - 0.2, 'woodBlue');
+    if (vis) { B.box(ox - 5.1, 2.8, oz - 1.5, ox + 5.1, 3.0, oz + 1.5, 'iron', { col: false }); B.box(ox - 5.2, 3.0, oz - 1.6, ox + 5.2, 3.2, oz + 1.6, 'snow', { col: false }); B.box(ox + 1, 0, oz - 0.9, ox + 3, 0.8, oz + 0.2, 'woodDark', { col: false }); B.box(ox + 1.4, 0.8, oz - 0.6, ox + 1.8, 0.85, oz - 0.2, 'paintWhite', { col: false }); }
+    B.col(ox + 1, 0, oz - 0.9, ox + 3, 0.8, oz + 0.2, MAT.wood);
+    { const cx = S0.x1 - 10, cz = S0.z0 + 10; B.box(cx - 0.6, 0, cz - 0.6, cx + 0.6, 22, cz + 0.6, 'paintOrange'); if (vis) { B.box(cx - 3, 22, cz - 0.5, cx + 18, 23, cz + 0.5, 'paintOrange', { col: false }); B.box(cx - 5, 21.5, cz - 1, cx - 2, 23, cz + 1, 'concrete', { col: false }); B.box(cx + 11.9, 12, cz - 0.03, cx + 12.1, 22, cz + 0.03, 'iron', { col: false }); B.box(cx + 10.6, 11, cz - 1.3, cx + 13.4, 12, cz + 1.3, 'concrete', { col: false }); B.box(cx - 1, 20, cz - 1, cx + 1, 21.5, cz + 1, 'glassDark', { col: false }); } }
+    sign('شركة سلوان للمقاولات', S0.gate[0], 2.8, S0.z1 + 0.15, 0, 5, { bg: '#c8b020', fg: '#1a1a1a', nopoi: true });
+    floor(S0.gate[0] - 4, S0.z1, S0.gate[0] + 4, N.supply[0][1] - 5, 'snowDirty', 0.013); }
+  // المخفر الغربي: أكياس رمل، خيمتان، نار تدفئة، برج صغير
+  { const O = N.outpost; floor(O.x0, O.z0, O.x1, O.z1, 'snowDirty', 0.014); floor(O.c[0] - 3, O.z1, O.c[0] + 3, N.supply[0][1] - 5, 'snowDirty', 0.013);
+    const bagO = (x0, z0, x1, z1) => { B.box(x0, 0, z0, x1, 1.1, z1, 'sack'); if (vis) B.box(x0, 1.1, z0, x1, 1.25, z1, 'snow', { col: false }); };
+    bagO(O.x0, O.z1 - 1, O.c[0] - 4, O.z1); bagO(O.c[0] + 4, O.z1 - 1, O.x1, O.z1); bagO(O.x0, O.z0, O.x0 + 1, O.z1); bagO(O.x1 - 1, O.z0, O.x1, O.z1); bagO(O.x0, O.z0, O.x1, O.z0 + 1);
+    for (const tx of [O.x0 + 12, O.x1 - 12]) { B.col(tx - 3, 0, O.z0 + 4, tx + 3, 2.2, O.z0 + 10, MAT.cloth); if (vis) { B.geo(() => new THREE.CylinderGeometry(3, 3, 6, 3, 1, false, 0, PI), T(tx, 0.2, O.z0 + 7, PI / 2, 1, 1, 1, 0, PI / 2), 'clothGreen'); B.geo(() => new THREE.CylinderGeometry(3.05, 3.05, 5.8, 3, 1, false, PI / 3, PI / 3), T(tx, 0.25, O.z0 + 7, PI / 2, 1, 1, 1, 0, PI / 2), 'snow'); } }
+    if (vis) { for (let k = 0; k < 6; k++) { const a = k / 6 * PI * 2; B.box(O.c[0] + Math.cos(a) * 0.7 - 0.1, 0, O.c[1] + Math.sin(a) * 0.7 - 0.1, O.c[0] + Math.cos(a) * 0.7 + 0.1, 0.25, O.c[1] + Math.sin(a) * 0.7 + 0.1, 'rockDark', { col: false }); } B.light(O.c[0], 1, O.c[1], 0xff8a3a, 1.6, 9, 1); B.glow(O.c[0], 0.5, O.c[1], 0.7, 0xff8a3a, 1); }
+    sign('NO ENTRY', O.c[0], 1.9, O.z1 + 0.05, 0, 2, { bg: '#c8b020', fg: '#1a1a1a', nopoi: true }); }
+  // كومة حطب أبي مازن (غرب المدينة)
+  { const wx = -246, wz = -1427; B.box(wx - 2, 0, wz - 1.6, wx + 2, 1.3, wz + 1.6, 'woodDark'); if (vis) { for (let k = 0; k < 9; k++) B.geo(() => new THREE.CylinderGeometry(0.2, 0.2, 3.4, 7), T(wx - 1.4 + (k % 3) * 1.4, 1.5 + Math.floor(k / 3) * 0.38, wz - 0.8 + Math.floor(k / 3) * 0.5, 0, 1, 1, 1, PI / 2), 'wood'); B.box(wx - 2.1, 2.4, wz - 1.7, wx + 2.1, 2.55, wz + 1.7, 'snow', { col: false }); } }
+  // تلّ الصمود: موقع دفاعي بخنادق أكياس رمل وثلج متراكم حوله
+  { const [hx, hz] = N.hill; floor(hx - 22, hz - 16, hx + 22, hz + 16, 'snowDirty', 0.012);
+    for (let k = 0; k < 10; k++) { const a = k / 10 * PI * 2, r = 12; if (k === 7) continue; const x = hx + Math.cos(a) * r, z = hz + Math.sin(a) * r; B.box(x - 1.7, 0, z - 0.5, x + 1.7, 1.0, z + 0.5, 'sack'); if (vis) B.box(x - 1.7, 1.0, z - 0.5, x + 1.7, 1.15, z + 0.5, 'snow', { col: false }); }
+    if (vis) for (let k = 0; k < 14; k++) { const a = k / 14 * PI * 2 + 0.2, r = 19 + Rv() * 3; B.geo(() => new THREE.SphereGeometry(2.4 + Rv() * 1.6, 8, 6, 0, PI * 2, 0, PI / 2), T(hx + Math.cos(a) * r, 0, hz + Math.sin(a) * r, Rv() * 3, 1.3, 0.55, 1), 'snow'); }
+    sign('تلّ الصمود', hx, 1.8, hz + 12.6, 0, 2.6, { bg: '#1d3a5a', fg: '#ffffff', nopoi: true }); }
+
   // ================= شبكة الملاحة: حتى يمشي أهل المدينة والحرّاس والجنود بالشوارع والمعسكر (بدونها يحسبون الطريق من بغداد!) =================
   { const nd = (x, z) => B.node(x, 0, z), S = 7;
     for (const z of N.ew) for (let x = cx0 + 2; x <= (z === N.ew[0] ? 500 : cx1); x += S) { nd(x, z - 3.2); nd(x, z + 3.2); }
-    for (const x of N.ns) for (let z = cz0 - (x === N.bridge.x ? 20 : 0); z <= cz1; z += S) { nd(x - 3.2, z); nd(x + 3.2, z); }
+    for (const x of N.ns) for (let z = cz0 - 18; z <= cz1; z += S) { nd(x - 3.2, z); nd(x + 3.2, z); }
     for (let x = N.bridge.x + 7; x < N.village.x0; x += S) nd(x, N.village.c[1]);
     for (let x = N.village.x0 + 3; x < N.village.x1; x += S) for (let z = N.village.z0 + 3; z < N.village.z1; z += S) nd(x, z);
     for (let x = 242; x < 410; x += S) for (let z = -1241; z < -1206; z += S) nd(x, z);
@@ -188,6 +229,10 @@ export function buildNorth(B, H) {
     const Bs = N.base; for (let x = Bs.x0 + 3; x < Bs.x1 - 2; x += S) for (let z = Bs.z0 + 3; z < Bs.z1 - 3; z += S) nd(x, z);
     for (let z = Bs.z1 - 2; z <= N.supply[0][1]; z += 3) nd(Bs.c[0], z); // البوّابة
     for (let x = N.ridge[0] - 14; x <= N.ridge[0] + 14; x += S) nd(x, N.ridge[1] + 4);
+    for (let x = 86; x <= 122; x += S) for (let z = -1384; z <= -1324; z += S) nd(x, z);
+    { const S0 = N.site; for (let x = S0.x0 + 2; x < S0.x1; x += S) for (let z = S0.z0 + 3; z < S0.z1; z += S) nd(x, z); for (let z = S0.z1; z <= N.supply[0][1]; z += 3) nd(S0.gate[0], z); }
+    { const O = N.outpost; for (let x = O.x0 + 3; x < O.x1 - 2; x += S) for (let z = O.z0 + 3; z < O.z1 - 1; z += S) nd(x, z); for (let z = O.z1; z <= N.supply[0][1]; z += 3) nd(O.c[0], z); }
+    { const [hx, hz] = N.hill; for (let x = hx - 21; x <= hx + 21; x += S) for (let z = hz - 15; z <= hz + 15; z += S) nd(x, z); for (let z = hz + 15; z <= N.village.z0 + 4; z += 5) nd(hx - 12, z); }
   }
   // ================= المطار الصغير (جنوب — آخر الطريق السريع) =================
   { const A = SOUTH_AIR; floor(A.x0, A.z0, A.x1, A.z1, 'asphalt', 0.02);

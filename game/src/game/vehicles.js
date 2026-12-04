@@ -37,6 +37,8 @@ export const VT = {
   fishboat: { name: 'زورق صيد', kind: 'boat', L: 6.6, W: 2.3, H: 1.6, max: 11, acc: 3, grip: 0.6, hp: 130, cols: [0x2a6a9a, 0xe8e0d0] },
   speedboat: { name: 'زورق سريع', kind: 'boat', L: 6.2, W: 2.15, H: 1.3, max: 24, acc: 7, grip: 0.7, hp: 110, cols: [0xf4f4f2, 0xd01818, 0x111111] },
   // القسم 13: طائرة مروحية صغيرة (مثل السيسنا) — توصل بين المطار الصغير ومطار الشمال
+  // القسم 13 (ب): هليكوبتر (مثل بيل 206) — تحوم، تصعد بالبنزين وتنزل بالفرامل، وتتقدّم لمّا تميّل الكاميرا للأسفل
+  heli: { name: 'هليكوبتر الجبهة', kind: 'heli', L: 10.5, W: 2.2, span: 10, H: 3.1, max: 46, acc: 9, grip: 1, hp: 200, cols: [0x3a4a32, 0x1d3a5a, 0xf2f2f0] },
   plane: { name: 'طائرة «الرافدين» الصغيرة', kind: 'plane', L: 8.4, W: 2.2, span: 11, H: 2.8, max: 64, acc: 7.5, grip: 1, hp: 170, cols: [0xf2f2f0, 0x1d3a5a, 0xc01818] },
 };
 export const PAINTS = [['أبيض', 0xf2f2f0], ['أسود', 0x111214], ['فضّي', 0x9aa0a6], ['أحمر', 0xc01818], ['أزرق', 0x1e4fb0], ['أخضر', 0x1e6a3a], ['ذهبي', 0xc8a040], ['برتقالي', 0xff7a1a], ['بنفسجي', 0x6a2a9a], ['رملي', 0xc8b088]];
@@ -118,6 +120,19 @@ export function buildVehicle(type, color, mods, Q) {
     add(new THREE.CylinderGeometry(0.03, 0.03, 0.75, 6), MM('chrome'), 0, 0.78, -0.62).rotation.x = -0.35; add(new THREE.CylinderGeometry(0.02, 0.02, 0.66, 6), MM('dark'), 0, 1.12, -0.72).rotation.z = Math.PI / 2;
     add(roundBox(0.24, 0.22, 0.3, 0.06), MM('dark'), 0, 0.42, 0.05); lights.head.push(add(new THREE.SphereGeometry(0.07, 8, 6), MM('head').clone(), 0, 0.98, -0.86)); lights.tail.push(add(new THREE.BoxGeometry(0.14, 0.06, 0.04), MM('tail').clone(), 0, 0.72, 0.72));
     wheel(0, -0.72, r, 0.12, true); wheel(0, 0.68, r, 0.14, false);
+  } else if (D.kind === 'heli') {
+    // بدن قطرة، قمرة زجاج واسعة، ذيل طويل بمروحة جانبية، مروحة رئيسية بأربع شفرات، زلّاجتان
+    const cab = new THREE.SphereGeometry(1.15, 18, 12); cab.scale(1, 1.05, 1.75); add(cab, paint, 0, 1.75, -0.6);
+    const gl = new THREE.SphereGeometry(1.0, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55); gl.scale(1.02, 0.95, 1.2); gl.rotateX(-1.1); add(gl, glassM, 0, 1.95, -1.55);
+    const boom = new THREE.CylinderGeometry(0.22, 0.42, 5.6, 10); boom.rotateX(Math.PI / 2); add(boom, paint, 0, 2.1, 3.3);
+    add(new THREE.BoxGeometry(0.12, 1.3, 0.9), paint, 0, 2.6, 5.9); add(new THREE.BoxGeometry(1.6, 0.08, 0.5), paint, 0, 2.15, 5.3); add(new THREE.BoxGeometry(0.13, 0.35, 0.6), MM('red'), 0, 3.15, 5.95);
+    add(new THREE.CylinderGeometry(0.35, 0.45, 0.5, 10), MM('dark'), 0, 3.05, -0.3); add(new THREE.CylinderGeometry(0.07, 0.07, 0.5, 6), MM('chrome'), 0, 3.4, -0.3);
+    const rot = new THREE.Group(); rot.position.set(0, 3.65, -0.3); body.add(rot); for (let i = 0; i < 4; i++) { const bl = add(new THREE.BoxGeometry(0.3, 0.05, D.span / 2), MM('dark'), 0, 0, 0, rot); bl.geometry.translate(0, 0, D.span / 4); bl.rotation.y = i * Math.PI / 2; }
+    const tr = new THREE.Group(); tr.position.set(0.18, 2.6, 6.1); body.add(tr); for (let i = 0; i < 2; i++) { const bl = add(new THREE.BoxGeometry(0.04, 1.3, 0.14), MM('dark'), 0, 0, 0, tr); bl.rotation.x = i * Math.PI / 2; }
+    lights.rotor = rot; lights.tailRotor = tr;
+    for (const s of [-1, 1]) { const sk = new THREE.CylinderGeometry(0.06, 0.06, 3.6, 6); sk.rotateX(Math.PI / 2); add(sk, MM('dark'), s * 0.95, 0.08, -0.5); for (const z of [-1.5, 0.5]) add(new THREE.CylinderGeometry(0.04, 0.04, 0.85, 6), MM('dark'), s * 0.8, 0.45, z).rotation.z = s * 0.35; }
+    for (const s of [-1, 1]) { const p = add(new THREE.PlaneGeometry(1.6, 0.32), label('الجبهة', '#1d3a5a', '#ffffff'), s * 1.16, 1.6, 0.2); p.rotation.y = s * Math.PI / 2; }
+    lights.head.push(add(new THREE.SphereGeometry(0.1, 8, 6), MM('head').clone(), 0, 0.9, -2.5)); lights.tail.push(add(new THREE.SphereGeometry(0.08, 8, 6), MM('tail').clone(), 0, 3.3, 6.0));
   } else if (D.kind === 'plane') {
     // بدن انسيابي، جناحان عاليان بدعامات، ذيل عمودي وأفقي، مروحة أمامية، قمرة زجاج، وعجلات ثابتة
     const fus = new THREE.CylinderGeometry(0.62, 0.34, L * 0.78, 14, 1); fus.rotateX(Math.PI / 2); add(fus, paint, 0, 1.25, 0.35);
@@ -170,6 +185,7 @@ export class Vehicles {
     const D = V.D, L = D.L, W = D.W, H = D.H, t = V.type; if (D.kind === 'boat') { V.boxes = []; return; }
     const big = ['minibus', 'ambulance', 'van'].includes(t), B = [];
     if (D.kind === 'plane') B.push({ oz: 0.3, hl: L / 2 - 0.5, hw: 0.7, h0: 0.55, h1: 2.3 });
+    else if (D.kind === 'heli') B.push({ oz: -0.4, hl: 2.0, hw: 1.1, h0: 0.5, h1: 2.9 });
     else if (D.kind === 'bike') B.push({ oz: 0, hl: L / 2, hw: W / 2, h0: 0.25, h1: H * 0.85 });
     else if (D.kind === 'tuk') B.push({ oz: 0, hl: L / 2, hw: W / 2, h0: 0.2, h1: H });
     else if (D.truck) { B.push({ oz: 0, hl: L / 2, hw: W / 2, h0: 0.3, h1: 1.35 }); B.push({ oz: -(L / 2 - 1.1), hl: 1.1, hw: W / 2, h0: 1.3, h1: H - 0.6 }); B.push({ oz: 1.15, hl: (L - 2.5) / 2, hw: W / 2 + 0.05, h0: 1.3, h1: H }); }
@@ -300,7 +316,7 @@ export class Vehicles {
   // ارتفاع الأرض تحت نقطة (أو سطح الماي للزوارق)
   ground(V, x, z) {
     if (V.D.kind === 'boat') { const w = waterAt(this.g.world, x, z); return (w ?? -0.9) - 0.12; }
-    if (V.D.kind === 'plane') { const y0 = (V.y || 0) + 1.5, h = this.g.world.ray(x, y0, z, 0, -1, 0, 700, 6); return h ? y0 - h.t : -60; }
+    if (V.D.kind === 'plane' || V.D.kind === 'heli') { const y0 = (V.y || 0) + 1.5, h = this.g.world.ray(x, y0, z, 0, -1, 0, 700, 6); return h ? y0 - h.t : -60; }
     const h = this.g.world.ray(x, (V.y || 0) + 1.2, z, 0, -1, 0, 6, 6); return h ? (V.y || 0) + 1.2 - h.t : V.y || 0;
   }
   fwd(V) { return [-Math.sin(V.yaw), -Math.cos(V.yaw)]; }
@@ -353,10 +369,11 @@ export class Vehicles {
       const px = V.x, pz = V.z, pyaw = V.yaw;
       // المركبات البعيدة ما تنرسم (توفير)
       const vis = drv || Math.hypot(V.x - me.pos[0], V.z - me.pos[2]) < vr; if (V.m.root.visible !== vis) V.m.root.visible = vis;
-      if (V.dead) { V.speed *= Math.pow(0.2, dt); if (D.kind === 'plane' && V.air) { const gy = this.ground(V, V.x, V.z); V.vy = (V.vy || 0) - 16 * dt; V.y += V.vy * dt; const [ax, az] = this.fwd(V); V.x += ax * V.speed * dt; V.z += az * V.speed * dt; if (V.y <= gy) { V.y = gy; V.air = false; V.vy = 0; if (g.fx) g.fx.explosion([V.x, V.y + 0.5, V.z], 'frag'); Audio.play('boom', [V.x, V.y, V.z]); } this.place(V); } }
-      if (V.m.lights.prop) V.m.lights.prop.rotation.z += (V.dead ? 0 : 6 + (V.thrL || 0) * 55) * dt * (drv || V.air ? 1 : 0);
-      else if (drv) this.physics(V, dt, this.inp || {}); else if (V.npc) { /* المرور والشرطة: يسوقها citylife.js */ } else if (Math.abs(V.speed) > 0.05) this.physics(V, dt, { thr: 0, steer: 0, brake: false });
+      if (V.dead) { V.speed *= Math.pow(0.2, dt); if ((D.kind === 'plane' || D.kind === 'heli') && V.air) { const gy = this.ground(V, V.x, V.z); V.vy = (V.vy || 0) - 16 * dt; V.y += V.vy * dt; const [ax, az] = this.fwd(V); V.x += ax * V.speed * dt; V.z += az * V.speed * dt; if (V.y <= gy) { V.y = gy; V.air = false; V.vy = 0; if (g.fx) g.fx.explosion([V.x, V.y + 0.5, V.z], 'frag'); Audio.play('boom', [V.x, V.y, V.z]); } this.place(V); } }
+      else if (drv) this.physics(V, dt, this.inp || {}); else if (V.npc) { /* المرور والشرطة: يسوقها citylife.js */ } else if (Math.abs(V.speed) > 0.05 || V.air) this.physics(V, dt, { thr: 0, steer: 0, brake: false });
       else if (D.kind === 'boat') { V.y = this.ground(V, V.x, V.z) + Math.sin(this.t * 1.3 + V.x) * 0.04; V.roll = Math.sin(this.t * 1.1 + V.z) * 0.03; this.place(V); }
+      if (V.m.lights.rotor) { V.rpm = Math.max(0, Math.min(1, (V.rpm || 0) + ((drv && !V.dead && V.fuel > 0) || V.air ? 0.5 : -0.25) * dt)); V.m.lights.rotor.rotation.y += V.rpm * 28 * dt; V.m.lights.tailRotor.rotation.x += V.rpm * 50 * dt; }
+      if (V.m.lights.prop) V.m.lights.prop.rotation.z += (V.dead ? 0 : 6 + (V.thrL || 0) * 55) * dt * (drv || V.air ? 1 : 0);
       this.syncBoxes(V);
       // اللي واقف فوگ السيارة يمشي وياها (ويلف وياها)
       if (stand === V && !this.drive) this.carry(me, V, px, pz, pyaw);
@@ -395,6 +412,7 @@ export class Vehicles {
   }
   physics(V, dt, I) {
     if (V.D.kind === 'plane') return this.flight(V, dt, I);
+    if (V.D.kind === 'heli') return this.heliFly(V, dt, I);
     const D = V.D, boat = D.kind === 'boat', g = this.g, bo = I.boost && I.thr > 0.1 && V.fuel > 0.02 && V.hp > 0 ? 1 : 0;
     const pw = POWER[V.stage || 0] || 1, md = (1 + (V.mods.engine || 0) * 0.1) * (bo ? 1.55 : 1) * pw, max = D.max * (1 + (V.mods.engine || 0) * 0.1) * (bo ? 1.22 : 1) * (0.5 + pw * 0.5);
     // الوقود: ينقص حسب الدواسة (النيترو يحرق أكثر)، وإذا خلص المحرّك ما يسحب
@@ -493,6 +511,37 @@ export class Vehicles {
     this.place(V);
     if (drv) { Audio.engineSet(0.25 + V.thrL * 0.75, V.thrL); if (this.inp && this.inp.horn && !this.hornOn) { this.hornOn = true; } if (this.inp && !this.inp.horn) this.hornOn = false; }
   }
+  // ===== الهليكوبتر (القسم 13 ب) =====
+  // البنزين يصعد والفرامل تنزل، أسهم التوجيه تلفّها حول نفسها، والكاميرا للأسفل = تتقدّم (وللأعلى = ترجع لورا).
+  // الصدمة القويّة أو النزول السريع يحطّمها، والهبوط الهادئ يوقفها. بلا سائق بالجوّ: تنزل ببطء (دوران ذاتي)
+  heliFly(V, dt, I) {
+    const g = this.g, D = V.D, w = g.world, drv = V === this.drive, cl = (v, a, b) => Math.max(a, Math.min(b, v)), up = drv && V.fuel > 0 && V.hp > 0 ? (I.thr || 0) : -0.5;
+    V.thrL = cl((V.thrL || 0) + ((drv ? 1 : -1) * dt * 0.6), 0, 1); const rpm = V.rpm || 0;
+    if (drv && Math.abs(up) > 0.05 && V.fuel > 0) V.fuel = Math.max(0, V.fuel - dt * (0.4 + Math.abs(up)) / 1100);
+    const gy = this.ground(V, V.x, V.z), [fx, fz] = this.fwd(V);
+    if (!V.air) {
+      V.speed = 0; V.y = gy; V.pitch += (0 - (V.pitch || 0)) * Math.min(1, dt * 4); V.roll += (0 - (V.roll || 0)) * Math.min(1, dt * 4);
+      if (drv) { V.yaw -= (I.steer || 0) * 0.5 * dt * rpm; if (rpm > 0.85 && up > 0.2) { V.air = true; V.vy = 1.5; V.airT = 0; g.ui.toast('🚁 أقلعت! البنزين يصعد والفرامل تنزل، ووجّه الكاميرا للأسفل لتتقدّم'); } else if (rpm < 0.85 && up > 0.2 && !V.spinMsg) { V.spinMsg = 1; g.ui.toast('🚁 المروحة تدور... انتظر لحظة'); } }
+      this.place(V); if (drv) Audio.engineSet(0.15 + rpm * 0.4, rpm * 0.5); return;
+    }
+    V.airT = (V.airT || 0) + dt;
+    const fwdT = drv ? cl(-(g.pitch + 0.08) * 75, -10, D.max) : 0; V.speed += (fwdT - V.speed) * Math.min(1, dt * 1.1);
+    const vyT = drv ? up * 7.5 : -3.2; V.vy = (V.vy || 0) + (vyT - (V.vy || 0)) * Math.min(1, dt * 2.2);
+    if (drv) V.yaw -= (I.steer || 0) * 1.25 * dt;
+    V.pitch += (-V.speed / D.max * 0.28 - (V.pitch || 0)) * Math.min(1, dt * 3); V.roll += ((drv ? (I.steer || 0) * 0.18 : 0) - (V.roll || 0)) * Math.min(1, dt * 3);
+    let nx = V.x + fx * V.speed * dt, nz = V.z + fz * V.speed * dt, ny = Math.min(220, V.y + V.vy * dt);
+    if (w.overlap(nx, ny + 0.5, nz, 1.6, 2.2, 68) || w.overlap(nx, ny + 3.2, nz, 4.4, 0.4, 68)) {
+      const imp = Math.hypot(V.speed, V.vy); if (imp > 9) return this.explode(V);
+      V.speed *= -0.3; V.vy = Math.max(0, V.vy); nx = V.x; nz = V.z; ny = V.y + 0.05; V.hp -= imp * 2; if (drv) { g.shake = Math.min(2, g.shake + 0.5); Audio.play('crash', [V.x, V.y, V.z], { k: 0.3 }); }
+    }
+    V.x = nx; V.z = nz; const g2 = this.ground(V, V.x, V.z);
+    if (ny <= g2 + 0.02) { if (V.vy < -7 || Math.abs(V.speed) > 18) { V.y = g2; return this.explode(V); } V.y = g2; V.vy = 0; V.speed = 0; V.air = false; if (drv) g.ui.toast('🛬 هبطتَ بسلام'); }
+    else V.y = ny;
+    if (V.hp <= 0 && !V.dead) return this.explode(V);
+    if (drv && g.north) g.north.planeEdge(V);
+    this.place(V);
+    if (drv) { Audio.engineSet(0.35 + rpm * 0.5 + Math.abs(up) * 0.15, 0.4 + Math.abs(up) * 0.4); if ((V.chopT = (V.chopT || 0) - dt) <= 0) { V.chopT = 2.1; Audio.play('heli', [V.x, V.y + 3, V.z]); } }
+  }
   carry(me, V, px, pz, pyaw) { if (V.x === px && V.z === pz && V.yaw === pyaw) return; const dy = V.yaw - pyaw, c = Math.cos(-dy), sn = Math.sin(-dy), rx = me.pos[0] - px, rz = me.pos[2] - pz; me.pos[0] = V.x + rx * c - rz * sn; me.pos[2] = V.z + rx * sn + rz * c; this.g.yaw += dy; }
   // ===== درجة تكسّر جديدة: كل درجة إلها شكل =====
   onStage(V, k) {
@@ -533,7 +582,7 @@ export class Vehicles {
   enter(V) {
     const g = this.g, me = g.mp; if (!me || V.dead) return;
     this.drive = V; g.drive = V; me.inVeh = true; me.vel[0] = me.vel[1] = me.vel[2] = 0; me.swim = false; me.climb = null; this.inp = { thr: 0, steer: 0 }; V.leftT = 0;
-    Audio.engineStart(V.D.kind === 'plane' ? 'plane' : V.D.kind === 'boat' ? 'boat' : V.D.kind === 'bike' ? 'bike' : V.D.kind === 'tuk' ? 'tuk' : V.D.truck ? 'truck' : V.type === 'sport' ? 'sport' : 'car');
+    Audio.engineStart(V.D.kind === 'heli' ? 'heli' : V.D.kind === 'plane' ? 'plane' : V.D.kind === 'boat' ? 'boat' : V.D.kind === 'bike' ? 'bike' : V.D.kind === 'tuk' ? 'tuk' : V.D.truck ? 'truck' : V.type === 'sport' ? 'sport' : 'car');
     document.body.classList.add('driving'); g.yaw = V.yaw; g.pitch = -0.12; if (V.D.kind === 'car') { Sfx.play('snd_door_open', [V.x, V.y + 1, V.z], 0.8); setTimeout(() => Sfx.play('snd_door_close', [V.x, V.y + 1, V.z], 0.8), 650); }
     if (V.locked === false && !V.owned && !V.temp && V.D.kind === 'car') g.ui.toast(`سرقتَ ${V.D.name}`);
   }
@@ -570,12 +619,12 @@ export class Vehicles {
   // اللاعب يگعد بالمقعد ويمشي ويّا المركبة
   follow(me, dt) {
     const V = this.drive, [fx, fz] = this.fwd(V), sx = -fz, sz = fx, D = V.D;
-    const seat = D.kind === 'plane' ? [-0.3, 1.1, -1.3] : D.kind === 'bike' ? [0, 0.62, 0.15] : D.kind === 'tuk' ? [0, 0.45, -0.45] : D.kind === 'boat' ? [0, D.H * 0.25, D.L / 2 - 0.9] : [-0.38, 0.25, -0.05];
+    const seat = D.kind === 'heli' ? [-0.4, 1.15, -1.2] : D.kind === 'plane' ? [-0.3, 1.1, -1.3] : D.kind === 'bike' ? [0, 0.62, 0.15] : D.kind === 'tuk' ? [0, 0.45, -0.45] : D.kind === 'boat' ? [0, D.H * 0.25, D.L / 2 - 0.9] : [-0.38, 0.25, -0.05];
     me.pos[0] = V.x + sx * seat[0] + fx * -seat[2]; me.pos[2] = V.z + sz * seat[0] + fz * -seat[2]; me.pos[1] = V.y + seat[1]; me.yaw = V.yaw; me.onGround = true; me.vel[0] = fx * V.speed; me.vel[2] = fz * V.speed; me.vel[1] = 0;
   }
   // الكاميرا ورا المركبة (تُستدعى من game.js بعد كاميرا اللاعب)
   camera(cam, yaw, pitch, dt) {
-    const V = this.drive, D = V.D, dist = D.kind === 'plane' ? 15 + Math.min(4, Math.abs(V.speed) * 0.05) : D.L * 0.72 + 2.5 + Math.min(1.6, Math.abs(V.speed) * 0.04), h = D.kind === 'plane' ? 3.4 : D.H + 0.55;
+    const V = this.drive, D = V.D, dist = D.kind === 'plane' || D.kind === 'heli' ? (D.kind === 'heli' ? 13 : 15) + Math.min(4, Math.abs(V.speed) * 0.05) : D.L * 0.72 + 2.5 + Math.min(1.6, Math.abs(V.speed) * 0.04), h = D.kind === 'plane' || D.kind === 'heli' ? 3.4 : D.H + 0.55;
     if (V.m.lights.cockpit) V.m.lights.cockpit.visible = !!this.fpv;
     this.fpvLook(V, !!this.fpv); // منظور السائق: الهيكل المرسوم بطبلونه بدل المجسّم (كانت الكاميرا داخل المجسّم فتصير الدنيا ظلام)
     if (this.fpv) { // منظور السائق من مكان الراس
@@ -598,7 +647,7 @@ export class Vehicles {
     el.style.display = 'flex'; const kmh = Math.round(Math.abs(V.speed) * 3.6), k = Math.max(0, V.hp / V.maxHp), f = Math.max(0, V.fuel);
     // السرعة ما تبين بالشاشة: بس على عدّاد الطبلون بمنظور السائق (طلب المستخدم). بالشاشة شريطا الصحّة والوقود فقط
     const G = V.m.lights.gauge; if (G && this.fpv && (this.gT = (this.gT || 0) + 1) % 4 === 0) this.drawGauge(G, kmh, f, V);
-    const pl = V.D.kind === 'plane', alt = pl ? Math.max(0, Math.round((V.y - (V.gyC ?? 0)) / 5) * 5) : 0; if (pl && (this.gyT = (this.gyT || 0) - 1) <= 0) { this.gyT = 10; V.gyC = this.ground(V, V.x, V.z); }
+    const pl = V.D.kind === 'plane' || V.D.kind === 'heli', alt = pl ? Math.max(0, Math.round((V.y - (V.gyC ?? 0)) / 5) * 5) : 0; if (pl && (this.gyT = (this.gyT || 0) - 1) <= 0) { this.gyT = 10; V.gyC = this.ground(V, V.x, V.z); }
     const key = (V.stage || 0) + '|' + Math.round(f * 100) + '|' + (V.boost ? 1 : 0) + (pl ? '|' + alt + '|' + Math.round(kmh / 5) + '|' + Math.round((V.thrL || 0) * 10) : ''); if (key === this.hudK) return; this.hudK = key;
     el.innerHTML = `${pl ? `<small class="nos">✈ ${V.air ? 'ارتفاع ' + alt + ' م · ' : 'على الأرض · '}${kmh} كم/س · محرّك ${Math.round((V.thrL || 0) * 100)}%</small>` : ''}${V.boost ? '<small class="nos">🔥 نيترو</small>' : ''}<div class="vf"><span>🚗</span><div class="vseg">${Array.from({ length: 10 }, (_, i) => `<b class="${i < 10 - (V.stage || 0) ? (V.stage >= 8 ? 'r' : V.stage >= 5 ? 'o' : 'g') : ''}"></b>`).join('')}</div></div><div class="vf"><span>⛽</span><div class="vh"><i style="width:${f * 100}%;background:${f > 0.25 ? '#ffd21e' : '#e0453a'}"></i></div></div>`;
   }

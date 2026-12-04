@@ -243,5 +243,5 @@ export { ZONES, RAID_LINES } from './darkdata2.js';
 Object.assign(DPER, DPER2); Object.assign(EN, EN2); Object.assign(DSPOT, DSPOT2); DSTORY.push(...DSTORY2);
 // القسم 13 (أ): جناح للشمال + جبهة الشمال (الحلقة الأولى)
 import { DPER3, EN3, DSPOT3, DSTORY3 } from './darkdata3.js';
-export { NORTH_BARKS } from './darkdata3.js';
+export { NORTH_BARKS, NORTH_FOLK } from './darkdata3.js';
 Object.assign(DPER, DPER3); Object.assign(EN, EN3); Object.assign(DSPOT, DSPOT3); DSTORY.push(...DSTORY3);

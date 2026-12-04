@@ -100,9 +100,9 @@ export function installDarkX(D) {
   P.anyCrow = function () { const C = this.crows.find(C => !C.w.dead); return C ? C.w : null; };
 
   // ============ رفاق القتال: الأربعة ============
-  P.spawnAllies = function () {
+  P.spawnAllies = function (list) {
     const g = this.g, A = g.ambient, me = g.mp; if (!A || !A.on || (this.allies && this.allies.length)) return; const mine = (g.sim && me && me.char) || 'khaled';
-    this.allies = ['ibrahim', 'mohammed', 'saif'].filter(id => id !== mine).concat(mine !== 'khaled' ? [] : []).slice(0, 3).map((id, i) => {
+    this.allies = (list || ['ibrahim', 'mohammed', 'saif'].filter(id => id !== mine)).concat(mine !== 'khaled' ? [] : []).slice(0, 3).map((id, i) => {
       this.dropActor(id); const [x, z] = freeSpot(g.world, me.pos[0] + Math.cos(i * 2.1) * 2.5, me.pos[2] + Math.sin(i * 2.1) * 2.5);
       const per = DPER[id], w = A.spawn(per.look, x, z, { name: per.name, sp: 2.2, keep: true, pose: 'stand', seed: 7100 + i * 31 }); w.stroll = false; w.ally = true; w.c.per = per; w.c.name = per.name; w.c.arm(true);
       return { w, id, fT: 1 + i * 0.4, losT: 0, tgt: null, burst: 0 };
