@@ -77,6 +77,8 @@ export class Quests {
     if (this.cd[q.id] > this.t) return false;
     if (q.cool && this.coolUntil && this.coolUntil[q.id] > this.t) return false;
     if (!q.repeat && this.S.done[q.id]) return false;
+    // القسم 14 (ج): مهامّ السوق القديمة تُفتح بعد «الحسم» — منها تُكسَب مودّة أهل المدينة قبل المعركة الأخيرة
+    if (!q.repeat && !(this.g.dark && this.g.dark.S && this.g.dark.S.done.rc12)) return false;
     if (q.req && !this.S.done[q.req]) return false;
     if (typeof q.giver === 'number') { const c = this.g.civs[q.giver]; if (!c || !c.here) return false; }
     return true;
@@ -346,7 +348,7 @@ export class Quests {
     const A = this.act, q = A.q; this.dropFight(); setTimeout(() => this.g.vehicles.removeTemp('quest'), 30000); this.dropCarry(); this.lastPos = this.giverPos(q) || this.lastPos; if (q.cool) { this.coolUntil = this.coolUntil || {}; this.coolUntil[q.id] = this.t + q.cool; } let amt = ((q.reward || 0) + (q.tip || 0) + (A.extra || 0)) * QMUL;
     if (q.id === 'tourist' && A.quiz !== undefined) amt = A.quiz >= 2 ? amt : A.quiz === 1 ? r250(amt * 0.6) : r250(amt * 0.35);
     this.play(q.outro, { q, done: () => {
-      const got = Economy.earn(amt); setTimeout(() => this.g.monet && this.g.monet.questDone(got), 5000); this.S.done[q.id] = (this.S.done[q.id] || 0) + 1; this.save(); Progress.syncQuests();
+      const got = Economy.earn(amt); setTimeout(() => this.g.monet && this.g.monet.questDone(got), 5000); this.S.done[q.id] = (this.S.done[q.id] || 0) + 1; this.save(); Progress.syncQuests(); if (this.g.dark && this.g.dark.gwChanged) setTimeout(() => this.g.dark.gwChanged(), 6500);
       this.act = null; this.saveCur(); this.offerT = 6; if (q.spawn === 'fighters') { const F = this.fighters; this.fighters = null; if (F) F.forEach((w, i) => { w.stroll = true; w.wait = 3 + i; setTimeout(() => w.remove(), 60000); }); }
       missionPassed(this.g, q.title, got);
     } });

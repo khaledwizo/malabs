@@ -65,6 +65,7 @@ export class Combat {
   }
   equip(id) {
     const g = this.g, me = g.mp, sim = g.sim; if (!me || !sim || !me.alive) return;
+    if (g.dark && g.dark.S && g.dark.S.jail && id !== 'none' && id !== 'qabda') { g.ui.toast('🔒 سلاحُكَ مصادَر — أنتَ في السجن'); return; }
     this.sync(); this.cur = id; const q = g.queued;
     if (id === 'none') { me.armed = false; me.inv[3] = this.mk('khanjar'); q.slot = 3; }
     else if (HAND[id]) { me.armed = true; me.inv[3] = this.mk(id); q.slot = 3; me.slot = 3; }

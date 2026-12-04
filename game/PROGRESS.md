@@ -532,3 +532,13 @@ SECTION 13b (Dec 2026, build b52 sent) — section 13 complete
   cleanup), st.clearSky. weather.js: PRESETS.blizzard + gust wind.
 - darkdata5: rc1–rc12, tr5 (Sabri, giver ummsami), tr6 (Firas, giver soldierN). NORTH_FOLK nizar/rayyan/sabri/firas/free.
 - Tests: s15.mjs (all 14 pass), cshot.mjs / bz.mjs shots, probe4 (nav) / probe5 (positions) clear.
+
+## Section 14c (b56) — the ending
+- quests.js: non-repeat souq quests available only after dark S.done.rc12; completion → dark.gwChanged() (also after brawls).
+- finale.js (installFinale(Dark)): gw() goodwill (quest weights city5/hit4/lost2/other3 + brawl 2, NEED 70 pts = 100%), available()
+  filters m.gw; want(): hamza hidden from fz1 on, cellmate while S.jail, sheikhA fz3–fz4; jail (S.jail, bars as W.dyn, closeCell,
+  toCell, enforce every 1s, restored on start), crowd (ambient walkers + Audio.babble), quarry camp (mkArmor + dyn colliders),
+  atChase actors, hamzaShot, hurt, sky, ending (S.ended) + credits overlay (onFinish fz6). combat.equip blocked while jailed.
+- dark.js: m.quiet missions (no reward/fanfare), onFinish hook, ch 5 labels, extras skip the player's own ally character.
+- darkdata6.js: fz1–fz6 (HW values copied to avoid three import for voice tools). streettalk: 6 'need: ended' talks.
+- progress story total 68. Tests: s16.mjs (fz1–fz6 pass), gw.mjs (gate), fzv.mjs (shots).

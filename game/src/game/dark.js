@@ -13,6 +13,7 @@ import { Voices, voiceId } from '../core/voices.js';
 import { Progress } from './progress.js';
 import { installDarkX } from './darkx.js';
 import { installDarkN } from './darkn.js';
+import { installFinale } from './finale.js';
 import { Settings } from '../core/settings.js';
 
 const KEY = 'rafidain.dark.v1';
@@ -285,7 +286,7 @@ export class Dark {
   q(m) { return { giver: m.giver, steps: [], title: m.title }; }
   playLines(lines, opt = {}) { const Q = this.g.quests; Q.play(lines, { q: opt.q || (this.act ? this.q(this.act.m) : { giver: '@umm', steps: [] }), act: opt.act, choices: opt.choices, prompt: opt.prompt, done: opt.done }); }
   openOffer(m) {
-    this.playLines(m.intro, { q: this.q(m), prompt: `${m.main ? (m.ch === 4 ? '★ الفصل الرابع (الخونة الستّة) — الخائن ' : m.ch === 3 ? '★ الفصل الثالث (جبهة الشمال) — المهمّة ' : m.ch === 2 ? '★ الفصل الثاني (الطريق والبحيرة) — المهمّة ' : '★ القصة — المهمّة ') + m.n + ': ' : ''}${m.title} · المكافأة ${fmtIQD(m.reward)}`, choices: [
+    this.playLines(m.intro, { q: this.q(m), prompt: `${m.main ? (m.ch === 5 ? '★ الخاتمة — المهمّة ' : m.ch === 4 ? '★ الفصل الرابع (الخونة الستّة) — الخائن ' : m.ch === 3 ? '★ الفصل الثالث (جبهة الشمال) — المهمّة ' : m.ch === 2 ? '★ الفصل الثاني (الطريق والبحيرة) — المهمّة ' : '★ القصة — المهمّة ') + m.n + ': ' : ''}${m.title}${m.quiet ? '' : ' · المكافأة ' + fmtIQD(m.reward)}`, choices: [
       { label: 'أقبل المهمّة ✔', fn: () => { this.g.quests.endCine(); this.accept(m); } },
       { label: 'ليس الآن', fn: () => { this.g.quests.endCine(); this.cd = this.cd || {}; this.cd[m.id] = this.t + 60; } },
     ] });
@@ -295,7 +296,7 @@ export class Dark {
     this.act = { m, steps: m.steps.slice(), i: -1, left: m.time || 0, item: null, clean: true, shot: {}, pts: [], own: {}, flags: {} };
     if (m.night) g.weather.set('night');
     if (m.storm) { g.weather.set('blizzard'); this.act.storm = true; }
-    Audio.play('questNew'); g.ui.toast2 && g.ui.toast2((m.main ? (m.ch === 4 ? '★ الخونة: ' : m.ch === 3 ? '★ جبهة الشمال: ' : m.ch === 2 ? '★ الطريق والبحيرة: ' : '★ القصة: ') : 'بدأت المهمّة: ') + m.title);
+    Audio.play('questNew'); g.ui.toast2 && g.ui.toast2((m.main ? (m.ch === 5 ? '★ الخاتمة: ' : m.ch === 4 ? '★ الخونة: ' : m.ch === 3 ? '★ جبهة الشمال: ' : m.ch === 2 ? '★ الطريق والبحيرة: ' : '★ القصة: ') : 'بدأت المهمّة: ') + m.title);
     this.next();
   }
   next() { const A = this.act; A.i++; A.cur = null; this.g.wps.clearQuest(); if (A.i >= A.steps.length) return this.finish(); this.enter(A.steps[A.i]); }
@@ -321,7 +322,7 @@ export class Dark {
     if (st.fight) { A.foes = null; }
     if (st.home) { A.hs = 0; A.hT = 0; A.own[st.home.mom] = 1; A.own[st.home.kid] = 1; }
     if (st.hint) this.tip(st.hint);
-    if (st.extras) for (const e of st.extras) { this.dropActor(e.id); const w = this.spawnActor(e.id, e.at[0], e.at[1], { yaw: e.yaw }); if (w) { w.home = null; A.own[e.id] = 1; } }
+    if (st.extras) for (const e of st.extras) { if (DPER[e.id] && DPER[e.id].ally && g.mp && g.mp.char === e.id) continue; this.dropActor(e.id); const w = this.spawnActor(e.id, e.at[0], e.at[1], { yaw: e.yaw }); if (w) { w.home = null; A.own[e.id] = 1; } }
     if (st.props) this.mkProps(st.props, st);
     if (st.guests) this.mkGuests(st.guests, [st.go.x, st.go.z]);
     if (st.allies) this.spawnAllies(Array.isArray(st.allies) ? st.allies : null);
@@ -476,7 +477,8 @@ export class Dark {
     const A = this.act, m = A.m, g = this.g; const lines = [...(A.after || []), ...(m.outro || [])];
     const bonus = m.id === 'dc3' && A.clean ? Math.round(m.reward * 0.25 / 250) * 250 : 0;
     this.playLines(lines, { q: this.q(m), done: () => {
-      const got = Economy.earn(m.reward + bonus); this.S.done[m.id] = 1; this.save(); Progress.mark(m.main ? 'story' : 'side', m.id);
+      if (m.quiet) { this.S.done[m.id] = 1; this.save(); Progress.mark('story', m.id); this.cleanup(); this.act = null; if (this.onFinish) this.onFinish(m); return; }
+      const got = Economy.earn(m.reward + bonus); this.S.done[m.id] = 1; this.save(); Progress.mark(m.main ? 'story' : 'side', m.id); if (this.onFinish) setTimeout(() => this.onFinish(m), 10);
       this.cleanup(); this.act = null; if (m.id === 'dc14') this.dawnDone();
       missionPassed(g, m.title, got, bonus ? 'تسلّلٌ نظيف +25%' : m.id === 'dc4' ? (this.S.flags.hamza === 'saved' ? '💚 أنقذتَ حمزة — سيتذكّر ذلك' : '🖤 لحقتَ المورِّد... وحمزة؟') : '', !!m.big);
       setTimeout(() => g.monet && g.monet.questDone && g.monet.questDone(got), 5000);
@@ -498,10 +500,11 @@ export class Dark {
     const A = this.act; if (!A) return ''; const st = A.steps[A.i]; const t = A.stepLeft > 0 ? A.stepLeft : A.left > 0 ? A.left : 0;
     const tm = t > 0 ? `<span class="qt ${t < 30 ? 'low' : ''}">${Math.floor(t / 60)}:${String(Math.ceil(t % 60) % 60).padStart(2, '0')}</span>` : '';
     const d = this.g.wps && this.g.wps.dist ? Math.round(this.g.wps.dist) : null;
-    return `<b class="${A.m.main ? '' : 'g'}">${A.m.main ? (A.m.ch === 4 ? '★ الخونة: ' : A.m.ch === 3 ? '★ الشمال: ' : A.m.ch === 2 ? '★ الطريق: ' : '★ ') : ''}${esc(A.m.title)}</b>${tm}<div class="qs">● ${esc(st ? st.label : '')}${d ? ` <small>${d} م</small>` : ''}</div>${A.item ? `<div class="qi">معك: ${esc(A.item)}</div>` : ''}${st && st.follow && A.fs ? this.fHud(st.follow, A.fd) : ''}`;
+    return `<b class="${A.m.main ? '' : 'g'}">${A.m.main ? (A.m.ch === 5 ? '★ الخاتمة: ' : A.m.ch === 4 ? '★ الخونة: ' : A.m.ch === 3 ? '★ الشمال: ' : A.m.ch === 2 ? '★ الطريق: ' : '★ ') : ''}${esc(A.m.title)}</b>${tm}<div class="qs">● ${esc(st ? st.label : '')}${d ? ` <small>${d} م</small>` : ''}</div>${A.item ? `<div class="qi">معك: ${esc(A.item)}</div>` : ''}${st && st.follow && A.fs ? this.fHud(st.follow, A.fd) : ''}`;
   }
   fHud(F, d) { const near = F.near || 12, far = (F.far || 42) + 3, c = d < near * 0.5 || d > far ? 'r' : d < near || d > far - 8 ? 'y' : 'g'; return `<div class="qf ${c}">👣 المسافة عن ${esc(F.name || (DPER[F.who] || {}).name || 'حمزة')}: ${Math.round(d)} م <small>(${near}–${far - 3})</small></div>`;
   }
 }
 installDarkX(Dark);
 installDarkN(Dark);
+installFinale(Dark);

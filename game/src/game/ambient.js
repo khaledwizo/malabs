@@ -184,7 +184,7 @@ export class Ambient {
     let best = null, bd = 4.2; for (const w of this.walkers) { if (!w.stroll || w.hidden || w.hideT > 0 || w.dead) continue; const d = Math.hypot(w.n.x - me.pos[0], w.n.z - me.pos[2]); if (d < bd && Math.abs((w.n.y || 0) - me.pos[1]) < 1.5) { bd = d; best = w; } }
     if (!best) return;
     let heard = []; try { heard = JSON.parse(localStorage.getItem('rafidain.street.v1') || '[]'); } catch (e) { }
-    let k = STREET_TALK.findIndex((_, i) => !heard.includes(i));
+    const ended = !!(g.dark && g.dark.S && g.dark.S.ended); let k = STREET_TALK.findIndex((T, i) => !heard.includes(i) && (!T.need || ended));
     // سالفة وحدة بكل دخلة للطور؛ وإذا خلصت السوالف كلها: سلام وبس
     if (k < 0 || this.stDone) { if (best.greeted) return; best.greeted = true; best.face(me.pos[0], me.pos[2]); const P = STREET_PER[best.n.seed % STREET_PER.length] || STREET_PER[0], t = STREET_GREET[Math.floor(Math.random() * STREET_GREET.length)]; const sp = g.mudhif.speak(P, t, best); try { g.talk && g.talk.bubble(best.c, t, sp.dur); } catch (e) { } this.stCD = 10; return; }
     this.stDone = true;

@@ -6,7 +6,7 @@ const KEY = 'rafidain.progress.v1';
 // المهام الحالية بطور القصة (غير المتكرّرة) تنحسب جانبية، فوگ الـ22 الجاية بالأقسام 8 و11 و13
 const SIDE_NOW = QUESTS.filter(q => !q.repeat).map(q => q.id);
 export const PARTS = {
-  story: { label: 'القصة', icon: '📜', w: 40, total: 56 },
+  story: { label: 'القصة', icon: '📜', w: 40, total: 68 }, // 14+6+36+6+6 مهمّة قصة
   side: { label: 'المهام الجانبية', icon: '🤝', w: 25, total: SIDE_NOW.length + 22 },
   props: { label: 'الأملاك', icon: '🏠', w: 10, total: 12 },
   coll: { label: 'المقتنيات', icon: '💎', w: 10, total: 40 },
