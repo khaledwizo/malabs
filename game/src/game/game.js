@@ -722,7 +722,7 @@ export class Game {
     Audio.setListener(cam.position.x, cam.position.y, cam.position.z, f.x, f.y, f.z);
     this.fx.update(dt, cam);
     this.updateWorldAnim(dt);
-    if (this.talk) this.talk.update(dt);
+    if (this.talk) this.safe('talk', () => this.talk.update(dt));
     // الرسم: العالم ثم السلاح
     this.draw(me && me.alive && !this.scoped && (!this.lobby || (me.armed && !this.drive)) && !this.cine && !this.drone.on && this.fpNow);
     if (this.mg && !this.mg.closed) this.mg.render(this.renderer);
@@ -816,7 +816,9 @@ export class Game {
     else { r.autoClear = true; r.render(this.scene, this.camera); }
     this.renderShowcase(dt);
   }
-  updateWorldAnim(dt) { if (this.onAnim) this.onAnim(dt, this.t); if (this.lobby && this.sim && this.body) { this.body.update(dt, this.mp); this.vehicles.update(dt); this.trip.update(dt); this.city.update(dt); this.animals.update(dt); this.combat.update(dt); this.jobs.update(dt); this.props.update(dt); this.ach.update(dt); this.interiors.update(dt); } if (this.sim) this.folk.update(dt); this.updateCivs(dt); this.updateCps(dt); if (this.sim) this.drone.update(dt); this.doorsVis.update(dt); this.wps.update(dt); this.ambient.update(dt); this.quests.update(dt); if (this.lobby) this.dark.update(dt); { const c = this.camera.position; Voices.tick([c.x, c.y, c.z]); } this.mudhif.update(dt); this.houseDoors.update(dt); }
+  // كل نظام بحماية منفصلة: خطأ بنظام واحد ما يوقف الرسم (كان يخلّي الشاشة سوداء) — ويُسجَّل الخطأ ويظهر بوضع التجربة
+  safe(name, f) { try { f(); } catch (e) { const k = name + ':' + (e && e.message); this.errSeen = this.errSeen || new Set(); if (!this.errSeen.has(k)) { this.errSeen.add(k); console.error('[' + name + ']', e); try { const L = JSON.parse(localStorage.getItem('rafidain.errlog') || '[]'); L.push(new Date().toISOString().slice(11, 19) + ' ' + k + ' @ ' + String(e && e.stack || '').split('\n')[1]); localStorage.setItem('rafidain.errlog', JSON.stringify(L.slice(-20))); } catch (e2) { } if (Settings.testMode) UI.toast('⚠ خطأ داخلي [' + name + ']: ' + (e && e.message)); } } }
+  updateWorldAnim(dt) { const S = (n, f) => this.safe(n, f); if (this.onAnim) S('anim', () => this.onAnim(dt, this.t)); if (this.lobby && this.sim && this.body) { S('body', () => this.body.update(dt, this.mp)); S('vehicles', () => this.vehicles.update(dt)); S('trip', () => this.trip.update(dt)); S('city', () => this.city.update(dt)); S('animals', () => this.animals.update(dt)); S('combat', () => this.combat.update(dt)); S('jobs', () => this.jobs.update(dt)); S('props', () => this.props.update(dt)); S('ach', () => this.ach.update(dt)); S('interiors', () => this.interiors.update(dt)); } if (this.sim) S('folk', () => this.folk.update(dt)); S('civs', () => this.updateCivs(dt)); S('cps', () => this.updateCps(dt)); if (this.sim) S('drone', () => this.drone.update(dt)); S('doors', () => this.doorsVis.update(dt)); S('wps', () => this.wps.update(dt)); S('ambient', () => this.ambient.update(dt)); S('quests', () => this.quests.update(dt)); if (this.lobby) S('dark', () => this.dark.update(dt)); S('voices', () => { const c = this.camera.position; Voices.tick([c.x, c.y, c.z]); }); S('mudhif', () => this.mudhif.update(dt)); S('houseDoors', () => this.houseDoors.update(dt)); }
   // علامات نقاط السيطرة بالعالم: حلقة على الأرض بلون المسيطر وعمود ضوء خفيف وحرف فوقها
   updateCps(dt) {
     const C = (this.sim && this.sim.cps) || [], me = this.mp;

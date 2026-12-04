@@ -163,7 +163,7 @@ export class CityLife {
     for (let k = 0; k < 6 && Math.hypot(P[c.i][0] - V.x, P[c.i][1] - V.z) < 4.5; k++) c.i = (c.i + 1) % N;
     if (Math.hypot(P[c.i][0] - V.x, P[c.i][1] - V.z) > 10) { let best = c.i, bd = 1e9; for (let k = -15; k < 25; k++) { const j = (c.i + k + N) % N, d = Math.hypot(P[j][0] - V.x, P[j][1] - V.z); if (d < bd) { bd = d; best = j; } } c.i = (best + 1) % N; }
     const look = Math.min(6, 2 + Math.floor(Math.abs(V.speed) / 4)), T = P[(c.i + look - 2 + N) % N], fx = -Math.sin(V.yaw), fz = -Math.cos(V.yaw);
-    const sxl = Math.cos(V.yaw), szl = -Math.sin(V.yaw), want = Math.atan2(-(T[0] + sxl * off * 0 - V.x), -(T[1] - V.z)), err0 = angTo(V.yaw, want);
+    const want = Math.atan2(-(T[0] - V.x), -(T[1] - V.z)), err0 = angTo(V.yaw, want);
     let vt = c.broken ? 0 : P.lim[c.i] * (c.wanted ? 1.45 : 1); // المشتبه الهارب أسرع
     // زمّرت عليه كثير أو صدمته: يلتفّ على العائق من جنب ويمشي مسرع (يتجاوز الإشارة)
     const dodge = (c.dodge = Math.max(0, (c.dodge || 0) - dt)) > 0, off = dodge ? c.dside * 3.2 : 0, rush = (c.rush = Math.max(0, (c.rush || 0) - dt)) > 0;
